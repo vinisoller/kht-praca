@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KHT Farm Teste</title>
+<title>KHT Farm</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#bfe6f7;--panel:#fff8e6;--ink:#3b2a14;--line:#d9c79a;--gold:#f2b61f;--btn:#e8932b;--btnink:#fff;
@@ -1037,7 +1037,7 @@ div.hb:not(:has(.hgrid)){background:var(--card)!important;border:3px solid var(-
 #modal.m2 #mbtns>.sec{grid-column:auto}
 #modal.m2 #mbtns>.act{padding:7px 6px;font-size:14px}
 @media(max-width:380px){.ic2n h3{font-size:18px}.ic2i{width:62px;height:62px}.ic2i img{width:48px;height:48px}.ic2c b{font-size:14px}}
-#testtag{position:fixed;z-index:99;left:50%;top:4px;transform:translateX(-50%);background:#e8483c;color:#fff;font:800 10px 'Baloo 2',sans-serif;letter-spacing:1px;padding:0 10px;line-height:16px;border-radius:999px;pointer-events:none;opacity:.9}#mb .ipn>.ic2{margin:0 0 8px;gap:6px}
+#mb .ipn>.ic2{margin:0 0 8px;gap:6px}
 #mb .ipn>.ic2 .ic2h{padding-right:44px}
 #mb .ipn>.ic2 .ic2i{width:54px;height:54px}
 #mb .ipn>.ic2 .ic2i img{width:40px;height:40px}
@@ -1123,7 +1123,6 @@ body.inplaza #pztop{display:block}body.inplaza #pz{display:block}body.inplaza #p
 </head>
 <body>
 <div id="boot"><div class="bt"><div class="bs">🌱</div><div class="bn">KHT Farm</div><div class="bb"><i id="bfill"></i></div><div class="bm" id="btxt">Carregando…</div></div></div>
-<div id="testtag">AMBIENTE DE TESTE</div>
 <main>
   <div id="tut" hidden></div>
   <div id="hcard">
@@ -1300,11 +1299,6 @@ function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}c
 var PZ={on:false};
 function save(){try{S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}return}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var S=load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
-/* AMBIENTE DE TESTE: começa já avançado para ver as telas */
-if(!load(KEY)&&!load(OLD)){S.g='f';S.own=['calca_jeans','camiseta_azul'];S.eq={calca:'calca_jeans',camisa:'camiseta_azul'};S.fn='Vini';S.fz='God Valley';S.tut='done';S.xp=60000;S.coins=250000;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(!S.tfdemo){S.tfdemo=1;S.pr=S.pr||{};Object.assign(S.pr,{cenoura:2000,milho:2100,tomate:2500,couve:2050,alface:2000,girassol:2000,melancia:2000,morango:900,abobora:1200})}
-if(!S.andemo){S.andemo=1;S.coins=Math.max(S.coins||0,500000);S.inv=S.inv||{};['g_caipira','g_garnise','g_pedres','g_orpington','g_sedosa','v_jersey','v_angus','v_hereford','v_nelore','v_bufala','o_suffolk','o_negra','o_marrom','o_cinza','o_santaines','p_duroc','p_pietrain','p_preto','p_javali','p_mini'].forEach(function(k){S.inv['a:'+k]=(S.inv['a:'+k]||0)+6})}
-
 if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};
 if(S.mv!==3){var oldC=[0,500,1500,4000],rfd=0;for(var oi=1;oi<=S.exp&&oi<4;oi++)rfd+=oldC[oi];S.coins+=rfd;S.st.spent=Math.max(0,S.st.spent-rfd);S.exp=0;S.mv=3}
 S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;W=S.fw;H=S.fh;
@@ -7949,6 +7943,11 @@ function encBind(){
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
+ {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
+ {v:103,d:'02/12/2026',t:['Últimas telas antigas refeitas no novo padrão, sem Fechar nem Cancelar: evoluir construção, remover canteiro com planta, remover árvore, sacos de adubo, escolha do personagem, boas-vindas e a tela de recompensa']},
+ {v:102,d:'02/12/2026',t:['A Ajuda foi refeita no novo padrão: cartão de destaque no topo, assuntos agrupados (Comece por aqui, Fazenda, Produção e pedidos, Progresso) com uma linha explicando cada um, selo NOVO nas novidades e sem o botão Fechar']},
+ {v:101,d:'02/12/2026',t:['A tela Bem-vindo de volta foi refeita no novo padrão: cartão de destaque com o tempo fora, blocos com o que ficou pronto (plantações, animais, oficinas, colmeias e clientes) e sem o botão Fechar']},
+ {v:100,d:'02/12/2026',t:['Galpão, Conquistas e Coleção foram refeitos no novo padrão: cartão de destaque no topo com ícone, etiquetas e barra de progresso','Coleção: marcos mostram o prêmio de cada etapa, as categorias foram agrupadas (Plantas, Animais, Produção, Construções, Guarda-roupa) e cada página tem recompensa em destaque e itens bloqueados em silhueta','Galpão: botão Vender tudo e valor total dentro do cartão do topo; Conquistas: Resgatar tudo em botão grande']},
  {v:99,d:'02/12/2026',t:['A tela de comprar animais (dentro da construção ou solto no mapa) também foi refeita no novo padrão, sem o botão Cancelar']},
  {v:98,d:'02/12/2026',t:['As telas de informação de animais, construções , plantas e colmeias foram refeitas no padrão da loja: ícone em destaque, etiquetas de nível, barra de progresso do que está pronto, informações em blocos e botões organizados em grade']},
  {v:97,d:'02/12/2026',t:['Novas raças de animais: 5 galinhas (Caipira, Garnisé, Pedrês, Orpington, Sedosa), 5 vacas (Jersey, Angus, Hereford, Nelore e Búfala), 5 ovelhas (Suffolk, Negra, Jacob, Karakul e Santa Inês) e 5 porcos (Duroc, Pietrain, Preto, Javali e Mini-porco). Cada raça tem nível próprio e produz um item novo, como ovo caipira, nata, hambúrguer, picanha e trufa','A loja de animais ganhou abas por espécie (Galinhas, Vacas, Ovelhas e Porcos)','A galinha ficou menor, em proporção com o personagem','Receitas novas usam os produtos das raças (manteiga Jersey, mozzarella de búfala, bolo caipira, omelete dourada, hambúrguer gourmet e cachorro-quente) e há conquistas de coleção por espécie']},
