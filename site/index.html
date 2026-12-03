@@ -1192,6 +1192,349 @@ body.inplaza #pztop{display:block}body.inplaza #pz{display:block}body.inplaza #p
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* ===== KHT Farm: conta, login e save na nuvem (roda ANTES do jogo) ===== */
+(function(){
+var API=window.__KHTAPI||'https://kht-praca.onrender.com';if(API.charAt(0)==='@')API='';
+var KEY='mini-fazendinha-iso-v1',OLDK='mini-fazendinha-mapa-v1',AK='kht-auth',RK='kht-rev',OK='kht-owner',DK='kht-dirty',BK='kht-backup';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var KHT=window.KHT={on:false,block:false,saved:function(){},settingsHtml:function(){return ''},bindSettings:function(){}};
+var tok='',user=null;
+
+function startGame(){
+  var el=$('gamejs');if(!el)return;
+  var bt=$('boot');if(bt)bt.style.display='';   /* mostra a barra de carregamento do jogo */
+  var s=document.createElement('script');s.text=el.textContent;document.body.appendChild(s);
+  var o=$('kauth');if(o)o.remove();
+}
+if(!API){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startGame);else startGame();return}
+{var bt0=$('boot');if(bt0)bt0.style.display='none'}   /* esconde o carregando até a pessoa entrar */   /* sem servidor de contas (ex.: dentro do Claude): joga direto, como antes */
+
+/* ---------- estilo ---------- */
+var css=document.createElement('style');css.textContent=
+'#kauth{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:"Baloo 2","Trebuchet MS",Verdana,sans-serif;color:var(--ink,#3b2a14);'+
+ 'background:radial-gradient(ellipse 120% 60% at 50% 108%,#6fbf5a 0 52%,transparent 53%),radial-gradient(ellipse 90% 45% at 12% 104%,#5aa84a 0 55%,transparent 56%),linear-gradient(#9fdcf5,#d8f1fb 62%,#f3f9e0)}'+
+'@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #kauth{background:radial-gradient(ellipse 120% 60% at 50% 108%,#2f6a35 0 52%,transparent 53%),radial-gradient(ellipse 90% 45% at 12% 104%,#285c2e 0 55%,transparent 56%),linear-gradient(#16233a,#21365a 70%,#2d3b4a)}}'+
+':root[data-theme="dark"] #kauth{background:radial-gradient(ellipse 120% 60% at 50% 108%,#2f6a35 0 52%,transparent 53%),radial-gradient(ellipse 90% 45% at 12% 104%,#285c2e 0 55%,transparent 56%),linear-gradient(#16233a,#21365a 70%,#2d3b4a)}'+
+'#kauth .ka-kc{position:relative;width:100%;max-width:380px;background:var(--panel,#fff8e6);border:4px solid var(--line,#d9c79a);border-radius:20px;padding:18px 18px 16px;box-shadow:0 8px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.25)}'+
+'#kauth .ka-kh{text-align:center;margin:-4px 0 8px}#kauth .ka-kh b{display:block;font-size:30px;font-weight:800;line-height:1.05}#kauth .ka-kh span{font-size:34px;display:block}#kauth .ka-kh small{opacity:.8;font-size:14px}'+
+'#kauth h2{margin:6px 0 8px;font-size:19px;text-align:center}'+
+'#kauth label{display:block;font-weight:800;font-size:14px;margin:8px 0 2px}'+
+'#kauth input{display:block;width:100%;padding:10px 12px;border:3px solid var(--line,#d9c79a);border-radius:12px;background:#fffdf3;color:#3b2a14;font:700 16px "Baloo 2",sans-serif}'+
+'#kauth input:focus{outline:none;border-color:#e8932b}'+
+'#kauth .ka-kpw{position:relative}#kauth .ka-kpw input{padding-right:46px}#kauth .ka-kpw button{position:absolute;right:4px;top:3px;border:0;background:none;font-size:20px;cursor:pointer;padding:5px 8px}'+
+'#kauth .ka-kcode input{text-align:center;letter-spacing:8px;font-size:26px}'+
+'#kauth .ka-kb{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--btn,#e8932b);color:#fff;font:800 18px "Baloo 2",sans-serif;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}'+
+'#kauth .ka-kb:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}#kauth .ka-kb[disabled]{opacity:.55;cursor:default}'+
+'#kauth .ka-kb.ka-big{font-size:24px;padding:14px}'+
+'#kauth .ka-kb.ka-alt{background:#f6e3b0;color:#5a3a1a;border:3px solid #c9a15c;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.2)}'+
+'#kauth .ka-kb.ka-gg{background:#fff;color:#444;border:3px solid #ddd;font-size:15px;box-shadow:none;opacity:.7;cursor:not-allowed}'+
+'#kauth .ka-kl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}'+
+'#kauth .ka-kl button,#kauth .ka-kx{background:none;border:0;text-decoration:underline;cursor:pointer;font:700 14px "Baloo 2",sans-serif;color:inherit;opacity:.85;padding:2px}'+
+'#kauth .ka-kx{display:block;margin:8px auto 0}'+
+'#kauth .ka-ke{min-height:22px;margin-top:8px;color:#c0392b;font-weight:800;font-size:14px;text-align:center}'+
+'#kauth .ka-ki{margin-top:8px;font-size:14px;text-align:center;opacity:.9}'+
+'#kauth .ka-ko{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;opacity:.7}#kauth .ka-ko:before,#kauth .ka-ko:after{content:"";flex:1;height:2px;background:var(--line,#d9c79a)}'+
+'#kauth .ka-ks{background:#fff0c9;border:3px solid #e3cf9f;border-radius:14px;padding:8px 12px;margin:8px 0;text-align:center;color:#3b2a14}#kauth .ka-ks b{font-size:18px}'+
+'#kauth .ka-sp{width:34px;height:34px;border:5px solid var(--line,#d9c79a);border-top-color:#e8932b;border-radius:50%;margin:10px auto;animation:ksp .9s linear infinite}@keyframes ksp{to{transform:rotate(360deg)}}'+
+'#kauth.ka-dlg{background:rgba(20,14,6,.55)}'+
+'#kcl{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:60;font-size:15px;opacity:.55;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}#kcl.bad{opacity:1}'+
+'.kacc{background:#fff0c9;border:3px solid #e3cf9f;border-radius:14px;padding:6px 10px;margin:6px 0;color:#3b2a14;font-size:13px;font-weight:700;word-break:break-all}.kacc small{display:block;font-weight:600;opacity:.8}';
+document.head.appendChild(css);
+
+/* ---------- API ---------- */
+var ERR={bad_email:'E-mail inválido.',bad_password:'A senha precisa ter de 8 a 72 caracteres.',email_in_use:'Este e-mail já tem conta. Use “Entrar”.',bad_credentials:'E-mail ou senha incorretos.',too_many:'Muitas tentativas. Espere alguns minutos.',bad_code:'Código inválido ou expirado.',wait:'Aguarde um pouco para pedir outro código.',mail_unavailable:'Não foi possível enviar e-mail agora. Tente mais tarde.',mail_failed:'Não foi possível enviar o e-mail. Tente mais tarde.',server:'Erro no servidor. Tente de novo.',not_verified:'Confirme seu e-mail com o código enviado.'};
+var slowT=0;
+function api(method,path,body,opt){
+  opt=opt||{};
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},opt.timeout||70000);
+  if(opt.slow){clearTimeout(slowT);slowT=setTimeout(function(){opt.slow()},4000)}
+  var h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
+  return fetch(API+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,signal:ctl?ctl.signal:undefined,keepalive:!!opt.keepalive}).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(j){j.status=r.status;return j});
+  }).finally(function(){clearTimeout(to);clearTimeout(slowT)});
+}
+function netErr(){return'Sem conexão com o servidor. Verifique a internet e tente de novo.'}
+fetch(API+'/health',{mode:'cors'}).catch(function(){});   /* acorda o servidor grátis enquanto a pessoa digita */
+
+/* ---------- tela ---------- */
+var root=document.createElement('div');root.id='kauth';document.body.appendChild(root);
+var view='',ctx={email:''};
+function head(sub){return'<div class="ka-kh"><span>🌱</span><b>KHT Farm</b><small>'+(sub||'Sua fazendinha, onde você estiver')+'</small></div>'}
+function setErr(m){var e=$('kerr');if(e)e.textContent=m||''}
+function setInfo(m){var e=$('kinfo');if(e)e.textContent=m||''}
+function busy(btn,on,txt){if(!btn)return;btn.disabled=!!on;if(on){btn._t=btn.textContent;if(txt)btn.textContent=txt}else if(btn._t)btn.textContent=btn._t}
+function slowMsg(){setInfo('Acordando o servidor… na primeira vez pode levar até 1 minuto ☕')}
+function pwField(id,lb,auto){return'<label for="'+id+'">'+lb+'</label><div class="ka-kpw"><input id="'+id+'" type="password" autocomplete="'+auto+'" maxlength="72"><button type="button" data-eye="'+id+'" aria-label="Mostrar senha">👁</button></div>'}
+function bindEyes(){root.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=$(b.getAttribute('data-eye'));i.type=i.type==='password'?'text':'password'}})}
+function go(v,x){view=v;if(x)for(var k in x)ctx[k]=x[k];render()}
+
+function render(){
+  var h='';
+  if(view==='login'){
+    h=head()+'<form id="kf" novalidate><h2>Entrar</h2><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+pwField('kp1','Senha','current-password')+
+      '<button class="ka-kb" id="kgo" type="submit">Entrar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div>'+
+      '<div class="ka-kl"><button type="button" id="kreg">Criar conta</button><button type="button" id="kfg">Esqueci a senha</button></div>'+
+      '<div class="ka-ko">ou</div><button class="ka-kb ka-gg" type="button" disabled title="Em breve">🔒 Entrar com Google (em breve)</button>';
+  }else if(view==='register'){
+    h=head('Crie sua conta para salvar o jogo')+'<form id="kf" novalidate><h2>Criar conta</h2><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+pwField('kp1','Senha (mínimo 8 caracteres)','new-password')+pwField('kp2','Repita a senha','new-password')+
+      '<button class="ka-kb" id="kgo" type="submit">Criar conta</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Já tenho conta</button></div>';
+  }else if(view==='code'){
+    h=head()+'<form id="kf" novalidate><h2>Confirme seu e-mail</h2><div class="ka-ki">Enviamos um código de 6 números para<br><b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>'+
+      '<button class="ka-kb" id="kgo" type="submit">Confirmar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="kres">Reenviar código</button><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'')+'<div class="ka-ki" style="font-size:12px">Não chegou? Veja a caixa de spam.</div>';
+  }else if(view==='forgot'){
+    h=head()+'<form id="kf" novalidate><h2>Recuperar senha</h2><div class="ka-ki">Vamos enviar um código para o seu e-mail.</div><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+
+      '<button class="ka-kb" id="kgo" type="submit">Enviar código</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>';
+  }else if(view==='reset'){
+    h=head()+'<form id="kf" novalidate><h2>Nova senha</h2><div class="ka-ki">Código enviado para <b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>'+pwField('kp1','Nova senha (mínimo 8 caracteres)','new-password')+
+      '<button class="ka-kb" id="kgo" type="submit">Salvar e entrar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'');
+  }else if(view==='play'){
+    h=head('Olá de novo!')+'<div class="ka-ks">Conectado como<br><b>'+esc(user.email)+'</b></div><div id="kmsg"></div>'+
+      '<button class="ka-kb ka-big" id="kplay" type="button">▶ Jogar</button><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><button class="ka-kx" id="kout" type="button">Trocar de conta</button>';
+  }else if(view==='loading'){
+    h=head()+'<div class="ka-sp"></div><div class="ka-ki" id="kinfo">'+esc(ctx.msg||'Carregando seu jogo…')+'</div>';
+  }
+  root.className='';root.innerHTML='<div class="ka-kc">'+h+'</div>';bindEyes();
+  var f=$('kf'),g=function(id,fn){var e=$(id);if(e)e.onclick=fn};
+  g('kreg',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('register')});
+  g('klog',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('login')});
+  g('kfg',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('forgot')});
+  g('kres',resend);g('kplay',play);g('kout',function(){clearAuth();go('login')});
+  if(f)f.onsubmit=function(ev){ev.preventDefault();submit()};
+  var first=root.querySelector('input:not([type=hidden])');if(first&&!/Android|iPhone|iPad/i.test(navigator.userAgent))try{first.focus()}catch(e){}
+}
+function val(id){var e=$(id);return e?String(e.value).trim():''}
+
+function submit(){
+  var btn=$('kgo'),email=val('ke1')||ctx.email;ctx.email=email;setErr('');setInfo('');
+  var opt={slow:slowMsg};
+  if(view==='login'){
+    if(!email||!$('kp1').value)return setErr('Digite e-mail e senha.');
+    busy(btn,1,'Entrando…');
+    api('POST','/auth/login',{email:email,password:$('kp1').value},opt).then(function(r){
+      if(r.status===200)return loggedIn(r);
+      if(r.status===403&&r.error==='not_verified')return go('code',{dev:r.devCode,email:email});
+      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
+    },function(){busy(btn,0);setInfo('');setErr(netErr())});
+  }else if(view==='register'){
+    var p=$('kp1').value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return setErr(ERR.bad_email);
+    if(p.length<8)return setErr('A senha precisa ter pelo menos 8 caracteres.');
+    if(p!==$('kp2').value)return setErr('As senhas não são iguais.');
+    busy(btn,1,'Criando…');
+    api('POST','/auth/register',{email:email,password:p},opt).then(function(r){
+      if(r.status===200)return go('code',{dev:r.devCode,email:email});
+      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
+    },function(){busy(btn,0);setInfo('');setErr(netErr())});
+  }else if(view==='code'){
+    var c=val('kc1').replace(/\D/g,'');if(c.length!==6)return setErr('Digite os 6 números do código.');
+    busy(btn,1,'Confirmando…');
+    api('POST','/auth/verify',{email:email,code:c},opt).then(function(r){
+      if(r.status===200)return loggedIn(r);
+      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
+    },function(){busy(btn,0);setInfo('');setErr(netErr())});
+  }else if(view==='forgot'){
+    if(!email)return setErr(ERR.bad_email);
+    busy(btn,1,'Enviando…');
+    api('POST','/auth/forgot',{email:email},opt).then(function(r){
+      if(r.status===200)return go('reset',{dev:r.devCode,email:email});
+      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
+    },function(){busy(btn,0);setInfo('');setErr(netErr())});
+  }else if(view==='reset'){
+    var c2=val('kc1').replace(/\D/g,''),p2=$('kp1').value;
+    if(c2.length!==6)return setErr('Digite os 6 números do código.');
+    if(p2.length<8)return setErr('A senha precisa ter pelo menos 8 caracteres.');
+    busy(btn,1,'Salvando…');
+    api('POST','/auth/reset',{email:email,code:c2,password:p2},opt).then(function(r){
+      if(r.status===200)return loggedIn(r);
+      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
+    },function(){busy(btn,0);setInfo('');setErr(netErr())});
+  }
+}
+function resend(){
+  var b=$('kres');setErr('');if(b)b.disabled=true;
+  api('POST','/auth/resend',{email:ctx.email,kind:'verify'},{slow:slowMsg}).then(function(r){
+    setInfo(r.status===200?'Código reenviado! Veja seu e-mail.':'');if(r.status!==200)setErr(r.status===429?'Aguarde '+(r.wait||45)+'s para pedir outro código.':(ERR[r.error]||ERR.server));
+    if(r.devCode){ctx.dev=r.devCode}
+    setTimeout(function(){if(b)b.disabled=false},r.status===200?45000:((r.wait||5)*1000));
+  },function(){setErr(netErr());if(b)b.disabled=false});
+}
+function loggedIn(r){tok=r.token;user=r.user;ls(AK,JSON.stringify({t:tok,u:user}));go('play')}
+function clearAuth(){tok='';user=null;ls(AK,null)}
+
+/* ---------- carregar o jogo certo para esta conta ---------- */
+function parse(raw){try{var o=JSON.parse(raw);return o&&typeof o==='object'?o:null}catch(e){return null}}
+function lvOf(xp){var l=1,x=xp||0;while(x>=l*40){x-=l*40;l++}return l}
+function sum(raw){
+  var o=parse(raw);if(!o||!o.g)return null;
+  var d=o.ls?new Date(o.ls):null;
+  return{lv:lvOf(o.xp),coins:Math.floor(o.coins||0),fz:o.fz||'Fazendinha',fn:o.fn||'',when:d?d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''};
+}
+function sumHtml(s){return'<b>'+esc(s.fz)+'</b><br>Nível '+s.lv+' · 🪙 '+s.coins+(s.when?'<br><small>Último jogo: '+esc(s.when)+'</small>':'')}
+function ask(title,body,btns){   /* diálogo simples; devolve a escolha (índice) */
+  return new Promise(function(ok){
+    var d=document.createElement('div');d.id='kauth';d.className='ka-dlg';d.style.zIndex=99995;
+    d.innerHTML='<div class="ka-kc"><h2>'+title+'</h2>'+body+btns.map(function(b,i){return'<button class="ka-kb'+(b.alt?' ka-alt':'')+'" data-i="'+i+'" type="button">'+b.t+'</button>'}).join('')+'</div>';
+    document.body.appendChild(d);
+    d.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){d.remove();ok(+b.getAttribute('data-i'))}});
+  });
+}
+function backup(raw){if(raw)ls(BK,JSON.stringify({u:ls(OK)||'',t:Date.now(),d:raw}))}
+
+function prepare(){   /* resolve save local x nuvem; resolve com true quando pode iniciar */
+  return api('GET','/save',null,{slow:slowMsg}).then(function(r){
+    if(r.status===401)return'auth';
+    if(r.status!==200)throw new Error('srv');
+    return reconcile(r.save||null,r.rev||0);
+  });
+}
+function reconcile(cloudRaw,cloudRev){
+  var localRaw=ls(KEY),owner=ls(OK),lrev=+ls(RK)||0,dirty=ls(DK)==='1',mine=(owner===user.email),cs=cloudRaw?sum(cloudRaw):null,lsum=localRaw?sum(localRaw):null;
+  function takeCloud(){if(localRaw&&localRaw!==cloudRaw)backup(localRaw);ls(OLDK,null);ls(KEY,cloudRaw);ls(RK,String(cloudRev));ls(DK,null);ls(OK,user.email);return true}
+  function keepLocal(rev){ls(RK,String(rev));ls(OK,user.email);ls(DK,'1');return true}
+  function fresh(){if(localRaw)backup(localRaw);ls(KEY,null);ls(OLDK,null);ls(RK,String(cloudRev));ls(DK,null);ls(OK,user.email);return true}
+  if(cloudRaw){
+    if(mine&&localRaw){
+      if(lrev===cloudRev){ls(OK,user.email);return true}
+      if(lrev>cloudRev)return keepLocal(cloudRev);
+      if(!dirty)return takeCloud();
+      if(!lsum)return takeCloud();
+      return ask('Dois jogos diferentes','<div class="ka-ki">Este aparelho tem alterações que não foram para a nuvem, e a nuvem tem um jogo mais novo.</div><div class="ka-ks">📱 <b>Neste aparelho</b><br>'+sumHtml(lsum)+'</div><div class="ka-ks">☁️ <b>Na nuvem</b><br>'+(cs?sumHtml(cs):'—')+'</div>',[{t:'☁️ Usar o da nuvem'},{t:'📱 Usar o deste aparelho',alt:1}]).then(function(i){return i===0?takeCloud():keepLocal(cloudRev)});
+    }
+    if(!mine&&owner==null&&lsum){
+      return ask('Encontramos um jogo neste aparelho','<div class="ka-ki">Sua conta já tem um jogo salvo na nuvem. Qual você quer usar? O outro fica guardado como cópia.</div><div class="ka-ks">☁️ <b>Sua conta</b><br>'+(cs?sumHtml(cs):'—')+'</div><div class="ka-ks">📱 <b>Deste aparelho</b><br>'+sumHtml(lsum)+'</div>',[{t:'☁️ Usar o da conta'},{t:'📱 Usar o deste aparelho',alt:1}]).then(function(i){
+        if(i===0)return takeCloud();
+        backup(cloudRaw);return keepLocal(cloudRev);
+      });
+    }
+    return takeCloud();
+  }
+  /* nuvem vazia */
+  if(mine&&localRaw)return keepLocal(0);
+  if(!mine&&owner==null&&lsum){
+    return ask('Levar seu jogo para a conta?','<div class="ka-ki">Encontramos este jogo salvo neste aparelho. Quer guardá-lo na sua conta?</div><div class="ka-ks">📱 '+sumHtml(lsum)+'</div>',[{t:'☁️ Levar para a conta'},{t:'🌱 Começar do zero',alt:1}]).then(function(i){return i===0?keepLocal(0):fresh()});
+  }
+  return fresh();
+}
+
+function play(){
+  var b=$('kplay');setErr('');busy(b,1,'Carregando…');
+  prepare().then(function(r){
+    if(r==='auth'){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.');return}
+    if(r===true)return begin();
+    busy(b,0);
+  },function(){
+    /* sem rede: se este aparelho já tem o save desta conta, deixa jogar e sincroniza depois */
+    if(ls(OK)===user.email&&ls(KEY)){
+      return ask('Sem conexão','<div class="ka-ki">Não deu para falar com o servidor. Você pode jogar com o save deste aparelho e ele vai para a nuvem quando a internet voltar.</div>',[{t:'▶ Jogar offline'},{t:'Tentar de novo',alt:1}]).then(function(i){if(i===0){ls(DK,'1');begin()}else{busy(b,0)}});
+    }
+    busy(b,0);setInfo('');setErr(netErr());
+  });
+}
+function begin(){
+  KHT.on=true;
+  startGame();
+  initSync();
+}
+
+/* ---------- sincronização enquanto joga ---------- */
+var rev=0,lastSig='',lastUp=0,pushing=false,timer=0,failN=0,badge=null,dead=false;
+function setBadge(t,bad,tip){if(!badge){badge=document.createElement('div');badge.id='kcl';document.body.appendChild(badge)}badge.textContent=t;badge.className=bad?'bad':'';badge.title=tip||''}
+function sigOf(raw){return String(raw).replace(/"ls":\d+/,'').replace(/"time":[0-9.eE+-]+/,'')}   /* ignora relógio e tempo jogado: só envia quando algo mudou de verdade */
+function initSync(){
+  rev=+ls(RK)||0;lastSig=ls(DK)==='1'?'':sigOf(ls(KEY)||'');
+  setBadge('☁️',0,'Salvo na nuvem');
+  KHT.saved=function(){if(dead||KHT.block)return;queue()};
+  KHT.flush=function(o){return push(o)};
+  addEventListener('pagehide',function(){push({ka:1})});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)push({ka:1})});
+  addEventListener('online',function(){failN=0;queue(1)});
+  setTimeout(function(){queue(1)},4000);   /* envia já o que veio do aparelho (ex.: jogo antigo levado para a conta) */
+  KHT.accountHtml=function(){
+    return'<div class="sgh">Sua conta</div><div class="kacc">👤 '+esc(user.email)+'<small id="kst">'+esc(statusTxt())+'</small></div>'+
+      '<div class="kacc"><small>Seu jogo é salvo na nuvem automaticamente. Para jogar em outro aparelho, entre com este mesmo e-mail e senha.</small></div>'+
+      '<button class="srst" id="ksync" style="margin-bottom:8px">☁️ Salvar agora</button><button class="srst" id="klogout">🚪 Sair da conta</button>';
+  };
+  KHT.bindSettings=function(){
+    var b=$('klogout');if(b)b.onclick=logout;
+    var y=$('ksync');if(y)y.onclick=function(){var st=$('kst');if(st)st.textContent='🔄 Salvando…';(dead?Promise.resolve(false):push({force:1})).then(function(){var s2=$('kst');if(s2)s2.textContent=statusTxt()})};
+  };
+}
+function statusTxt(){return dead?'⚠️ Sessão expirada — entre de novo':failN?'⚠️ Sem conexão — salvando de novo em instantes':ls(DK)==='1'?'⏳ Enviando alterações…':'☁️ Jogo salvo na nuvem'}
+function queue(now){
+  if(timer)return;
+  var wait=now?100:Math.max(500,12000-(Date.now()-lastUp));
+  timer=setTimeout(function(){timer=0;push()},failN?Math.min(120000,15000*Math.pow(2,failN-1)):wait);
+}
+function push(o){
+  o=o||{};
+  if(dead||pushing)return Promise.resolve(false);
+  var raw=ls(KEY);if(!raw)return Promise.resolve(true);
+  var sig=sigOf(raw);
+  if(!o.force&&sig===lastSig&&(Date.now()-lastUp<300000||document.hidden))return Promise.resolve(true);
+  if(o.ka&&raw.length>55000)o.ka=0;   /* limite do envio ao fechar a página */
+  pushing=true;ls(DK,'1');setBadge('🔄',0,'Salvando…');
+  return api('PUT','/save',{rev:rev,save:raw},{keepalive:!!o.ka,timeout:30000}).then(function(r){
+    pushing=false;
+    if(r.status===200){
+      rev=r.rev;ls(RK,String(rev));lastSig=sig;lastUp=Date.now();failN=0;
+      if(sigOf(ls(KEY)||'')===sig)ls(DK,null);else queue();
+      setBadge('☁️',0,'Salvo na nuvem');return true;
+    }
+    if(r.status===409){conflict(r);return false}
+    if(r.status===401){dead=true;setBadge('⚠️',1,'Sessão expirada');expired();return false}
+    failN++;setBadge('⚠️',1,'Não foi possível salvar na nuvem agora. Tentando de novo…');queue();return false;
+  },function(){pushing=false;failN++;setBadge('⚠️',1,'Sem conexão — o jogo continua salvo neste aparelho');queue();return false});
+}
+var inConflict=false;
+function conflict(r){
+  if(inConflict)return;inConflict=true;dead=true;
+  var cs=r.save?sum(r.save):null,ls0=sum(ls(KEY)||'');
+  ask('Jogo alterado em outro lugar','<div class="ka-ki">Sua conta foi salva em outro aparelho ou aba. Qual versão você quer manter?</div><div class="ka-ks">☁️ <b>Na nuvem</b><br>'+(cs?sumHtml(cs):'—')+'</div><div class="ka-ks">📱 <b>Aqui</b><br>'+(ls0?sumHtml(ls0):'—')+'</div>',[{t:'☁️ Usar a da nuvem'},{t:'📱 Manter a daqui',alt:1}]).then(function(i){
+    inConflict=false;
+    if(i===0){
+      KHT.block=true;backup(ls(KEY));
+      if(r.save){ls(KEY,r.save);ls(RK,String(r.rev||0));ls(DK,null)}
+      location.reload();
+    }else{
+      rev=r.rev||0;ls(RK,String(rev));dead=false;lastSig='';push({force:1});
+    }
+  });
+}
+function expired(){
+  ask('Sessão expirada','<div class="ka-ki">Por segurança, entre de novo para continuar salvando. Seu progresso está guardado neste aparelho.</div>',[{t:'Entrar de novo'},{t:'Continuar sem salvar',alt:1}]).then(function(i){if(i===0){KHT.block=true;clearAuth();location.reload()}});
+}
+function logout(){
+  var d=document.createElement('div');d.id='kauth';d.className='ka-dlg';d.style.zIndex=99995;d.innerHTML='<div class="ka-kc"><div class="ka-sp"></div><div class="ka-ki">Salvando seu jogo…</div></div>';document.body.appendChild(d);
+  var done=function(ok){
+    d.remove();
+    if(ok)return finish();
+    ask('Não deu para salvar','<div class="ka-ki">Não foi possível enviar seu jogo para a nuvem agora. Se sair, as últimas alterações deste aparelho podem ser perdidas.</div>',[{t:'Ficar no jogo'},{t:'Sair mesmo assim',alt:1}]).then(function(i){if(i===1){backup(ls(KEY));finish()}});
+  };
+  var tm=setTimeout(function(){done(false)},15000),fin=false;
+  (dead?Promise.resolve(false):push({force:1})).then(function(ok){if(fin)return;fin=true;clearTimeout(tm);done(ok)});
+}
+function finish(){
+  KHT.block=true;dead=true;
+  api('POST','/auth/logout',null,{timeout:5000}).catch(function(){}).then(function(){
+    ls(KEY,null);ls(OLDK,null);ls(RK,null);ls(DK,null);ls(OK,null);ls(AK,null);location.reload();
+  });
+}
+
+/* ---------- começo ---------- */
+var saved=parse(ls(AK));
+if(saved&&saved.t&&saved.u&&saved.u.email){
+  tok=saved.t;user=saved.u;go('play');
+  api('GET','/me',null,{timeout:20000}).then(function(r){
+    if(r.status===401){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.')}
+    else if(r.status===200&&r.user&&view==='play'){user=r.user;ls(AK,JSON.stringify({t:tok,u:user}))}
+  },function(){});
+}else go('login');
+})();
+
+</script>
+<script type="text/plain" id="gamejs">
 var ERRT=0;
 function reportErr(e){
   try{console.error(e)}catch(_){}
@@ -1297,7 +1640,7 @@ TREES.forEach(function(t){BLOCK[t[0]+','+t[1]]=1});
 function fresh(){return{coins:40,xp:0,plots:[{x:6,y:4,c:null,t:0},{x:7,y:4,c:null,t:0}],px:5,py:5,deco:[{id:'lago',x:11,y:1,r:0}],rem:[],animals:[],exp:0,mv:3,st:{time:0,harv:0,earned:0,spent:0}}}
 function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 var PZ={on:false};
-function save(){try{S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}return}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{if(window.KHT&&KHT.block)return;S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}}else localStorage.setItem(KEY,JSON.stringify(S));if(window.KHT)KHT.saved()}catch(e){}}
 var S=load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
 if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};
 if(S.mv!==3){var oldC=[0,500,1500,4000],rfd=0;for(var oi=1;oi<=S.exp&&oi<4;oi++)rfd+=oldC[oi];S.coins+=rfd;S.st.spent=Math.max(0,S.st.spent-rfd);S.exp=0;S.mv=3}
@@ -7610,9 +7953,9 @@ var SETG={
  j:[['Interface e gráficos',[['mini','🗺️ Minimapa','Canto superior direito: amarelo = colheita pronta, rosa = animal com produto, azul = cliente com pedido.'],['fx','🎉 Efeitos de recompensa','Números subindo, estrelas, Koins voando e confete.']]]]
 };
 function openSettings(tab){
-  var T={g:'v',v:'v',j:'j',s:'s'};SETT=T[tab]||'v';
+  var T={g:'v',v:'v',j:'j',s:'s',c:'c'};SETT=T[tab]||'v';
   var mb0=document.getElementById('mb'),sc0=(mb0&&tab&&mb0.dataset.keep==='1')?mb0.scrollTop:0;
-  var h='<div class="tabs stabs"><button class="tab'+(SETT==='v'?' on':'')+'" data-st="v">🎨 Visual</button><button class="tab'+(SETT==='j'?' on':'')+'" data-st="j">🎮 Jogo</button><button class="tab'+(SETT==='s'?' on':'')+'" data-st="s">🔊 Som</button></div>';
+  var h='<div class="tabs stabs"><button class="tab'+(SETT==='v'?' on':'')+'" data-st="v">🎨 Visual</button><button class="tab'+(SETT==='j'?' on':'')+'" data-st="j">🎮 Jogo</button><button class="tab'+(SETT==='s'?' on':'')+'" data-st="s">🔊 Som</button>'+(window.KHT&&KHT.on?'<button class="tab'+(SETT==='c'?' on':'')+'" data-st="c">👤 Conta</button>':'')+'</div>';
   S.cfg=S.cfg||{};S.vol=S.vol||{};
   var INFO={};
   function card(k,lb,ds,dep,on,cls,id){
@@ -7621,15 +7964,16 @@ function openSettings(tab){
   }
   function sl(k,lb,ic,full){var raw=(k==='all'?(S.vol.all==null?1:S.vol.all):(S.vol[k]==null?1:S.vol[k]));return '<div class="ssl'+(full?' full':'')+'"><div class="sh"><span>'+ic+' <b>'+lb+'</b></span><em id="v_'+k+'">'+Math.round(raw*100)+'%</em></div><input type="range" min="0" max="100" value="'+Math.round(raw*100)+'" data-v="'+k+'" class="rg"></div>'}
   function grp(t,cs){return '<div class="sgh">'+t+'</div><div class="setg">'+cs+'</div>'}
-  if(SETT==='s'){
+  if(SETT==='c'){h+=KHT.accountHtml()}else if(SETT==='s'){
     h+=grp('Ligar e desligar',card('mus','🎵 Música','Trilha calma e suave enquanto você joga.',null,cfg('mus'))+card('vib','📳 Vibração','No celular, ao plantar e colher.',null,cfg('vib'))+card('mute','🔇 Silenciar tudo','Desliga todos os sons e a música de uma vez.',null,!!S.mute,'bad','mutetg'));
     h+='<div class="sgh">Volume</div><div class="setg">'+sl('all','Volume geral','🔊',true)+sl('mus','Música','🎵')+sl('harv','Colheita','🌱')+sl('anim','Animais','🐔')+'</div>';
   }else{
     SETG[SETT].forEach(function(g){h+=grp(g[0],g[1].map(function(c){return card(c[0],c[1],c[2],c[3],cfg(c[0]))}).join(''))});
   }
-  h+='<div class="sinfo" id="sinfo"><span>ℹ️</span><div id="sinft">'+esc(SETINFO&&INFO[SETINFO]?(function(){var q=null;[].concat(SETG.v[0][1],SETG.v[1][1],SETG.j[0][1]).forEach(function(c){if(c[0]===SETINFO)q=c});return INFO[SETINFO]})():'Toque numa opção para ligar ou desligar. A explicação dela aparece aqui.')+'</div></div>';
-  if(SETT!=='s')h+='<button class="srst" id="setrst">↩️ Restaurar opções padrão</button>';
+  if(SETT!=='c')h+='<div class="sinfo" id="sinfo"><span>ℹ️</span><div id="sinft">'+esc(SETINFO&&INFO[SETINFO]?(function(){var q=null;[].concat(SETG.v[0][1],SETG.v[1][1],SETG.j[0][1]).forEach(function(c){if(c[0]===SETINFO)q=c});return INFO[SETINFO]})():'Toque numa opção para ligar ou desligar. A explicação dela aparece aqui.')+'</div></div>';
+  if(SETT!=='s'&&SETT!=='c')h+='<button class="srst" id="setrst">↩️ Restaurar opções padrão</button>';
   showModal('',h,[]);document.getElementById('modal').classList.add('q');
+  if(window.KHT&&KHT.on)KHT.bindSettings();
   var mb=document.getElementById('mb');if(mb&&sc0)mb.scrollTop=sc0;
   document.querySelectorAll('#mb .tab[data-st]').forEach(function(b){b.onclick=function(){SETINFO='';openSettings(b.getAttribute('data-st'))}});
   document.querySelectorAll('#mb .cfc').forEach(function(b){

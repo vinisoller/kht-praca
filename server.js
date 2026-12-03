@@ -16,13 +16,15 @@ const BAD_RE = new RegExp('(?<![\\p{L}])(' + BAD.map(w => w.replace(/[.*+?^${}()
 const rooms = new Map(); // nome -> { clients:Set, dirty:Map }
 let nextId = 1;
 
+let accounts = null;
 const server = http.createServer((req, res) => {
   if (req.url === '/health' || req.url === '/') {
     let n = 0; rooms.forEach(r => n += r.clients.size);
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-    res.end(JSON.stringify({ ok: true, jogadores: n, salas: rooms.size }));
+    res.end(JSON.stringify({ ok: true, jogadores: n, salas: rooms.size, contas: accounts ? accounts.kind : 'off' }));
     return;
   }
+  if (accounts && accounts.match(req)) { accounts.handle(req, res); return; }
   res.writeHead(404); res.end();
 });
 const wss = new WebSocketServer({ server, maxPayload: MAX_MSG });
@@ -121,4 +123,6 @@ setInterval(() => wss.clients.forEach(c => { c.tokens = 40; }), 1000);
 /* derruba conexões mortas */
 setInterval(() => wss.clients.forEach(c => { if (!c.alive) return c.terminate(); c.alive = false; c.ping(); }), 30000);
 
+require('./auth').init().then(a => { accounts = a; console.log('Contas prontas (' + a.kind + ')'); })
+  .catch(e => console.error('Contas indisponíveis:', e && e.message));
 server.listen(PORT, () => console.log('Praça no ar na porta ' + PORT));
