@@ -1,0 +1,124 @@
+/* Servidor da Praça do KHT Farm.
+   Repassa a "presença" (posição, visual, emote, mensagem) entre quem está na mesma praça.
+   Não guarda nada em disco e não conhece contas: só valida, limita e repassa. */
+const http = require('http');
+const { WebSocketServer } = require('ws');
+
+const PORT = process.env.PORT || 8787;
+const MAX_ROOM = +process.env.MAX_ROOM || 40;     // jogadores por praça
+const MAX_MSG = 4096;                               // bytes por mensagem
+const TICK_MS = 100;                                // envio agrupado (10x por segundo)
+const EMOTES = ['👋', '😀', '❤️', '👍', '😂', '🎉', '😮', '🌻'];
+/* filtro básico de palavrões (pode ser ampliado sem mexer no jogo) */
+const BAD = (process.env.BAD_WORDS || 'porra,caralho,puta,merda,fdp,viado,buceta,cu,foda,pqp').split(',').filter(Boolean);
+const BAD_RE = new RegExp('(?<![\\p{L}])(' + BAD.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}])', 'giu');
+
+const rooms = new Map(); // nome -> { clients:Set, dirty:Map }
+let nextId = 1;
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/health' || req.url === '/') {
+    let n = 0; rooms.forEach(r => n += r.clients.size);
+    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+    res.end(JSON.stringify({ ok: true, jogadores: n, salas: rooms.size }));
+    return;
+  }
+  res.writeHead(404); res.end();
+});
+const wss = new WebSocketServer({ server, maxPayload: MAX_MSG });
+
+const BADCH = new RegExp('[' + [[0, 31], [127, 159], [8203, 8207], [8232, 8238], [8288, 8303], [65279, 65279]]
+  .map(r => String.fromCharCode(r[0]) + '-' + String.fromCharCode(r[1])).join('') + ']', 'g');
+const clean = (t, n) => Array.from(String(t == null ? '' : t).replace(BADCH, '').replace(/\s+/g, ' ').trim()).slice(0, n).join('');
+const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
+const small = (o, max) => { try { return o && typeof o === 'object' && !Array.isArray(o) && JSON.stringify(o).length <= max ? o : null; } catch (e) { return null; } };
+
+/* aceita só os campos conhecidos, com tipo e tamanho válidos */
+function sanitize(p) {
+  const o = {};
+  if (!p || typeof p !== 'object') return o;
+  if ('pz' in p) o.pz = p.pz === 1 ? 1 : 0;
+  if ('v' in p) o.v = 1;
+  if ('n' in p) o.n = clean(p.n, 14).replace(BAD_RE, '***') || 'Visitante';
+  if ('g' in p) o.g = p.g === 'm' ? 'm' : 'f';
+  if ('lv' in p) { const l = num(p.lv, 1, 9999); if (l !== null) o.lv = Math.round(l); }
+  if ('x' in p) { const x = num(p.x, 0, 100); if (x !== null) o.x = x; }
+  if ('y' in p) { const y = num(p.y, 0, 100); if (y !== null) o.y = y; }
+  if ('s' in p) { const s = num(p.s, -1, 63); if (s !== null) o.s = Math.round(s); }
+  if ('hr' in p) { const h = small(p.hr, 700); if (h) o.hr = h; }
+  if ('eq' in p) { const e = small(p.eq, 900); if (e) o.eq = e; }
+  if (p.em && typeof p.em === 'object' && EMOTES.includes(p.em.e)) o.em = { e: p.em.e, k: num(p.em.k, 0, 9e15) };
+  if (p.sy && typeof p.sy === 'object') {
+    const t = clean(p.sy.t, 40).replace(BAD_RE, m => '*'.repeat(m.length));
+    if (t) o.sy = { t, k: num(p.sy.k, 0, 9e15) };
+  }
+  return o;
+}
+
+function room(name) {
+  let r = rooms.get(name);
+  if (!r) { r = { clients: new Set(), dirty: new Map() }; rooms.set(name, r); }
+  return r;
+}
+const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
+
+wss.on('connection', (ws) => {
+  ws.id = 'p' + (nextId++).toString(36);
+  ws.alive = true; ws.room = null; ws.pres = {}; ws.tokens = 40; ws.lastSay = 0;
+  ws.on('pong', () => { ws.alive = true; });
+
+  ws.on('message', (raw, isBinary) => {
+    if (isBinary) return;
+    /* limite: ~40 mensagens por segundo */
+    ws.tokens -= 1; if (ws.tokens < 0) { ws.close(1008, 'rapido demais'); return; }
+    let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello' && !ws.room) {
+      const name = /^[a-z0-9_-]{1,24}$/.test(m.room) ? m.room : 'praca';
+      const r = room(name);
+      if (r.clients.size >= MAX_ROOM) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
+      ws.room = name; r.clients.add(ws);
+      Object.assign(ws.pres, sanitize(m.p));
+      const snap = {};
+      r.clients.forEach(c => { if (c !== ws) snap[c.id] = c.pres; });
+      send(ws, { t: 's', id: ws.id, peers: snap });
+      r.dirty.set(ws.id, Object.assign({}, ws.pres));
+      return;
+    }
+    if (m.t === 'p' && ws.room) {
+      const patch = sanitize(m.p);
+      if (patch.sy) { const now = Date.now(); if (now - ws.lastSay < 700) delete patch.sy; else ws.lastSay = now; }
+      for (const k in patch) ws.pres[k] = patch[k];
+      const r = rooms.get(ws.room), d = r.dirty.get(ws.id) || {};
+      Object.assign(d, patch); r.dirty.set(ws.id, d);
+    }
+  });
+
+  ws.on('close', () => {
+    if (!ws.room) return;
+    const r = rooms.get(ws.room); if (!r) return;
+    r.clients.delete(ws); r.dirty.delete(ws.id);
+    r.clients.forEach(c => send(c, { t: 'l', id: ws.id }));
+    if (!r.clients.size) rooms.delete(ws.room);
+  });
+  ws.on('error', () => {});
+});
+
+/* envio agrupado: cada jogador recebe só o que mudou nos outros */
+setInterval(() => {
+  rooms.forEach(r => {
+    if (!r.dirty.size) return;
+    const batch = {}; r.dirty.forEach((p, id) => { batch[id] = p; });
+    r.dirty.clear();
+    r.clients.forEach(c => {
+      const mine = {}; let n = 0;
+      for (const id in batch) if (id !== c.id) { mine[id] = batch[id]; n++; }
+      if (n) send(c, { t: 'u', u: mine });
+    });
+  });
+}, TICK_MS);
+setInterval(() => wss.clients.forEach(c => { c.tokens = 40; }), 1000);
+/* derruba conexões mortas */
+setInterval(() => wss.clients.forEach(c => { if (!c.alive) return c.terminate(); c.alive = false; c.ping(); }), 30000);
+
+server.listen(PORT, () => console.log('Praça no ar na porta ' + PORT));
