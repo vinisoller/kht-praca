@@ -392,6 +392,27 @@ main:has(#banner:not([hidden])) #dock{bottom:calc(env(safe-area-inset-bottom,0px
 #menu .srch[hidden],#shop .srch[hidden]{display:none}
 #shop{max-height:none!important;width:min(960px,calc(100% - 12px))!important;height:min(97%,940px)!important;padding:8px}
 #shop #items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+
+#shop .shp{position:relative}
+#shop #items.pgd{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px;padding:4px 30px!important;overflow-x:hidden}
+#shop .pgb{flex:none;display:flex;justify-content:center;align-items:center;gap:7px;padding:6px 0 2px;font:800 12px "Baloo 2",system-ui,sans-serif;color:#5a3a1a}
+#shop .pgb[hidden],#shop .pgn[hidden]{display:none}
+#shop .pgb i{width:9px;height:9px;border-radius:50%;background:#e2c88b;border:2px solid #c9a15c;box-sizing:border-box;cursor:pointer;padding:0}
+#shop .pgb i.on{background:#f2a21f;border-color:#7a4a12;transform:scale(1.2)}
+#shop .pgb span{margin-left:6px;opacity:.8}
+#shop .pgn{position:absolute;top:calc(50% + 14px);transform:translateY(-50%);z-index:3;width:30px;height:46px;border-radius:12px;border:3px solid #5a3a1a;background:#f2a21f;color:#fff;font-size:20px;font-weight:900;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 #7a4a12,0 0 0 2px #fff3c4 inset}
+#shop #items.pgd.pgd2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#shop .pgn:active{transform:translateY(calc(-50% + 2px));box-shadow:0 1px 0 #7a4a12}
+#shop .pgn:disabled{opacity:.32;cursor:default;box-shadow:none}
+#shop #pgl{left:-2px}#shop #pgr{right:-2px}
+#shop #items.pgd .sc{padding-bottom:6px!important}
+#shop #items.pgd .shh:not([style*="opacity"]){display:none!important}
+#shop #items.pgd .sc .ic{min-height:0!important;height:60px!important;font-size:34px!important}
+#shop #items.pgd .sc .ic img,#shop #items.pgd .sc .ic canvas{max-height:52px!important}
+#shop #items.pgd .sc h3{min-height:0!important;font-size:13px!important;margin:1px 0!important}
+#shop #items.pgd .sc.pl2 .pst{margin-top:0!important}
+#shop #items.pgd .sc .buy{padding-top:4px!important;padding-bottom:4px!important;margin-top:3px!important}
+@media(max-width:560px){#shop #items.pgd{padding:4px 24px!important;gap:6px}#shop .pgn{width:24px;height:40px;font-size:16px}}
 #shop .sc{padding:6px 5px 8px;border-radius:14px;font-size:12px}
 #shop .sc h3{font-size:14px}
 #shop .sc .ic{font-size:38px}
@@ -9794,6 +9815,47 @@ function setCards(gg,L,card){
   });
 }
 
+
+var SHPG={key:'',p:0,pages:[]};
+function shopPg(){
+  var el=document.getElementById('items'),shp=el.parentNode,bar=document.getElementById('pgbar'),pl=document.getElementById('pgl'),pr=document.getElementById('pgr');
+  if(!bar){
+    bar=document.createElement('div');bar.id='pgbar';bar.className='pgb';bar.hidden=true;shp.appendChild(bar);
+    pl=document.createElement('button');pl.id='pgl';pl.className='pgn';pl.type='button';pl.textContent='◀';pl.setAttribute('aria-label','Página anterior');shp.appendChild(pl);
+    pr=document.createElement('button');pr.id='pgr';pr.className='pgn';pr.type='button';pr.textContent='▶';pr.setAttribute('aria-label','Próxima página');shp.appendChild(pr);
+    pl.onclick=function(){shopGo(SHPG.p-1)};pr.onclick=function(){shopGo(SHPG.p+1)};
+    var tx=0,ty=0;
+    el.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+    el.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>55&&Math.abs(dy)<45)shopGo(SHPG.p+(dx<0?1:-1))},{passive:true});
+  }
+  el.classList.remove('pgd');el.classList.remove('pgd2');bar.hidden=true;pl.hidden=true;pr.hidden=true;SHPG.pages=[];
+  if(TAB==='roupas')return;
+  el.classList.add('pgd');var NC=el.clientWidth>=420?4:2;el.classList.toggle('pgd2',NC===2);
+  var nodes=Array.prototype.slice.call(el.children),pages=[[]],pg=pages[0],hc=0,hh=30,gp=8,i;
+  nodes.forEach(function(n){if(n.classList.contains('shh'))hh=n.offsetHeight+8;else hc=Math.max(hc,n.offsetHeight)});
+  var rowH=(hc||200)+gp,cap=Math.max(2*rowH,Math.min(el.clientHeight-8+gp,3*rowH+4)),used=0,col=0;
+  nodes.forEach(function(n){
+    if(n.classList.contains('shh')){if(n.style.opacity){pg.push(n)}else n.style.display='none';return}
+    if(col===0){if(used+rowH>cap){pg=[];pages.push(pg);used=0}used+=rowH}
+    pg.push(n);col++;if(col===NC)col=0;
+  });
+
+  SHPG.pages=pages;var key=TAB+'|'+SUB+'|'+SHOPQ+'|'+SHOPF;if(key!==SHPG.key){SHPG.key=key;SHPG.p=0}
+  shopGo(SHPG.p,1);
+}
+function shopGo(p,keep){
+  var el=document.getElementById('items'),pages=SHPG.pages,n=pages.length,bar=document.getElementById('pgbar'),pl=document.getElementById('pgl'),pr=document.getElementById('pgr');
+  if(!n||!bar)return;
+  p=Math.max(0,Math.min(n-1,p));SHPG.p=p;
+  pages.forEach(function(pg,i){pg.forEach(function(x){x.style.display=i===p?'':'none'})});
+  if(!keep)el.scrollTop=0;
+  var multi=n>1;bar.hidden=!multi;pl.hidden=!multi;pr.hidden=!multi;
+  if(multi){
+    pl.disabled=p===0;pr.disabled=p===n-1;bar.textContent='';
+    for(var i=0;i<(n<=9?n:0);i++){var d=document.createElement('i');d.className=i===p?'on':'';(function(k){d.onclick=function(){shopGo(k)}})(i);bar.appendChild(d)}
+    var t=document.createElement('span');t.textContent='Página '+(p+1)+' de '+n;bar.appendChild(t);
+  }
+}
 function shopUI(){
   var tb=document.getElementById('tabs'),sb=document.getElementById('subtabs'),el=document.getElementById('items'),L=level().l;
   tb.innerHTML='';sb.innerHTML='';el.innerHTML='';el.classList.toggle('setg',TAB==='roupas'&&SUB==='conjuntos');
@@ -9910,7 +9972,7 @@ function shopUI(){
       card({n:o.n,e:pvimg(k,o.e),lock:low?o.lvl:0,lines:lines,pg:{lv:o.lvl||0,tag:(isH?'Casa':(DKN[DKIND[k]]||'Decoração')),pst:[],chips:(o.w>1||o.h>1?['📐 '+o.w+'×'+o.h]:[]).concat(isH?[first?'⭐ '+NF(Math.round(o.cost*.4)):'⭐ ✔']:[]).concat(['🪙 '+(!(o.w>1||o.h>1)&&!isH?'Venda ':'')+Math.floor(o.cost/2)])},price:o.cost,off:isH&&owned[k],btn:isH&&owned[k]?'Comprada ✓':'Comprar',fn:function(){pick(k,o.n)}});
     });
   }
-  flushCards();
+  flushCards();shopPg();
 }
 document.getElementById('shopbtn').onclick=function(){var s=document.getElementById('shop');s.hidden=!s.hidden;if(!s.hidden){setMode(null);shopUI();tutAdv(3)}};
 document.getElementById('shopclose').onclick=function(){document.getElementById('shop').hidden=true};
