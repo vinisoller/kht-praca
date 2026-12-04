@@ -10867,6 +10867,7 @@ function fmSyncPeers(){
   FM.peers=n;FM.owner=ow;
   var ch=!!VISIT||n>0;if(ch!==FM.chat){FM.chat=ch;fmChatUI()}
   fmBanner();
+  if(VISIT)visitWatch();
 }
 function fmGy(x,y){var g=0;try{g=TVX.ground(S.tiles||{},x,y)||0}catch(e){}return g}
 function fmFrame(ts,dt){
@@ -10899,6 +10900,62 @@ document.addEventListener('visibilitychange',function(){
   else if(FM.away){FM.away=0;fmSync()}
 });
 setInterval(function(){try{fmSync()}catch(e){}},15000);
+
+/* ===== visita: a fazenda do dono se atualiza sozinha enquanto você olha ===== */
+var VRF={busy:0,rv:null,sg:null};
+function visitSecs(o){
+  var f=function(k){try{return JSON.stringify(o[k]===undefined?null:o[k])}catch(e){return ''}};
+  return {plots:f('plots'),deco:f('deco'),animals:f('animals'),tiles:f('tiles'),rem:f('rem'),world:[o.fw,o.fh,o.tox,o.toy,o.exp].join(',')};
+}
+if(VISIT){try{VRF.sg=visitSecs(JSON.parse(VISIT.data))}catch(e){}}
+function visitApply(o){
+  var n=visitSecs(o),c={},any=false,old=VRF.sg||{};
+  Object.keys(n).forEach(function(k){c[k]=n[k]!==old[k];if(c[k])any=true});
+  VRF.sg=n;
+  if(!any)return;
+  var oldK={};S.plots.forEach(function(p){oldK[p.x+','+p.y]=1});
+  var LOC={g:1,hair:1,bg:1,face:1,eq:1,own:1,px:1,py:1,tut:1,ls:1};
+  Object.keys(o).forEach(function(k){if(!LOC[k])S[k]=o[k]});
+  S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;S.plots=S.plots||[];
+  if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});
+  S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;
+  S.fn=o.fn||VISIT.name||'Fazendeiro';S.fz=o.fz||'Fazenda';
+  W=S.fw;H=S.fh;
+  S.px=Math.max(.6,Math.min(W-.6,S.px));S.py=Math.max(.6,Math.min(H-.6,S.py));
+  if(c.world||c.rem){applyWorld();clearPlots();rebuildTiles();rebuildDeco();rebuildAnimals();buildTrees()}
+  else{
+    if(c.plots){clearPlots();var t0=performance.now();S.plots.forEach(function(p){var k=p.x+','+p.y;if(!oldK[k])PNEW[k]=t0})}
+    if(c.tiles)rebuildTiles();
+    if(c.deco)rebuildDeco();
+    if(c.animals)rebuildAnimals();
+  }
+  COLR=null;
+  try{hud()}catch(e){}
+}
+function visitRefresh(){
+  if(!VISIT||VRF.busy||BOOTING||!window.KHT||!KHT.rpc)return;
+  VRF.busy=1;
+  KHT.rpc('kht_visit',{p_uid:VISIT.uid}).then(function(r){
+    VRF.busy=0;
+    var j=r&&r.j;if(!r||!r.ok||!j||!j.ok||typeof j.data!=='string'||j.data===VISIT.data)return;
+    var o=null;try{o=JSON.parse(j.data)}catch(e){}
+    if(!o||typeof o!=='object')return;
+    VISIT.data=j.data;
+    try{visitApply(o)}catch(e){reportErr(e)}
+  },function(){VRF.busy=0});
+}
+function visitWatch(){
+  var pe=null;MPT.peers.forEach(function(q){if(!q.me&&q.p&&q.p.fm===1&&q.p.ow===1)pe=q});
+  if(!pe)return;
+  var rv=pe.p.rv;
+  if(VRF.rv===null){VRF.rv=rv;return}
+  if(rv!==VRF.rv){VRF.rv=rv;visitRefresh()}
+}
+if(VISIT)setInterval(function(){if(!document.hidden)visitRefresh()},20000);
+else if(window.KHT){
+  FM.rv=Math.floor(Math.random()*1000000);
+  KHT.onpush=function(){if(FM.on&&MPT.mode==='ws'){FM.rv=(FM.rv+1)%1000000;mpPres({rv:FM.rv})}};
+}
 setInterval(save,5000);setInterval(function(){ensureQuests();ensureOrders();hud()},20000);
 </script>
 </body>

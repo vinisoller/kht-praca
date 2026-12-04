@@ -44,6 +44,7 @@ function sanitize(p) {
   if ('v' in p) o.v = 1;
   if ('n' in p) o.n = clean(p.n, 14).replace(BAD_RE, '***') || 'Visitante';
   if ('g' in p) o.g = p.g === 'm' ? 'm' : 'f';
+  if ('rv' in p) { const r = num(p.rv, 0, 2000000000); if (r !== null) o.rv = Math.round(r); }   /* contador de "o dono salvou a fazenda" */
   if ('lv' in p) { const l = num(p.lv, 1, 9999); if (l !== null) o.lv = Math.round(l); }
   if ('x' in p) { const x = num(p.x, 0, 100); if (x !== null) o.x = x; }
   if ('y' in p) { const y = num(p.y, 0, 100); if (y !== null) o.y = y; }
