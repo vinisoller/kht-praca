@@ -23,7 +23,9 @@ jobs:
 
       - name: Copiar o jogo para dentro do instalador (versão de reserva, sem internet)
         shell: bash
-        run: cp site/index.html desktop/app/index.html
+        run: |
+          mkdir -p desktop/app
+          cp site/index.html desktop/app/index.html
 
       - name: Instalar dependências
         working-directory: desktop
