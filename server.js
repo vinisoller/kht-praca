@@ -6,6 +6,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8787;
 const MAX_ROOM = +process.env.MAX_ROOM || 40;     // jogadores por praça
+const MAX_FARM = +process.env.MAX_FARM || 8;      // jogadores numa fazenda (dono + visitas)
 const MAX_MSG = 4096;                               // bytes por mensagem
 const TICK_MS = 100;                                // envio agrupado (10x por segundo)
 const EMOTES = ['👋', '😀', '❤️', '👍', '😂', '🎉', '😮', '🌻'];
@@ -38,6 +39,8 @@ function sanitize(p) {
   const o = {};
   if (!p || typeof p !== 'object') return o;
   if ('pz' in p) o.pz = p.pz === 1 ? 1 : 0;
+  if ('fm' in p) o.fm = p.fm === 1 ? 1 : 0;   /* presença dentro de uma fazenda (dono ou visita) */
+  if ('ow' in p) o.ow = p.ow === 1 ? 1 : 0;   /* é o dono da fazenda */
   if ('v' in p) o.v = 1;
   if ('n' in p) o.n = clean(p.n, 14).replace(BAD_RE, '***') || 'Visitante';
   if ('g' in p) o.g = p.g === 'm' ? 'm' : 'f';
@@ -75,9 +78,10 @@ wss.on('connection', (ws) => {
     let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'hello' && !ws.room) {
-      const name = /^[a-z0-9_-]{1,24}$/.test(m.room) ? m.room : 'praca';
+      /* 'praca' ou 'f-<id do dono>' (fazenda de um jogador) */
+      const name = /^(praca|f-[0-9a-f-]{36})$/.test(m.room) ? m.room : 'praca';
       const r = room(name);
-      if (r.clients.size >= MAX_ROOM) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
+      if (r.clients.size >= (name === 'praca' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
       ws.room = name; r.clients.add(ws);
       Object.assign(ws.pres, sanitize(m.p));
       const snap = {};
