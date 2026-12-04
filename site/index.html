@@ -1244,7 +1244,7 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);
 
 /* ---------- API ---------- */
-var ERR={bad_email:'E-mail inválido.',bad_password:'A senha precisa ter de 8 a 72 caracteres.',email_in_use:'Este e-mail já tem conta. Use “Entrar”.',bad_credentials:'E-mail ou senha incorretos.',too_many:'Muitas tentativas. Espere alguns minutos.',bad_code:'Código inválido ou expirado.',wait:'Aguarde um pouco para pedir outro código.',mail_unavailable:'Não foi possível enviar e-mail agora. Tente mais tarde.',mail_failed:'Não foi possível enviar o e-mail. Tente mais tarde.',server:'Erro no servidor. Tente de novo.',not_verified:'Confirme seu e-mail com o código enviado.',auth:'Sessão inválida. Entre de novo.'};
+var ERR={bad_email:'E-mail inválido.',bad_password:'A senha precisa ter de 8 a 72 caracteres.',email_in_use:'Este e-mail já tem conta. Use “Entrar”.',bad_credentials:'E-mail ou senha incorretos.',too_many:'Muitas tentativas. Espere alguns minutos.',bad_code:'Código inválido ou expirado.',wait:'Aguarde um pouco para pedir outro código.',mail_unavailable:'Não foi possível enviar e-mail agora. Tente mais tarde.',mail_failed:'Não foi possível enviar o e-mail. Tente mais tarde.',server:'Erro no servidor. Tente de novo.',not_verified:'Confirme seu e-mail com o código enviado.',auth:'Sessão inválida. Entre de novo.',mail_limit:'Foram enviados e-mails demais por agora. Espere cerca de 1 hora e tente de novo.'};
 var slowT=0;
 /* Fala com o Supabase (login + tabela de saves) e devolve respostas no formato simples que a tela usa. */
 function sbf(path,o){
@@ -1259,6 +1259,7 @@ function persist(){ls(AK,JSON.stringify({t:tok,r:rtok,x:exp,u:user}))}
 function sess(j){tok=j.access_token;rtok=j.refresh_token||rtok;exp=Date.now()+(j.expires_in||3600)*1000;if(j.user)user={id:j.user.id,email:String(j.user.email||'').toLowerCase()};persist()}
 function sbErr(r){   /* traduz o erro do Supabase para os nossos */
   var j=r.j||{},c=String(j.error_code||j.code||''),m=String(j.msg||j.message||j.error_description||'');
+  if(c==='over_email_send_rate_limit')return{status:429,error:'mail_limit'};
   if(r.status===429||/rate_limit/.test(c))return{status:429,error:'too_many'};
   if(c==='invalid_credentials')return{status:401,error:'bad_credentials'};
   if(c==='email_not_confirmed')return{status:403,error:'not_verified'};
@@ -1288,10 +1289,11 @@ function api(method,path,body,opt){
   opt=opt||{};
   if(opt.slow){clearTimeout(slowT);slowT=setTimeout(function(){opt.slow()},4000)}
   var done=function(x){clearTimeout(slowT);return x},fail=function(e){clearTimeout(slowT);throw e};
+  var RED='?redirect_to='+encodeURIComponent(location.origin+'/');
   var key=method+' '+path,em=body&&String(body.email||'').trim().toLowerCase();
   var P;
   if(key==='POST /auth/register'){
-    P=sbf('/auth/v1/signup',{body:{email:em,password:body.password}}).then(function(r){
+    P=sbf('/auth/v1/signup'+RED,{body:{email:em,password:body.password}}).then(function(r){
       if(r.status===200&&r.j){
         if(r.j.access_token)return sessRes(r);
         var u=r.j.user||r.j;
@@ -1308,12 +1310,10 @@ function api(method,path,body,opt){
   }else if(key==='POST /auth/login'){
     P=sbf('/auth/v1/token?grant_type=password',{body:{email:em,password:body.password}}).then(function(r){
       if(r.status===200)return sessRes(r);
-      var e=sbErr(r);
-      if(e.error==='not_verified')sbf('/auth/v1/resend',{body:{type:'signup',email:em}}).catch(function(){});
-      return e;
+      return sbErr(r);
     });
   }else if(key==='POST /auth/forgot'){
-    P=sbf('/auth/v1/recover',{body:{email:em}}).then(function(r){return r.status===200?{status:200}:(r.status===429?sbErr(r):{status:200})});   /* não revela se o e-mail existe */
+    P=sbf('/auth/v1/recover'+RED,{body:{email:em}}).then(function(r){return r.status===200?{status:200}:(r.status===429?sbErr(r):{status:200})});   /* não revela se o e-mail existe */
   }else if(key==='POST /auth/reset'){
     P=sbf('/auth/v1/verify',{body:{type:'recovery',email:em,token:body.code}}).then(function(r){
       if(r.status!==200)return sbErr(r);
@@ -1324,7 +1324,12 @@ function api(method,path,body,opt){
       });
     });
   }else if(key==='POST /auth/resend'){
-    P=(body.kind==='reset'?sbf('/auth/v1/recover',{body:{email:em}}):sbf('/auth/v1/resend',{body:{type:'signup',email:em}})).then(function(r){return r.status===200?{status:200}:sbErr(r)});
+    P=(body.kind==='reset'?sbf('/auth/v1/recover'+RED,{body:{email:em}}):sbf('/auth/v1/resend'+RED,{body:{type:'signup',email:em}})).then(function(r){return r.status===200?{status:200}:sbErr(r)});
+  }else if(key==='POST /auth/setpw'){
+    P=sbf('/auth/v1/user',{method:'PUT',bearer:tok,body:{password:body.password}}).then(function(r){
+      if(r.status===200)return{status:200,token:tok,user:user};
+      return sbErr(r);
+    });
   }else if(key==='POST /auth/logout'){
     P=sbf('/auth/v1/logout',{method:'POST',bearer:tok,timeout:opt.timeout||5000}).then(function(){return{status:200}});
   }else if(key==='GET /me'){
@@ -1389,15 +1394,17 @@ function render(){
   }else if(view==='register'){
     h=head('Crie sua conta para salvar o jogo')+'<form id="kf" novalidate><h2>Criar conta</h2><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+pwField('kp1','Senha (mínimo 8 caracteres)','new-password')+pwField('kp2','Repita a senha','new-password')+
       '<button class="ka-kb" id="kgo" type="submit">Criar conta</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Já tenho conta</button></div>';
-  }else if(view==='code'){
-    h=head()+'<form id="kf" novalidate><h2>Confirme seu e-mail</h2><div class="ka-ki">Enviamos um código para<br><b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*"></div>'+
-      '<button class="ka-kb" id="kgo" type="submit">Confirmar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="kres">Reenviar código</button><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'')+'<div class="ka-ki" style="font-size:12px">Não chegou? Veja a caixa de spam.</div>';
+  }else if(view==='link'){
+    h=head()+'<h2>Confirme seu e-mail</h2><div class="ka-ki">Enviamos um e-mail para<br><b>'+esc(ctx.email)+'</b><br>Abra e toque em <b>Confirmar</b>. Depois volte aqui.</div>'+
+      '<button class="ka-kb" id="kdone" type="button">✅ Já confirmei — Entrar</button><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="kres">Reenviar e-mail</button><button type="button" id="klog">Voltar</button></div><div class="ka-ki" style="font-size:12px">Não chegou? Veja a caixa de spam.</div>';
   }else if(view==='forgot'){
-    h=head()+'<form id="kf" novalidate><h2>Recuperar senha</h2><div class="ka-ki">Vamos enviar um código para o seu e-mail.</div><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+
-      '<button class="ka-kb" id="kgo" type="submit">Enviar código</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>';
-  }else if(view==='reset'){
-    h=head()+'<form id="kf" novalidate><h2>Nova senha</h2><div class="ka-ki">Código enviado para <b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>'+pwField('kp1','Nova senha (mínimo 8 caracteres)','new-password')+
-      '<button class="ka-kb" id="kgo" type="submit">Salvar e entrar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'');
+    h=head()+'<form id="kf" novalidate><h2>Recuperar senha</h2><div class="ka-ki">Vamos enviar um e-mail com um link para você criar uma nova senha.</div><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+
+      '<button class="ka-kb" id="kgo" type="submit">Enviar e-mail</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>';
+  }else if(view==='sent'){
+    h=head()+'<h2>Veja seu e-mail</h2><div class="ka-ki">Se existir uma conta para<br><b>'+esc(ctx.email)+'</b><br>enviamos um link para criar a nova senha. Abra o e-mail e toque no link.</div><div class="ka-ki" style="font-size:12px">Não chegou? Veja a caixa de spam.</div><button class="ka-kb ka-alt" id="klog" type="button">Voltar para o login</button>';
+  }else if(view==='newpw'){
+    h=head()+'<form id="kf" novalidate><h2>Criar nova senha</h2>'+pwField('kp1','Nova senha (mínimo 8 caracteres)','new-password')+pwField('kp2','Repita a senha','new-password')+
+      '<button class="ka-kb" id="kgo" type="submit">Salvar e entrar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div>';
   }else if(view==='play'){
     h=head('Olá de novo!')+'<div class="ka-ks">Conectado como<br><b>'+esc(user.email)+'</b></div><div id="kmsg"></div>'+
       '<button class="ka-kb ka-big" id="kplay" type="button">▶ Jogar</button><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><button class="ka-kx" id="kout" type="button">Trocar de conta</button>';
@@ -1409,7 +1416,7 @@ function render(){
   g('kreg',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('register')});
   g('klog',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('login')});
   g('kfg',function(){ctx.email=($('ke1')||{}).value||ctx.email;go('forgot')});
-  g('kres',resend);g('kplay',play);g('kout',function(){clearAuth();go('login')});
+  g('kres',resend);g('kdone',confirmed);g('kplay',play);g('kout',function(){clearAuth();go('login')});
   if(f)f.onsubmit=function(ev){ev.preventDefault();submit()};
   var first=root.querySelector('input:not([type=hidden])');if(first&&!/Android|iPhone|iPad/i.test(navigator.userAgent))try{first.focus()}catch(e){}
 }
@@ -1423,7 +1430,7 @@ function submit(){
     busy(btn,1,'Entrando…');
     api('POST','/auth/login',{email:email,password:$('kp1').value},opt).then(function(r){
       if(r.status===200)return loggedIn(r);
-      if(r.status===403&&r.error==='not_verified')return go('code',{dev:r.devCode,email:email});
+      if(r.status===403&&r.error==='not_verified')return go('link',{email:email,pw:$('kp1').value});
       busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
   }else if(view==='register'){
@@ -1433,30 +1440,24 @@ function submit(){
     if(p!==$('kp2').value)return setErr('As senhas não são iguais.');
     busy(btn,1,'Criando…');
     api('POST','/auth/register',{email:email,password:p},opt).then(function(r){
-      if(r.status===200)return r.token?loggedIn(r):go('code',{dev:r.devCode,email:email});
-      busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
-    },function(){busy(btn,0);setInfo('');setErr(netErr())});
-  }else if(view==='code'){
-    var c=val('kc1').replace(/\D/g,'');if(c.length<6||c.length>8)return setErr('Digite o código que chegou no e-mail (só números).');
-    busy(btn,1,'Confirmando…');
-    api('POST','/auth/verify',{email:email,code:c},opt).then(function(r){
-      if(r.status===200)return loggedIn(r);
+      if(r.status===200)return r.token?loggedIn(r):go('link',{email:email,pw:p});
       busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
   }else if(view==='forgot'){
     if(!email)return setErr(ERR.bad_email);
     busy(btn,1,'Enviando…');
     api('POST','/auth/forgot',{email:email},opt).then(function(r){
-      if(r.status===200)return go('reset',{dev:r.devCode,email:email});
+      if(r.status===200)return go('sent',{email:email});
       busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
-  }else if(view==='reset'){
-    var c2=val('kc1').replace(/\D/g,''),p2=$('kp1').value;
-    if(c2.length<6||c2.length>8)return setErr('Digite o código que chegou no e-mail (só números).');
+  }else if(view==='newpw'){
+    var p2=$('kp1').value;
     if(p2.length<8)return setErr('A senha precisa ter pelo menos 8 caracteres.');
+    if(p2!==$('kp2').value)return setErr('As senhas não são iguais.');
     busy(btn,1,'Salvando…');
-    api('POST','/auth/reset',{email:email,code:c2,password:p2},opt).then(function(r){
+    api('POST','/auth/setpw',{password:p2},opt).then(function(r){
       if(r.status===200)return loggedIn(r);
+      if(r.error==='auth'){clearAuth();go('login');return setErr('O link expirou. Peça um novo em “Esqueci a senha”.')}
       busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
   }
@@ -1464,12 +1465,20 @@ function submit(){
 function resend(){
   var b=$('kres');setErr('');if(b)b.disabled=true;
   api('POST','/auth/resend',{email:ctx.email,kind:'verify'},{slow:slowMsg}).then(function(r){
-    setInfo(r.status===200?'Código reenviado! Veja seu e-mail.':'');if(r.status!==200)setErr(r.status===429?'Aguarde '+(r.wait||45)+'s para pedir outro código.':(ERR[r.error]||ERR.server));
-    if(r.devCode){ctx.dev=r.devCode}
-    setTimeout(function(){if(b)b.disabled=false},r.status===200?45000:((r.wait||5)*1000));
+    setInfo(r.status===200?'E-mail reenviado! Veja a caixa de entrada e o spam.':'');if(r.status!==200)setErr(ERR[r.error]||ERR.server);
+    setTimeout(function(){if(b)b.disabled=false},r.status===200?60000:5000);
   },function(){setErr(netErr());if(b)b.disabled=false});
 }
-function loggedIn(r){persist();go('play')}
+function confirmed(){   /* "Já confirmei": entra com a senha digitada há pouco */
+  var b=$('kdone');setErr('');setInfo('');
+  if(!ctx.pw){go('login');return setInfo('Digite sua senha para entrar.')}
+  busy(b,1,'Entrando…');
+  api('POST','/auth/login',{email:ctx.email,password:ctx.pw},{slow:slowMsg}).then(function(r){
+    if(r.status===200)return loggedIn(r);
+    busy(b,0);setInfo('');setErr(r.error==='not_verified'?'Ainda não confirmado. Abra o e-mail e toque em Confirmar.':(ERR[r.error]||ERR.server));
+  },function(){busy(b,0);setInfo('');setErr(netErr())});
+}
+function loggedIn(r){ctx.pw='';persist();go('play')}
 function clearAuth(){tok='';rtok='';exp=0;user=null;ls(AK,null)}
 
 /* ---------- carregar o jogo certo para esta conta ---------- */
@@ -1632,8 +1641,26 @@ function finish(){
 }
 
 /* ---------- começo ---------- */
+var HASH=location.hash.replace(/^#/,''),hq=null;
+if(/(^|&)(access_token|error|error_code)=/.test(HASH)){try{hq=new URLSearchParams(HASH)}catch(e){}}
 var saved=parse(ls(AK));
-if(saved&&saved.t&&saved.u&&saved.u.email){
+if(hq){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(hq.get('access_token')){   /* voltou pelo link do e-mail (confirmar cadastro ou criar nova senha) */
+    tok=hq.get('access_token');rtok=hq.get('refresh_token')||'';exp=Date.now()+(+hq.get('expires_in')||3600)*1000;
+    var isRec=hq.get('type')==='recovery';
+    go('loading',{msg:'Entrando…'});
+    sbf('/auth/v1/user',{bearer:tok,timeout:30000}).then(function(r){
+      if(r.status===200&&r.j&&r.j.id){
+        user={id:r.j.id,email:String(r.j.email||'').toLowerCase()};
+        if(isRec)go('newpw');else{persist();go('play')}
+      }else{clearAuth();go('login');setErr('O link expirou ou já foi usado. Entre com seu e-mail e senha.')}
+    },function(){clearAuth();go('login');setErr(netErr())});
+  }else{
+    clearAuth();go('login');
+    setErr(/expired|invalid/i.test((hq.get('error_description')||'')+(hq.get('error_code')||''))?'O link expirou ou já foi usado. Entre com seu e-mail e senha; se ainda não confirmou, peça outro e-mail.':'Não foi possível usar o link. Tente entrar com e-mail e senha.');
+  }
+}else if(saved&&saved.t&&saved.u&&saved.u.email){
   tok=saved.t;rtok=saved.r||'';exp=saved.x||0;user=saved.u;go('play');
   api('GET','/me',null,{timeout:20000}).then(function(r){
     if(r.status===401){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.')}
