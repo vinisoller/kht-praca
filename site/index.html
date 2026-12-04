@@ -1194,13 +1194,13 @@ body.inplaza #pztop{display:block}body.inplaza #pz{display:block}body.inplaza #p
 <script>
 /* ===== KHT Farm: conta, login e save na nuvem (roda ANTES do jogo) ===== */
 (function(){
-var API=window.__KHTAPI||'https://kht-praca.onrender.com';if(API.charAt(0)==='@')API='';
+var API=window.__KHTSB||'https://bikdtxerqtgvsebrlgri.supabase.co',SBK=window.__KHTSBK||'sb_publishable_qmN0pNPW9OjZVNYLAk1c4Q_zteiMPSo';if(API.charAt(0)==='@')API='';
 var KEY='mini-fazendinha-iso-v1',OLDK='mini-fazendinha-mapa-v1',AK='kht-auth',RK='kht-rev',OK='kht-owner',DK='kht-dirty',BK='kht-backup';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var KHT=window.KHT={on:false,block:false,saved:function(){},settingsHtml:function(){return ''},bindSettings:function(){}};
-var tok='',user=null;
+var tok='',rtok='',exp=0,user=null;
 
 function startGame(){
   var el=$('gamejs');if(!el)return;
@@ -1244,19 +1244,128 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);
 
 /* ---------- API ---------- */
-var ERR={bad_email:'E-mail inválido.',bad_password:'A senha precisa ter de 8 a 72 caracteres.',email_in_use:'Este e-mail já tem conta. Use “Entrar”.',bad_credentials:'E-mail ou senha incorretos.',too_many:'Muitas tentativas. Espere alguns minutos.',bad_code:'Código inválido ou expirado.',wait:'Aguarde um pouco para pedir outro código.',mail_unavailable:'Não foi possível enviar e-mail agora. Tente mais tarde.',mail_failed:'Não foi possível enviar o e-mail. Tente mais tarde.',server:'Erro no servidor. Tente de novo.',not_verified:'Confirme seu e-mail com o código enviado.'};
+var ERR={bad_email:'E-mail inválido.',bad_password:'A senha precisa ter de 8 a 72 caracteres.',email_in_use:'Este e-mail já tem conta. Use “Entrar”.',bad_credentials:'E-mail ou senha incorretos.',too_many:'Muitas tentativas. Espere alguns minutos.',bad_code:'Código inválido ou expirado.',wait:'Aguarde um pouco para pedir outro código.',mail_unavailable:'Não foi possível enviar e-mail agora. Tente mais tarde.',mail_failed:'Não foi possível enviar o e-mail. Tente mais tarde.',server:'Erro no servidor. Tente de novo.',not_verified:'Confirme seu e-mail com o código enviado.',auth:'Sessão inválida. Entre de novo.'};
 var slowT=0;
+/* Fala com o Supabase (login + tabela de saves) e devolve respostas no formato simples que a tela usa. */
+function sbf(path,o){
+  o=o||{};
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},o.timeout||30000);
+  var h={'content-type':'application/json',apikey:SBK};if(o.bearer)h.authorization='Bearer '+o.bearer;if(o.prefer)h.prefer=o.prefer;
+  return fetch(API+path,{method:o.method||(o.body?'POST':'GET'),headers:h,body:o.body?JSON.stringify(o.body):undefined,signal:ctl?ctl.signal:undefined,keepalive:!!o.keepalive}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return{status:r.status,j:j}});
+  }).finally(function(){clearTimeout(to)});
+}
+function persist(){ls(AK,JSON.stringify({t:tok,r:rtok,x:exp,u:user}))}
+function sess(j){tok=j.access_token;rtok=j.refresh_token||rtok;exp=Date.now()+(j.expires_in||3600)*1000;if(j.user)user={id:j.user.id,email:String(j.user.email||'').toLowerCase()};persist()}
+function sbErr(r){   /* traduz o erro do Supabase para os nossos */
+  var j=r.j||{},c=String(j.error_code||j.code||''),m=String(j.msg||j.message||j.error_description||'');
+  if(r.status===429||/rate_limit/.test(c))return{status:429,error:'too_many'};
+  if(c==='invalid_credentials')return{status:401,error:'bad_credentials'};
+  if(c==='email_not_confirmed')return{status:403,error:'not_verified'};
+  if(c==='user_already_exists'||c==='email_exists')return{status:409,error:'email_in_use'};
+  if(c==='weak_password')return{status:400,error:'bad_password'};
+  if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return{status:400,error:'bad_email'};
+  if(c==='otp_expired'||c==='otp_disabled'||(r.status===403&&/token|otp|expired|invalid/i.test(m)))return{status:400,error:'bad_code'};
+  if(/sending|smtp|email/i.test(m)&&r.status>=500)return{status:502,error:'mail_failed'};
+  if(r.status===401||r.status===403)return{status:401,error:'auth'};
+  if(r.status>=500)return{status:502,error:'server'};
+  return{status:r.status||500,error:'server'};
+}
+var refreshing=null;
+function ensure(ka){   /* renova o acesso quando está perto de vencer */
+  if(!tok)return Promise.resolve(false);
+  if(exp-Date.now()>60000)return Promise.resolve(true);
+  if(ka)return Promise.resolve(exp>Date.now());
+  if(!refreshing)refreshing=sbf('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:rtok},timeout:15000}).then(function(r){
+    refreshing=null;
+    if(r.status===200&&r.j&&r.j.access_token){sess(r.j);return true}
+    return !(r.status===400||r.status===401||r.status===403||r.status===422);
+  },function(){refreshing=null;return true});
+  return refreshing;
+}
+function sessRes(r){if(r.status===200&&r.j&&r.j.access_token){sess(r.j);return{status:200,token:tok,user:user}}return sbErr(r)}
 function api(method,path,body,opt){
   opt=opt||{};
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},opt.timeout||70000);
   if(opt.slow){clearTimeout(slowT);slowT=setTimeout(function(){opt.slow()},4000)}
-  var h={'content-type':'application/json'};if(tok)h.authorization='Bearer '+tok;
-  return fetch(API+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,signal:ctl?ctl.signal:undefined,keepalive:!!opt.keepalive}).then(function(r){
-    return r.json().catch(function(){return{}}).then(function(j){j.status=r.status;return j});
-  }).finally(function(){clearTimeout(to);clearTimeout(slowT)});
+  var done=function(x){clearTimeout(slowT);return x},fail=function(e){clearTimeout(slowT);throw e};
+  var key=method+' '+path,em=body&&String(body.email||'').trim().toLowerCase();
+  var P;
+  if(key==='POST /auth/register'){
+    P=sbf('/auth/v1/signup',{body:{email:em,password:body.password}}).then(function(r){
+      if(r.status===200&&r.j){
+        if(r.j.access_token)return sessRes(r);
+        var u=r.j.user||r.j;
+        if(u&&u.identities&&u.identities.length===0)return{status:409,error:'email_in_use'};   /* e-mail já cadastrado */
+        return{status:200,needVerify:true};
+      }
+      return sbErr(r);
+    });
+  }else if(key==='POST /auth/verify'){
+    P=sbf('/auth/v1/verify',{body:{type:'signup',email:em,token:body.code}}).then(function(r){
+      if(r.status===200)return sessRes(r);
+      return sbf('/auth/v1/verify',{body:{type:'email',email:em,token:body.code}}).then(function(r2){return r2.status===200?sessRes(r2):sbErr(r)});
+    });
+  }else if(key==='POST /auth/login'){
+    P=sbf('/auth/v1/token?grant_type=password',{body:{email:em,password:body.password}}).then(function(r){
+      if(r.status===200)return sessRes(r);
+      var e=sbErr(r);
+      if(e.error==='not_verified')sbf('/auth/v1/resend',{body:{type:'signup',email:em}}).catch(function(){});
+      return e;
+    });
+  }else if(key==='POST /auth/forgot'){
+    P=sbf('/auth/v1/recover',{body:{email:em}}).then(function(r){return r.status===200?{status:200}:(r.status===429?sbErr(r):{status:200})});   /* não revela se o e-mail existe */
+  }else if(key==='POST /auth/reset'){
+    P=sbf('/auth/v1/verify',{body:{type:'recovery',email:em,token:body.code}}).then(function(r){
+      if(r.status!==200)return sbErr(r);
+      var t=r.j.access_token;
+      return sbf('/auth/v1/user',{method:'PUT',bearer:t,body:{password:body.password}}).then(function(r2){
+        if(r2.status!==200)return sbErr(r2);
+        return sessRes(r);
+      });
+    });
+  }else if(key==='POST /auth/resend'){
+    P=(body.kind==='reset'?sbf('/auth/v1/recover',{body:{email:em}}):sbf('/auth/v1/resend',{body:{type:'signup',email:em}})).then(function(r){return r.status===200?{status:200}:sbErr(r)});
+  }else if(key==='POST /auth/logout'){
+    P=sbf('/auth/v1/logout',{method:'POST',bearer:tok,timeout:opt.timeout||5000}).then(function(){return{status:200}});
+  }else if(key==='GET /me'){
+    P=ensure().then(function(ok){
+      if(!ok)return{status:401,error:'auth'};
+      return sbf('/auth/v1/user',{bearer:tok,timeout:opt.timeout}).then(function(r){
+        if(r.status===200&&r.j&&r.j.id){user={id:r.j.id,email:String(r.j.email||'').toLowerCase()};return{status:200,user:user}}
+        var e=sbErr(r);return e;
+      });
+    });
+  }else if(key==='GET /save'){
+    P=ensure().then(function(ok){
+      if(!ok)return{status:401,error:'auth'};
+      return sbf('/rest/v1/saves?select=rev,data&user_id=eq.'+encodeURIComponent(user.id),{bearer:tok}).then(function(r){
+        if(r.status===200&&Array.isArray(r.j))return r.j.length?{status:200,rev:r.j[0].rev,save:r.j[0].data}:{status:200,rev:0,save:null};
+        return sbErr(r);
+      });
+    });
+  }else if(key==='PUT /save'){
+    P=ensure(opt.keepalive).then(function(ok){
+      if(!ok)return{status:401,error:'auth'};
+      var base=body.rev|0,now=new Date().toISOString();
+      var lost=function(){   /* alguém salvou antes: devolve a versão da nuvem */
+        return api('GET','/save').then(function(g){return g.status===200?{status:409,error:'conflict',rev:g.rev,save:g.save}:g});
+      };
+      if(base===0){
+        return sbf('/rest/v1/saves',{method:'POST',bearer:tok,prefer:'return=representation',keepalive:opt.keepalive,timeout:opt.timeout,body:{user_id:user.id,rev:1,data:body.save}}).then(function(r){
+          if(r.status===201||r.status===200)return{status:200,rev:1};
+          if(r.status===409)return lost();
+          return sbErr(r);
+        });
+      }
+      return sbf('/rest/v1/saves?user_id=eq.'+encodeURIComponent(user.id)+'&rev=eq.'+base,{method:'PATCH',bearer:tok,prefer:'return=representation',keepalive:opt.keepalive,timeout:opt.timeout,body:{rev:base+1,data:body.save,updated_at:now}}).then(function(r){
+        if(r.status===200&&Array.isArray(r.j))return r.j.length?{status:200,rev:base+1}:lost();
+        return sbErr(r);
+      });
+    });
+  }else P=Promise.resolve({status:404,error:'server'});
+  return P.then(done,fail);
 }
 function netErr(){return'Sem conexão com o servidor. Verifique a internet e tente de novo.'}
-fetch(API+'/health',{mode:'cors'}).catch(function(){});   /* acorda o servidor grátis enquanto a pessoa digita */
 
 /* ---------- tela ---------- */
 var root=document.createElement('div');root.id='kauth';document.body.appendChild(root);
@@ -1281,13 +1390,13 @@ function render(){
     h=head('Crie sua conta para salvar o jogo')+'<form id="kf" novalidate><h2>Criar conta</h2><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+pwField('kp1','Senha (mínimo 8 caracteres)','new-password')+pwField('kp2','Repita a senha','new-password')+
       '<button class="ka-kb" id="kgo" type="submit">Criar conta</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Já tenho conta</button></div>';
   }else if(view==='code'){
-    h=head()+'<form id="kf" novalidate><h2>Confirme seu e-mail</h2><div class="ka-ki">Enviamos um código de 6 números para<br><b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>'+
+    h=head()+'<form id="kf" novalidate><h2>Confirme seu e-mail</h2><div class="ka-ki">Enviamos um código para<br><b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*"></div>'+
       '<button class="ka-kb" id="kgo" type="submit">Confirmar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="kres">Reenviar código</button><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'')+'<div class="ka-ki" style="font-size:12px">Não chegou? Veja a caixa de spam.</div>';
   }else if(view==='forgot'){
     h=head()+'<form id="kf" novalidate><h2>Recuperar senha</h2><div class="ka-ki">Vamos enviar um código para o seu e-mail.</div><label for="ke1">E-mail</label><input id="ke1" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(ctx.email)+'">'+
       '<button class="ka-kb" id="kgo" type="submit">Enviar código</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>';
   }else if(view==='reset'){
-    h=head()+'<form id="kf" novalidate><h2>Nova senha</h2><div class="ka-ki">Código enviado para <b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>'+pwField('kp1','Nova senha (mínimo 8 caracteres)','new-password')+
+    h=head()+'<form id="kf" novalidate><h2>Nova senha</h2><div class="ka-ki">Código enviado para <b>'+esc(ctx.email)+'</b></div><div class="ka-kcode"><label for="kc1" style="text-align:center">Código</label><input id="kc1" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>'+pwField('kp1','Nova senha (mínimo 8 caracteres)','new-password')+
       '<button class="ka-kb" id="kgo" type="submit">Salvar e entrar</button></form><div class="ka-ke" id="kerr"></div><div class="ka-ki" id="kinfo"></div><div class="ka-kl"><button type="button" id="klog">Voltar</button></div>'+(ctx.dev?'<div class="ka-ki">(teste) código: <b>'+esc(ctx.dev)+'</b></div>':'');
   }else if(view==='play'){
     h=head('Olá de novo!')+'<div class="ka-ks">Conectado como<br><b>'+esc(user.email)+'</b></div><div id="kmsg"></div>'+
@@ -1324,11 +1433,11 @@ function submit(){
     if(p!==$('kp2').value)return setErr('As senhas não são iguais.');
     busy(btn,1,'Criando…');
     api('POST','/auth/register',{email:email,password:p},opt).then(function(r){
-      if(r.status===200)return go('code',{dev:r.devCode,email:email});
+      if(r.status===200)return r.token?loggedIn(r):go('code',{dev:r.devCode,email:email});
       busy(btn,0);setInfo('');setErr(ERR[r.error]||ERR.server);
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
   }else if(view==='code'){
-    var c=val('kc1').replace(/\D/g,'');if(c.length!==6)return setErr('Digite os 6 números do código.');
+    var c=val('kc1').replace(/\D/g,'');if(c.length<6||c.length>8)return setErr('Digite o código que chegou no e-mail (só números).');
     busy(btn,1,'Confirmando…');
     api('POST','/auth/verify',{email:email,code:c},opt).then(function(r){
       if(r.status===200)return loggedIn(r);
@@ -1343,7 +1452,7 @@ function submit(){
     },function(){busy(btn,0);setInfo('');setErr(netErr())});
   }else if(view==='reset'){
     var c2=val('kc1').replace(/\D/g,''),p2=$('kp1').value;
-    if(c2.length!==6)return setErr('Digite os 6 números do código.');
+    if(c2.length<6||c2.length>8)return setErr('Digite o código que chegou no e-mail (só números).');
     if(p2.length<8)return setErr('A senha precisa ter pelo menos 8 caracteres.');
     busy(btn,1,'Salvando…');
     api('POST','/auth/reset',{email:email,code:c2,password:p2},opt).then(function(r){
@@ -1360,8 +1469,8 @@ function resend(){
     setTimeout(function(){if(b)b.disabled=false},r.status===200?45000:((r.wait||5)*1000));
   },function(){setErr(netErr());if(b)b.disabled=false});
 }
-function loggedIn(r){tok=r.token;user=r.user;ls(AK,JSON.stringify({t:tok,u:user}));go('play')}
-function clearAuth(){tok='';user=null;ls(AK,null)}
+function loggedIn(r){persist();go('play')}
+function clearAuth(){tok='';rtok='';exp=0;user=null;ls(AK,null)}
 
 /* ---------- carregar o jogo certo para esta conta ---------- */
 function parse(raw){try{var o=JSON.parse(raw);return o&&typeof o==='object'?o:null}catch(e){return null}}
@@ -1525,10 +1634,10 @@ function finish(){
 /* ---------- começo ---------- */
 var saved=parse(ls(AK));
 if(saved&&saved.t&&saved.u&&saved.u.email){
-  tok=saved.t;user=saved.u;go('play');
+  tok=saved.t;rtok=saved.r||'';exp=saved.x||0;user=saved.u;go('play');
   api('GET','/me',null,{timeout:20000}).then(function(r){
     if(r.status===401){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.')}
-    else if(r.status===200&&r.user&&view==='play'){user=r.user;ls(AK,JSON.stringify({t:tok,u:user}))}
+    else if(r.status===200&&r.user&&view==='play'){user=r.user;persist()}
   },function(){});
 }else go('login');
 })();

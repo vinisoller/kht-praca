@@ -1,10 +1,15 @@
 {
   "name": "kht-praca-server",
   "version": "1.0.0",
-  "description": "Servidor da Praça do KHT Farm (tempo real)",
+  "description": "Servidor da Pra\u00e7a do KHT Farm (tempo real)",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0",
-    "pg": "^8.13.0" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
 }

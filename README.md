@@ -8,6 +8,4 @@ Servidor de tempo real da Praça do KHT Farm (WebSocket). Repassa posição, vis
 
 ## Contas e save na nuvem
 
-- `auth.js` — cadastro com código por e-mail (Brevo), login, recuperar senha e save na nuvem (com controle de revisão).
-- `db.js` — Postgres via `DATABASE_URL` (produção). Localmente cai para SQLite em memória, só para testes.
-- Variáveis de ambiente: `DATABASE_URL`, `BREVO_API_KEY`, `MAIL_FROM` (e-mail remetente verificado no Brevo).
+O login e o save ficam no Supabase (projeto `kht-farm`): o jogo fala direto com ele. A tabela `saves` tem proteção por linha (cada jogador só lê e grava o próprio save). Este servidor cuida só da praça.
