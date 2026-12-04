@@ -13,5 +13,5 @@ O login e o save ficam no Supabase (projeto `kht-farm`): o jogo fala direto com 
 ## Instalador para computador (Windows)
 
 A pasta `desktop/` tem o programa (Electron) que abre o KHT Farm numa janela própria, com ícone e atalho.
-O instalador é gerado pelo GitHub: aba **Actions → Instalador para computador (Windows) → Run workflow**, ou ao criar uma tag `desktop-v1.0.0`.
-O `.exe` fica disponível na própria execução (Artifacts) e, quando por tag, na aba **Releases**.
+O instalador é gerado pelo GitHub sempre que a pasta `desktop/` muda (ou em **Actions → Instalador para computador (Windows) → Run workflow**).
+O `.exe` fica na aba **Releases** (versão `desktop-latest`).
