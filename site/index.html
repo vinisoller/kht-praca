@@ -1119,6 +1119,8 @@ div.hb:not(:has(.hgrid)){background:var(--card)!important;border:3px solid var(-
 #vsbar small{display:block;font-weight:700;opacity:.85;font-size:12px}
 #vsout{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:7;height:44px;padding:0 14px;border-radius:13px;border:3px solid #a8641a;background:var(--btn);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #vsout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#vsnm{display:none;position:fixed;z-index:4;transform:translate(-50%,-100%);padding:2px 10px;border-radius:10px;background:rgba(40,26,10,.78);color:#ffe9b0;font:800 13px "Baloo 2",sans-serif;pointer-events:none;white-space:nowrap}
+body:not(.visiting) #vsnm{display:none!important}
 body.visiting #vsbar,body.visiting #vsout{display:block}
 body.visiting #dock,body.visiting #topr,body.visiting #helpbtn,body.visiting #tut,body.visiting #hcard,body.visiting .hud,body.visiting #gold,body.visiting #pgold,body.visiting #banner,body.visiting #expp,body.visiting #msp{display:none!important}
 #pztop,#pzl{display:none}
@@ -1202,6 +1204,7 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
   <button id="pzout" type="button" aria-label="Voltar para a fazenda">🚪 Sair</button>
   <div id="pzcard"></div>
   <div id="vsbar"></div>
+  <div id="vsnm"></div>
   <button id="vsout" type="button" aria-label="Voltar para a minha fazenda">🚪 Voltar para minha fazenda</button>
   <div id="modal" hidden><div class="mbox"><div class="mhead"><h2 id="mt"></h2><button id="mx" aria-label="Fechar">✕</button></div><div id="mb"></div><div id="mbtns"></div></div></div>
   <div id="seedcur"></div><div id="fertpop" hidden></div>
@@ -1579,10 +1582,7 @@ function play(){
     if(r===true)return begin();
     busy(b,0);
   },function(){
-    /* sem rede: se este aparelho já tem o save desta conta, deixa jogar e sincroniza depois */
-    if(ls(OK)===user.email&&ls(KEY)){
-      return ask('Sem conexão','<div class="ka-ki">Não deu para falar com o servidor. Você pode jogar com o save deste aparelho e ele vai para a nuvem quando a internet voltar.</div>',[{t:'▶ Jogar offline'},{t:'Tentar de novo',alt:1}]).then(function(i){if(i===0){ls(DK,'1');begin()}else{busy(b,0)}});
-    }
+    /* sem rede: o jogo fica só na nuvem, então precisa de internet */
     busy(b,0);setInfo('');setErr(netErr());
   });
 }
@@ -1618,34 +1618,40 @@ function startVisit(uid){
     if(!j||!j.ok)return fail(j&&j.err==='nofriend'?'Vocês não são mais amigos, então não dá para visitar.':'Esta fazenda ainda não tem jogo salvo para visitar.');
     var o=null;try{o=JSON.parse(j.data)}catch(e){}
     if(!o||typeof o!=='object')return fail('Não foi possível abrir esta fazenda.');
-    var me=null;try{var mr=ls(KEY),m=mr?JSON.parse(mr):null;if(m)me={g:m.g,hair:m.hair,bg:m.bg,face:m.face,eq:m.eq,own:m.own}}catch(e){}
-    window.__KHTVISIT={uid:uid,name:String(j.name||''),lvl:+j.lvl||1,data:j.data,me:me};
-    KHT.on=true;KHT.block=true;KHT.visiting=true;setupApi();startGame();
+    api('GET','/save',null,{timeout:20000}).then(function(mr){return mr},function(){return{}}).then(function(mr){
+      var me=null;try{var m=mr&&mr.save?JSON.parse(mr.save):null;if(m)me={g:m.g,hair:m.hair,bg:m.bg,face:m.face,eq:m.eq,own:m.own}}catch(e){}
+      window.__KHTVISIT={uid:uid,name:String(j.name||''),lvl:+j.lvl||1,data:j.data,me:me};
+      KHT.on=true;KHT.block=true;KHT.visiting=true;setupApi();startGame();
+    });
   });
 }
 function begin(){
   KHT.on=true;
+  KHT.mem=ls(KEY)||null;   /* o jogo vive na memória e na nuvem: este aparelho não guarda mais o save */
+  rev=+ls(RK)||0;dirtyF=ls(DK)==='1';
+  [KEY,OLDK,RK,DK,OK,BK].forEach(function(k){ls(k,null)});
   setupApi();
   startGame();
   initSync();
 }
 
 /* ---------- sincronização enquanto joga ---------- */
-var rev=0,lastSig='',lastUp=0,pushing=false,timer=0,failN=0,badge=null,dead=false;
+var rev=0,dirtyF=false,lastSig='',lastUp=0,pushing=false,timer=0,failN=0,badge=null,dead=false;
 function setBadge(t,bad,tip){if(!badge){badge=document.createElement('div');badge.id='kcl';document.body.appendChild(badge)}badge.textContent=t;badge.className=bad?'bad':'';badge.title=tip||''}
 function sigOf(raw){return String(raw).replace(/"ls":\d+/,'').replace(/"time":[0-9.eE+-]+/,'')}   /* ignora relógio e tempo jogado: só envia quando algo mudou de verdade */
 function initSync(){
-  rev=+ls(RK)||0;lastSig=ls(DK)==='1'?'':sigOf(ls(KEY)||'');
+  lastSig=dirtyF?'':sigOf(KHT.mem||'');
   setBadge('☁️',0,'Salvo na nuvem');
   KHT.saved=function(){if(dead||KHT.block)return;queue()};
   KHT.flush=function(o){return push(o)};
   addEventListener('pagehide',function(){push({ka:1})});
+  addEventListener('beforeunload',function(e){if(!KHT.block&&!dead&&dirty()){e.preventDefault();e.returnValue=''}});   /* avisa se ainda há alterações a caminho da nuvem */
   document.addEventListener('visibilitychange',function(){if(document.hidden)push({ka:1})});
   addEventListener('online',function(){failN=0;queue(1)});
   setTimeout(function(){queue(1)},4000);   /* envia já o que veio do aparelho (ex.: jogo antigo levado para a conta) */
   KHT.accountHtml=function(){
     return'<div class="sgh">Sua conta</div><div class="kacc">👤 '+esc(user.email)+'<small id="kst">'+esc(statusTxt())+'</small></div>'+
-      '<div class="kacc"><small>Seu jogo é salvo na nuvem automaticamente. Para jogar em outro aparelho, entre com este mesmo e-mail e senha.</small></div>'+
+      '<div class="kacc"><small>Seu jogo fica salvo só na nuvem (este aparelho não guarda cópia) e é enviado automaticamente a cada poucos segundos. Para jogar em outro aparelho, entre com este mesmo e-mail e senha.</small></div>'+
       '<button class="srst" id="ksync" style="margin-bottom:8px">☁️ Salvar agora</button><button class="srst" id="klogout">🚪 Sair da conta</button>';
   };
   KHT.bindSettings=function(){
@@ -1653,25 +1659,26 @@ function initSync(){
     var y=$('ksync');if(y)y.onclick=function(){var st=$('kst');if(st)st.textContent='🔄 Salvando…';(dead?Promise.resolve(false):push({force:1})).then(function(){var s2=$('kst');if(s2)s2.textContent=statusTxt()})};
   };
 }
-function statusTxt(){return dead?'⚠️ Sessão expirada — entre de novo':failN?'⚠️ Sem conexão — salvando de novo em instantes':ls(DK)==='1'?'⏳ Enviando alterações…':'☁️ Jogo salvo na nuvem'}
+function dirty(){return !!KHT.mem&&sigOf(KHT.mem)!==lastSig}
+function statusTxt(){return dead?'⚠️ Sessão expirada — entre de novo':failN?'⚠️ Sem conexão — salvando de novo em instantes':dirty()?'⏳ Enviando alterações…':'☁️ Jogo salvo na nuvem'}
 function queue(now){
   if(timer)return;
-  var wait=now?100:Math.max(500,12000-(Date.now()-lastUp));
+  var wait=now?100:Math.max(500,4000-(Date.now()-lastUp));
   timer=setTimeout(function(){timer=0;push()},failN?Math.min(120000,15000*Math.pow(2,failN-1)):wait);
 }
 function push(o){
   o=o||{};
   if(dead||pushing)return Promise.resolve(false);
-  var raw=ls(KEY);if(!raw)return Promise.resolve(true);
+  var raw=KHT.mem;if(!raw)return Promise.resolve(true);
   var sig=sigOf(raw);
   if(!o.force&&sig===lastSig&&(Date.now()-lastUp<300000||document.hidden))return Promise.resolve(true);
   if(o.ka&&raw.length>55000)o.ka=0;   /* limite do envio ao fechar a página */
-  pushing=true;ls(DK,'1');setBadge('🔄',0,'Salvando…');
+  pushing=true;setBadge('🔄',0,'Salvando…');
   return api('PUT','/save',{rev:rev,save:raw},{keepalive:!!o.ka,timeout:30000}).then(function(r){
     pushing=false;
     if(r.status===200){
-      rev=r.rev;ls(RK,String(rev));lastSig=sig;lastUp=Date.now();failN=0;
-      if(sigOf(ls(KEY)||'')===sig)ls(DK,null);else queue();
+      rev=r.rev;lastSig=sig;lastUp=Date.now();failN=0;
+      if(sigOf(KHT.mem||'')!==sig)queue();
       setBadge('☁️',0,'Salvo na nuvem');return true;
     }
     if(r.status===409){conflict(r);return false}
@@ -1682,27 +1689,26 @@ function push(o){
 var inConflict=false;
 function conflict(r){
   if(inConflict)return;inConflict=true;dead=true;
-  var cs=r.save?sum(r.save):null,ls0=sum(ls(KEY)||'');
+  var cs=r.save?sum(r.save):null,ls0=sum(KHT.mem||'');
   ask('Jogo alterado em outro lugar','<div class="ka-ki">Sua conta foi salva em outro aparelho ou aba. Qual versão você quer manter?</div><div class="ka-ks">☁️ <b>Na nuvem</b><br>'+(cs?sumHtml(cs):'—')+'</div><div class="ka-ks">📱 <b>Aqui</b><br>'+(ls0?sumHtml(ls0):'—')+'</div>',[{t:'☁️ Usar a da nuvem'},{t:'📱 Manter a daqui',alt:1}]).then(function(i){
     inConflict=false;
     if(i===0){
-      KHT.block=true;backup(ls(KEY));
-      if(r.save){ls(KEY,r.save);ls(RK,String(r.rev||0));ls(DK,null)}
+      KHT.block=true;   /* ao recarregar, o jogo da nuvem é carregado de novo */
       location.reload();
     }else{
-      rev=r.rev||0;ls(RK,String(rev));dead=false;lastSig='';push({force:1});
+      rev=r.rev||0;dead=false;lastSig='';push({force:1});
     }
   });
 }
 function expired(){
-  ask('Sessão expirada','<div class="ka-ki">Por segurança, entre de novo para continuar salvando. Seu progresso está guardado neste aparelho.</div>',[{t:'Entrar de novo'},{t:'Continuar sem salvar',alt:1}]).then(function(i){if(i===0){KHT.block=true;clearAuth();location.reload()}});
+  ask('Sessão expirada','<div class="ka-ki">Por segurança, entre de novo para continuar salvando. As alterações dos últimos instantes podem não ter ido para a nuvem.</div>',[{t:'Entrar de novo'},{t:'Continuar sem salvar',alt:1}]).then(function(i){if(i===0){KHT.block=true;clearAuth();location.reload()}});
 }
 function logout(){
   var d=document.createElement('div');d.id='kauth';d.className='ka-dlg';d.style.zIndex=99995;d.innerHTML='<div class="ka-kc"><div class="ka-sp"></div><div class="ka-ki">Salvando seu jogo…</div></div>';document.body.appendChild(d);
   var done=function(ok){
     d.remove();
     if(ok)return finish();
-    ask('Não deu para salvar','<div class="ka-ki">Não foi possível enviar seu jogo para a nuvem agora. Se sair, as últimas alterações deste aparelho podem ser perdidas.</div>',[{t:'Ficar no jogo'},{t:'Sair mesmo assim',alt:1}]).then(function(i){if(i===1){backup(ls(KEY));finish()}});
+    ask('Não deu para salvar','<div class="ka-ki">Não foi possível enviar seu jogo para a nuvem agora. Se sair agora, as últimas alterações podem ser perdidas.</div>',[{t:'Ficar no jogo'},{t:'Sair mesmo assim',alt:1}]).then(function(i){if(i===1)finish()});
   };
   var tm=setTimeout(function(){done(false)},15000),fin=false;
   (dead?Promise.resolve(false):push({force:1})).then(function(ok){if(fin)return;fin=true;clearTimeout(tm);done(ok)});
@@ -1854,17 +1860,20 @@ TREES.forEach(function(t){BLOCK[t[0]+','+t[1]]=1});
 function fresh(){return{coins:40,xp:0,plots:[{x:6,y:4,c:null,t:0},{x:7,y:4,c:null,t:0}],px:5,py:5,deco:[{id:'lago',x:11,y:1,r:0}],rem:[],animals:[],exp:0,mv:3,st:{time:0,harv:0,earned:0,spent:0}}}
 function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 var PZ={on:false};
-function save(){try{if(VISIT||window.KHT&&KHT.block)return;S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}}else localStorage.setItem(KEY,JSON.stringify(S));if(window.KHT)KHT.saved()}catch(e){}}
+function save(){try{if(VISIT||window.KHT&&KHT.block)return;S.ls=Date.now();var _pz=PZ.on,_a,_b;if(_pz){_a=S.px;_b=S.py;S.px=PZ.fx;S.py=PZ.fy}try{var _raw=JSON.stringify(S);if(window.KHT&&KHT.on)KHT.mem=_raw;else localStorage.setItem(KEY,_raw)}finally{if(_pz){S.px=_a;S.py=_b}}if(window.KHT)KHT.saved()}catch(e){}}
+function cloudLoad(){try{return window.KHT&&KHT.mem?JSON.parse(KHT.mem):null}catch(e){return null}}
 var VISIT=window.__KHTVISIT||null;
 function visitLoad(){
   try{
     var o=JSON.parse(VISIT.data);if(!o||typeof o!=='object')return null;
     var m=VISIT.me;if(m&&typeof m==='object')['g','hair','bg','face','eq','own'].forEach(function(k){if(m[k]!==undefined)o[k]=m[k]});
+    VISIT.fp=[+o.px||5,+o.py||5];VISIT.fo={g:o.g,hair:o.hair,bg:o.bg,face:o.face,eq:o.eq,own:o.own};
+    var fw=+o.fw||14,fh=+o.fh||10;o.px=Math.max(.6,Math.min(fw-.6,VISIT.fp[0]+1.5));o.py=Math.max(.6,Math.min(fh-.6,VISIT.fp[1]+1.1));
     o.tut='done';if(o.g!=='m'&&o.g!=='f')o.g='f';o.fn=o.fn||VISIT.name||'Fazendeiro';o.fz=o.fz||'Fazenda';
     return o;
   }catch(e){return null}
 }
-var S=(VISIT&&visitLoad())||(VISIT?fresh():null)||load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
+var S=(VISIT&&visitLoad())||(VISIT?fresh():null)||(window.KHT&&KHT.on?(cloudLoad()||fresh()):null)||load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
 if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};
 if(S.mv!==3){var oldC=[0,500,1500,4000],rfd=0;for(var oi=1;oi<=S.exp&&oi<4;oi++)rfd+=oldC[oi];S.coins+=rfd;S.st.spent=Math.max(0,S.st.spent-rfd);S.exp=0;S.mv=3}
 S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;W=S.fw;H=S.fh;
@@ -10484,7 +10493,7 @@ function pzLog(k,n,t){
     else if(e.key==='Escape'&&t==='INPUT'){e.target.blur()}
   },true);
 })();
-function frameBody(ts){
+function frameBody(ts){if(VFR)visitFriendFrame(ts);
   var dt=Math.min(.05,(ts-last)/1000||0);last=ts;FDT=dt;S.st.time+=dt;
   var sx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),sy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
   var sp=3.2*dt,vx=0,vz=0,fx=0,fz=0,moving=false;
@@ -10623,6 +10632,14 @@ function fertPopOpen(){
 })();
 
 /* ===== amigos e visitas ===== */
+var VFR=null;
+function visitFriendFrame(ts){
+  var a=VFR;if(!a||!a.R)return;
+  a.t=ts/1000;var yt=Math.atan2(S.px-a.x,S.py-a.y),dd=yt-a.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));a.yaw+=dd*.08;
+  var off=vxApply(a.R,vxIdlePose(a.t));
+  a.R.root.position.set(a.x,off*VXU,a.y);a.R.root.rotation.y=a.yaw;a.R.root.visible=true;
+  var sp=w2s(a.x,2.15,a.y);a.el.style.display='block';a.el.style.left=sp.x+'px';a.el.style.top=sp.y+'px';
+}
 function visitTap(e){
   var r=renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
@@ -10742,6 +10759,18 @@ if(VISIT){
   var vsb=document.getElementById('vsbar');vsb.textContent='🏡 '+(S.fz||'Fazenda');
   var vsm=document.createElement('small');vsm.textContent='de '+(VISIT.name||S.fn||'um amigo')+' · Nível '+(VISIT.lvl||1)+' · só para olhar e passear';vsb.appendChild(vsm);
   document.getElementById('vsout').onclick=function(){KHT.endVisit()};
+  setTimeout(function mkFriend(){
+    if(BOOTING){setTimeout(mkFriend,300);return}   /* só depois do carregamento do jogo */
+    var T0=S;
+    try{
+      var fo=VISIT.fo||{},fg=fo.g==='m'?'m':'f';
+      S={g:fo.g,hair:fo.hair,bg:fo.bg,face:fo.face,eq:fo.eq};
+      var fhr=vxHR();S=T0;
+      var FRIG=vxRig(fg,fhr,fo.eq||{},VXMAT);scene.add(FRIG.root);
+      var fel=document.getElementById('vsnm');fel.textContent=VISIT.name||'Amigo';
+      VFR={R:FRIG,x:VISIT.fp[0],y:VISIT.fp[1],yaw:0,el:fel,t:0};
+    }catch(e){VFR=null;S=T0;reportErr(e)}
+  },800);
 }else if(frOn()){
   var frb=document.getElementById('frbtn');frb.hidden=false;frb.onclick=function(){frOpen('l')};
   frMe().then(function(){return frLoad()});
