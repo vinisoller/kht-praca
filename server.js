@@ -45,6 +45,7 @@ function sanitize(p) {
   if ('x' in p) { const x = num(p.x, 0, 100); if (x !== null) o.x = x; }
   if ('y' in p) { const y = num(p.y, 0, 100); if (y !== null) o.y = y; }
   if ('s' in p) { const s = num(p.s, -1, 63); if (s !== null) o.s = Math.round(s); }
+  if ('fr' in p) { const f = String(p.fr == null ? '' : p.fr); if (/^KHT-[A-Z2-9]{5}$/.test(f)) o.fr = f; }
   if ('hr' in p) { const h = small(p.hr, 700); if (h) o.hr = h; }
   if ('eq' in p) { const e = small(p.eq, 900); if (e) o.eq = e; }
   if (p.em && typeof p.em === 'object' && EMOTES.includes(p.em.e)) o.em = { e: p.em.e, k: num(p.em.k, 0, 9e15) };

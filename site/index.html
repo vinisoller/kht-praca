@@ -1096,6 +1096,27 @@ div.hb:not(:has(.hgrid)){background:var(--card)!important;border:3px solid var(-
 .nmc{margin-top:8px;background:var(--card);border:3px solid var(--edge);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.28);padding:8px 10px 2px}
 
 /* ===== praça multiplayer ===== */
+#frbtn{position:relative}#frbtn[hidden]{display:none}
+#frbadge{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px}
+#frbadge[hidden]{display:none}
+.frr{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #e3cf9f;border-radius:14px;padding:6px 8px;margin-bottom:6px;color:#3b2a14;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.frr .fa{width:38px;height:38px;border-radius:50%;background:#fff0c9;border:2px solid #e3cf9f;display:grid;place-items:center;font-size:22px;flex:none}
+.frr .fi{flex:1;min-width:0;line-height:1.15}.frr .fi b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frr .fi small{opacity:.75;font-size:12px}
+.frr button,#pzcard button{border:0;border-radius:10px;background:#5cb82e;color:#fff;font:800 13px "Baloo 2",sans-serif;padding:6px 9px;cursor:pointer;box-shadow:0 3px 0 #3d8a1c;flex:none}
+.frr button.no,#pzcard button.no{background:#c9a15c;box-shadow:0 3px 0 #8a6a2b}.frr button.dn{background:#d4503c;box-shadow:0 3px 0 #9d2d1d}
+.frr button:disabled,#pzcard button:disabled{background:#9aa58f;box-shadow:0 3px 0 #707a68;cursor:default}
+.frempty{background:#fff6df;border:3px dashed #e3cf9f;border-radius:14px;padding:12px;text-align:center;font-size:13px;line-height:1.35;color:#3b2a14;margin:6px 0}
+.frcode{text-align:center;background:#fff0c9;border:3px dashed #c9a15c;border-radius:14px;padding:8px;margin:6px 0 8px;color:#3b2a14}.frcode b{display:block;font-size:30px;letter-spacing:3px}.frcode small{opacity:.8;font-size:12px}
+#frmsg{min-height:20px;margin:8px 0 2px;font-weight:800;font-size:13px;text-align:center;color:#ffe9b0}#frmsg.bad{color:#ffb3a8}
+#pzcard{display:none;position:fixed;z-index:8;width:196px;padding:8px 10px 9px;background:var(--panel);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.2),0 10px 24px rgba(0,0,0,.3);font-family:"Baloo 2",sans-serif;color:#3b2a14;text-align:center;line-height:1.2}
+#pzcard b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pzcard small{display:block;opacity:.8;font-size:12px;margin:1px 0 6px}
+#pzcard button{display:block;width:100%;margin-top:5px;padding:7px 8px;font-size:14px}
+#vsbar{display:none;position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:7;max-width:calc(100% - 190px);padding:7px 14px;border-radius:14px;border:3px solid var(--wd,#5a3a1a);background:linear-gradient(#92602f,#7a4c22);box-shadow:inset 0 0 0 2px var(--wg,#c9a15c),0 3px 0 #3b2510;color:#fff3c4;font:800 15px/1.2 "Baloo 2",sans-serif}
+#vsbar small{display:block;font-weight:700;opacity:.85;font-size:12px}
+#vsout{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:7;height:44px;padding:0 14px;border-radius:13px;border:3px solid #a8641a;background:var(--btn);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#vsout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.visiting #vsbar,body.visiting #vsout{display:block}
+body.visiting #dock,body.visiting #topr,body.visiting #helpbtn,body.visiting #tut,body.visiting #hcard,body.visiting .hud,body.visiting #gold,body.visiting #pgold,body.visiting #banner,body.visiting #expp,body.visiting #msp{display:none!important}
 #pztop,#pzl{display:none}
 body.inplaza #dock,body.inplaza #topr,body.inplaza #helpbtn,body.inplaza #tut,body.inplaza #hcard{display:none!important}
 body.inplaza #pztop{display:block}body.inplaza #pzl{display:block}
@@ -1161,6 +1182,7 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
     <div id="topb">
       <button id="questbtn" aria-label="Missões diárias" title="Missões diárias">📜<em id="qbadge" hidden></em></button>
       <button class="camb" id="achbtn" aria-label="Conquistas" title="Conquistas">🏆<em id="abadge" hidden></em></button>
+      <button class="camb" id="frbtn" hidden aria-label="Amigos" title="Amigos">👥<em id="frbadge" hidden></em></button>
       <button class="camb" id="plzbtn" aria-label="Praça: encontrar outros jogadores" title="Praça (jogadores online)">🏛️</button>
     </div>
   </div>
@@ -1174,6 +1196,9 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
   </div>
   <button id="pzcb" type="button" aria-label="Abrir o chat">💬<em id="pzcn" hidden>0</em></button>
   <button id="pzout" type="button" aria-label="Voltar para a fazenda">🚪 Sair</button>
+  <div id="pzcard"></div>
+  <div id="vsbar"></div>
+  <button id="vsout" type="button" aria-label="Voltar para a minha fazenda">🚪 Voltar para minha fazenda</button>
   <div id="modal" hidden><div class="mbox"><div class="mhead"><h2 id="mt"></h2><button id="mx" aria-label="Fechar">✕</button></div><div id="mb"></div><div id="mbtns"></div></div></div>
   <div id="seedcur"></div><div id="fertpop" hidden></div>
   <div id="banner" hidden><span id="bt"></span><span style="display:flex;gap:6px"><button id="rotbtn" hidden>↻ Girar</button><button id="cancel">Cancelar</button></span></div>
@@ -1557,8 +1582,46 @@ function play(){
     busy(b,0);setInfo('');setErr(netErr());
   });
 }
+/* ---------- amigos e visitas ---------- */
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}return null}
+var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function rpc(name,args){   /* chama uma função do servidor (amigos) como a pessoa logada */
+  return ensure().then(function(ok){
+    if(!ok)return{ok:false,err:'auth'};
+    return sbf('/rest/v1/rpc/'+name,{method:'POST',body:args||{},bearer:tok,timeout:20000}).then(function(r){
+      if(r.status===200)return{ok:true,j:r.j};
+      if(r.status===401||r.status===403)return{ok:false,err:'auth'};
+      return{ok:false,err:'net'};
+    },function(){return{ok:false,err:'net'}});
+  });
+}
+function setupApi(){
+  KHT.rpc=rpc;
+  KHT.visit=function(uid){   /* guarda seu jogo, recarrega a página e abre a fazenda do amigo só para olhar */
+    if(!UUID.test(String(uid)))return;
+    var fin=false,go2=function(){if(fin)return;fin=true;ss('kht-visit',String(uid));location.reload()};
+    setTimeout(go2,8000);
+    try{Promise.resolve(KHT.flush&&KHT.flush()).then(go2,go2)}catch(e){go2()}
+  };
+  KHT.endVisit=function(){ss('kht-visit',null);ss('kht-auto','1');location.reload()};
+}
+function startVisit(uid){
+  go('loading',{msg:'Visitando a fazenda…'});
+  function fail(msg,auth){ss('kht-visit',null);if(auth){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.');return}go('play');setErr(msg)}
+  rpc('kht_visit',{p_uid:uid}).then(function(r){
+    var j=r.j;
+    if(!r.ok)return fail(r.err==='auth'?'':netErr(),r.err==='auth');
+    if(!j||!j.ok)return fail(j&&j.err==='nofriend'?'Vocês não são mais amigos, então não dá para visitar.':'Esta fazenda ainda não tem jogo salvo para visitar.');
+    var o=null;try{o=JSON.parse(j.data)}catch(e){}
+    if(!o||typeof o!=='object')return fail('Não foi possível abrir esta fazenda.');
+    var me=null;try{var mr=ls(KEY),m=mr?JSON.parse(mr):null;if(m)me={g:m.g,hair:m.hair,bg:m.bg,face:m.face,eq:m.eq,own:m.own}}catch(e){}
+    window.__KHTVISIT={uid:uid,name:String(j.name||''),lvl:+j.lvl||1,data:j.data,me:me};
+    KHT.on=true;KHT.block=true;KHT.visiting=true;setupApi();startGame();
+  });
+}
 function begin(){
   KHT.on=true;
+  setupApi();
   startGame();
   initSync();
 }
@@ -1668,7 +1731,11 @@ if(hq){
     setErr(/expired|invalid/i.test((hq.get('error_description')||'')+(hq.get('error_code')||''))?'O link expirou ou já foi usado. Entre com seu e-mail e senha; se ainda não confirmou, peça outro e-mail.':'Não foi possível usar o link. Tente entrar com e-mail e senha.');
   }
 }else if(saved&&saved.t&&saved.u&&saved.u.email){
-  tok=saved.t;rtok=saved.r||'';exp=saved.x||0;user=saved.u;go('play');
+  tok=saved.t;rtok=saved.r||'';exp=saved.x||0;user=saved.u;
+  var vq=ss('kht-visit');
+  if(vq&&UUID.test(vq)){startVisit(vq);return}
+  ss('kht-visit',null);go('play');
+  if(ss('kht-auto')){ss('kht-auto',null);setTimeout(function(){var b=$('kplay');if(b&&view==='play')b.click()},60)}
   api('GET','/me',null,{timeout:20000}).then(function(r){
     if(r.status===401){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.')}
     else if(r.status===200&&r.user&&view==='play'){user=r.user;persist()}
@@ -1783,8 +1850,17 @@ TREES.forEach(function(t){BLOCK[t[0]+','+t[1]]=1});
 function fresh(){return{coins:40,xp:0,plots:[{x:6,y:4,c:null,t:0},{x:7,y:4,c:null,t:0}],px:5,py:5,deco:[{id:'lago',x:11,y:1,r:0}],rem:[],animals:[],exp:0,mv:3,st:{time:0,harv:0,earned:0,spent:0}}}
 function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 var PZ={on:false};
-function save(){try{if(window.KHT&&KHT.block)return;S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}}else localStorage.setItem(KEY,JSON.stringify(S));if(window.KHT)KHT.saved()}catch(e){}}
-var S=load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
+function save(){try{if(VISIT||window.KHT&&KHT.block)return;S.ls=Date.now();if(PZ.on){var _a=S.px,_b=S.py;S.px=PZ.fx;S.py=PZ.fy;try{localStorage.setItem(KEY,JSON.stringify(S))}finally{S.px=_a;S.py=_b}}else localStorage.setItem(KEY,JSON.stringify(S));if(window.KHT)KHT.saved()}catch(e){}}
+var VISIT=window.__KHTVISIT||null;
+function visitLoad(){
+  try{
+    var o=JSON.parse(VISIT.data);if(!o||typeof o!=='object')return null;
+    var m=VISIT.me;if(m&&typeof m==='object')['g','hair','bg','face','eq','own'].forEach(function(k){if(m[k]!==undefined)o[k]=m[k]});
+    o.tut='done';if(o.g!=='m'&&o.g!=='f')o.g='f';o.fn=o.fn||VISIT.name||'Fazendeiro';o.fz=o.fz||'Fazenda';
+    return o;
+  }catch(e){return null}
+}
+var S=(VISIT&&visitLoad())||(VISIT?fresh():null)||load(KEY)||load(OLD)||fresh(),mode=null,openPlot=null,target=null,pending=null,keys={};S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;var OFF0=S.ls||0,FDT=.016;
 if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};
 if(S.mv!==3){var oldC=[0,500,1500,4000],rfd=0;for(var oi=1;oi<=S.exp&&oi<4;oi++)rfd+=oldC[oi];S.coins+=rfd;S.st.spent=Math.max(0,S.st.spent-rfd);S.exp=0;S.mv=3}
 S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;W=S.fw;H=S.fh;
@@ -4923,6 +4999,7 @@ var ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),
 renderer.domElement.addEventListener('click',function(e){
   if(dragMoved){dragMoved=false;return}
   if(PZ.on){pzTap(e);return}
+  if(VISIT){visitTap(e);return}
   clk={x:e.clientX,y:e.clientY};HA=false;PA=false;
   if(!mode){for(var vi=0;vi<VIS.length;vi++){var vs=w2s(VIS[vi].x,.8,VIS[vi].y);if(Math.hypot(e.clientX-vs.x,e.clientY-vs.y)<40){openOrders();return}}}
   var r=renderer.domElement.getBoundingClientRect();
@@ -10163,6 +10240,7 @@ function pzSyncPeers(){
     var x=pzNum(p.x,0,PW),y=pzNum(p.y,0,PH);if(x===null||y===null)return;
     var a=PZ.av[pe.id],fresh=!a;if(fresh){a=PZ.av[pe.id]=pzNewAv(pe.id);a.ek=p.em&&typeof p.em==='object'?p.em.k:null;a.sk=p.sy&&typeof p.sy==='object'?p.sy.k:null}seen[pe.id]=1;
     a.tx=x;a.ty=y;if(!a.init){a.x=x;a.y=y;a.init=1}
+    a.fr=(typeof p.fr==='string'&&/^KHT-[A-Z2-9]{5}$/.test(p.fr))?p.fr:'';a.lv=(+p.lv>0)?Math.round(+p.lv):0;
     var nm=pzClean(p.n,14)||'Visitante';if(nm!==a.n){a.n=nm;a.el.firstChild.textContent=nm}if(fresh)pzLog('sys',null,nm+' entrou na praça');
     pzRig(a,p);
     a.sit=(typeof p.s==='number'&&p.s>=0&&p.s<PZ.benches.length)?(p.s|0):-1;
@@ -10224,6 +10302,9 @@ function pzSit(b){
   startSit(b);
 }
 function pzTap(e){
+  pzCardClose();
+  var ai=null,ad=34;Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];if(!a||!a.R)return;var s=w2s(a.x,Math.max(.9,(a.h||1.9)*.5),a.y),d=Math.hypot(e.clientX-s.x,e.clientY-s.y);if(d<ad){ad=d;ai=a}});
+  if(ai){pzCard(ai);return}
   var r=renderer.domElement.getBoundingClientRect(),bi=-1,bd=38;
   PZ.benches.forEach(function(b,i){var s=w2s(b.x+.5,.35,b.y+.5),d=Math.hypot(e.clientX-s.x,e.clientY-s.y);if(d<bd){bd=d;bi=i}});
   if(bi>=0){pzGoSit(bi);return}
@@ -10263,7 +10344,7 @@ function pzLocal(ts,dt){
 }
 
 /* ---- envio (só o que mudou) ---- */
-function pzIdent(){return {pz:1,v:1,n:pzClean(S.fn||'Visitante',14)||'Visitante',g:S.g==='m'?'m':'f',hr:pHR(),eq:S.eq||{},lv:level().l}}
+function pzIdent(){return {pz:1,v:1,fr:(window.KHT&&KHT.code)||undefined,n:pzClean(S.fn||'Visitante',14)||'Visitante',g:S.g==='m'?'m':'f',hr:pHR(),eq:S.eq||{},lv:level().l}}
 function pzSend(ts){
   if(ts<PZ.tSend)return;PZ.tSend=ts+110;
   var cur={x:Math.round(S.px*50)/50,y:Math.round(S.py*50)/50,s:SIT?PZ.benches.indexOf(SIT.d):-1},patch={},ch=false;
@@ -10534,8 +10615,135 @@ function fertPopOpen(){
   document.getElementById('setbtn').onclick=function(){openSettings('g')};
   document.getElementById('harvbtn').onclick=harvestAll;
   document.getElementById('plantbtn').onclick=plantAll;
-  setTimeout(function(){if(S.g&&S.fn){if(lgState().st!=='done')openDaily(function(){offlineSummary()});else offlineSummary();setTimeout(function(){var c=crop(eventCrop());say('🎉 Evento da semana: '+c.n+' rende +25%!')},1800)}},900);
+  setTimeout(function(){if(!VISIT&&S.g&&S.fn){if(lgState().st!=='done')openDaily(function(){offlineSummary()});else offlineSummary();setTimeout(function(){var c=crop(eventCrop());say('🎉 Evento da semana: '+c.n+' rende +25%!')},1800)}},900);
 })();
+
+/* ===== amigos e visitas ===== */
+function visitTap(e){
+  var r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
+  if(!ray.ray.intersectPlane(plane,pt))return;
+  var fx=pt.x,fy=pt.z,tx=Math.floor(fx),ty=Math.floor(fy);
+  if(tx<0||ty<0||tx>=W||ty>=H)return;
+  if(!inZone(tx,ty)&&!plotAt(tx,ty))return;
+  pending=null;target={x:fx,y:fy};
+}
+var FR={list:[],code:'',ok:0,tab:'l',seen:{},conf:0,meT:0};
+function frOn(){return !!(window.KHT&&KHT.on&&KHT.rpc&&!VISIT)}
+function frShown(){var m=document.getElementById('modal');return !!m&&!m.hidden&&document.getElementById('mt').textContent==='👥 Amigos'}
+function frBadge(){var n=FR.list.filter(function(f){return f.st==='in'}).length,b=document.getElementById('frbadge');if(b){b.hidden=!n;b.textContent=n}}
+function frMe(){
+  return KHT.rpc('kht_me',{p_name:S.fn||'Fazendeiro',p_lvl:level().l}).then(function(r){
+    if(r.ok&&r.j&&r.j.code){FR.code=r.j.code;KHT.code=r.j.code;if(PZ.on&&typeof mpPres==='function')mpPres({fr:FR.code})}
+    return r;
+  });
+}
+function frLoad(){
+  return KHT.rpc('kht_friends').then(function(r){
+    if(r.ok&&Array.isArray(r.j)){
+      var first=!FR.ok;FR.ok=1;
+      r.j.forEach(function(f){if(f.st==='in'&&!FR.seen[f.id]){FR.seen[f.id]=1;if(!first){say('Você recebeu um pedido de amizade de '+f.name+'.');if(PZ.on)pzLog('sys',null,f.name+' quer ser seu amigo. Abra 👥 na fazenda para responder.')}}});
+      FR.list=r.j;frBadge();
+      if(frShown()&&FR.tab!=='a')frRender();
+    }
+    return r;
+  });
+}
+function frAgo(iso){if(!iso)return '';var m=Math.max(0,(Date.now()-new Date(iso).getTime())/60000);return m<6?'ativo agora':m<60?'ativo há '+Math.round(m)+' min':m<1440?'ativo há '+Math.round(m/60)+' h':'ativo há '+Math.round(m/1440)+' d'}
+function frMsg(t,bad){var e=document.getElementById('frmsg');if(e){e.textContent=t;e.className=bad?'bad':''}}
+function frOpen(tab){if(!frOn())return;FR.tab=tab||FR.tab||'l';frRender();frLoad();frMe()}
+function frRender(){
+  var inN=FR.list.filter(function(f){return f.st==='in'}).length,h='';
+  h+='<div class="tabs stabs">'+[['l','👥 Amigos'],['p','📨 Pedidos'+(inN?' ('+inN+')':'')],['a','➕ Adicionar']].map(function(t){return '<button class="tab'+(FR.tab===t[0]?' on':'')+'" data-ft="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+  if(FR.tab==='a'){
+    h+='<div class="sgh">Seu código de amigo</div><div class="frcode"><b>'+esc(FR.code||'…')+'</b><small>Passe este código para quem você quer como amigo</small></div><button class="srst" id="frcopy">📋 Copiar código</button>';
+    h+='<div class="sgh" style="margin-top:10px">Adicionar por código</div><input class="nm" id="frin" maxlength="10" placeholder="KHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-bottom:6px"><button class="srst" id="frsend">Enviar pedido de amizade</button><div id="frmsg"></div>';
+    h+='<div class="frempty" style="margin-top:8px">Dica: na 🏛️ Praça, toque em um jogador para adicionar como amigo.</div>';
+  }else if(FR.tab==='p'){
+    var ins=FR.list.filter(function(f){return f.st==='in'});
+    h+=ins.length?ins.map(function(f){return '<div class="frr"><div class="fa">🧑‍🌾</div><div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+' · quer ser seu amigo</small></div><button data-ok="'+f.id+'">✔ Aceitar</button><button class="no" data-no="'+f.id+'" title="Recusar">✖</button></div>'}).join(''):'<div class="frempty">Nenhum pedido por enquanto.</div>';
+  }else{
+    var fs=FR.list.filter(function(f){return f.st==='friend'}),os=FR.list.filter(function(f){return f.st==='out'});
+    h+=fs.length?fs.map(function(f){return '<div class="frr"><div class="fa">🧑‍🌾</div><div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+(f.seen?' · '+frAgo(f.seen):'')+'</small></div><button data-visit="'+esc(f.uid)+'">🏡 Visitar</button><button class="no" data-rm="'+f.id+'" title="Remover amigo">✖</button></div>'}).join(''):'<div class="frempty">'+(FR.ok?'Você ainda não tem amigos.<br>Use a aba <b>➕ Adicionar</b> com o código de um amigo.':'Carregando…')+'</div>';
+    if(os.length)h+='<div class="sgh">Pedidos enviados</div>'+os.map(function(f){return '<div class="frr"><div class="fa">⏳</div><div class="fi"><b>'+esc(f.name)+'</b><small>Aguardando resposta</small></div><button class="no" data-rm="'+f.id+'" title="Cancelar pedido">✖</button></div>'}).join('');
+  }
+  var sc=document.getElementById('mb').scrollTop,again=frShown();
+  showModal('👥 Amigos',h,[]);
+  var mb=document.getElementById('mb');if(again)mb.scrollTop=sc;
+  mb.onclick=function(e){
+    if(!frShown())return;var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    var d=b.dataset;
+    if(d.ft){FR.tab=d.ft;FR.conf=0;frRender();return}
+    if(d.visit){frVisit(d.visit);return}
+    if(d.ok||d.no){b.disabled=true;KHT.rpc('kht_respond',{p_id:+(d.ok||d.no),p_accept:!!d.ok}).then(function(){frLoad()});return}
+    if(d.rm){
+      if(FR.conf!==d.rm){FR.conf=d.rm;b.textContent='Remover?';b.className='dn';setTimeout(function(){if(FR.conf===d.rm&&frShown()){FR.conf=0;frRender()}},3500);return}
+      FR.conf=0;b.disabled=true;KHT.rpc('kht_remove',{p_id:+d.rm}).then(function(){frLoad()});return;
+    }
+    if(b.id==='frcopy'){
+      var done=function(){frMsg('Código copiado!')};
+      try{navigator.clipboard.writeText(FR.code).then(done,function(){frMsg('Código: '+FR.code)})}catch(x){frMsg('Código: '+FR.code)}
+      return;
+    }
+    if(b.id==='frsend'){
+      var raw=String(document.getElementById('frin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(/^KHT[A-Z2-9]{5}$/.test(raw))raw='KHT-'+raw.slice(3);else if(/^[A-Z2-9]{5}$/.test(raw))raw='KHT-'+raw;
+      if(!/^KHT-[A-Z2-9]{5}$/.test(raw)){frMsg('Digite o código completo, como KHT-4F7QH.',1);return}
+      b.disabled=true;frMsg('Enviando…');
+      frAdd(raw).then(function(t){b.disabled=false;if(frShown()){frMsg(t.t,t.bad);if(!t.bad)document.getElementById('frin').value=''}});
+    }
+  };
+}
+function frAdd(code){
+  return KHT.rpc('kht_add_friend',{p_code:code}).then(function(r){
+    if(!r.ok)return{t:r.err==='auth'?'Sua sessão expirou. Recarregue o jogo e entre de novo.':'Sem conexão com o servidor.',bad:1};
+    var j=r.j||{};frLoad();
+    if(!j.ok)return{t:({nocode:'Código não encontrado. Confira e tente de novo.',self:'Este é o seu próprio código 😄',limit:'Você tem pedidos demais esperando resposta.',full:'Sua lista de amigos está cheia.'})[j.err]||'Não foi possível enviar o pedido.',bad:1};
+    return{t:({sent:'Pedido enviado para '+j.name+'!',accepted:'Pronto! Você e '+j.name+' agora são amigos.',already:'Você e '+j.name+' já são amigos.',pending:'Você já enviou um pedido para '+j.name+'.'})[j.st]||'Feito!'};
+  });
+}
+function frVisit(uid){
+  if(!frOn())return;
+  document.getElementById('modal').hidden=true;pzCardClose();
+  try{save()}catch(e){}
+  say('Você está indo visitar a fazenda do amigo…');
+  KHT.visit(uid);
+}
+function pzCardClose(){var c=document.getElementById('pzcard');if(c)c.style.display='none'}
+function pzCard(a){
+  var c=document.getElementById('pzcard'),f=null;
+  if(a.fr&&frOn())FR.list.forEach(function(x){if(x.code===a.fr)f=x});
+  var h='<b>'+esc(a.n||'Visitante')+'</b><small>'+(a.lv?'Nível '+a.lv:'Jogador')+'</small>';
+  if(frOn()&&a.fr){
+    if(!f)h+='<button data-pa="add">➕ Adicionar amigo</button>';
+    else if(f.st==='friend')h+='<button data-pa="visit">🏡 Visitar fazenda</button>';
+    else if(f.st==='out')h+='<button disabled>⏳ Pedido enviado</button>';
+    else h+='<button data-pa="ok">✔ Aceitar pedido</button>';
+  }else if(frOn())h+='<small>Este jogador está jogando sem conta.</small>';
+  h+='<button class="no" data-pa="x">Fechar</button>';
+  c.innerHTML=h;c.style.display='block';
+  var s=w2s(a.x,(a.h||1.9)+.3,a.y),w=c.offsetWidth,hh=c.offsetHeight;
+  c.style.left=Math.max(8,Math.min(innerWidth-w-8,s.x-w/2))+'px';c.style.top=Math.max(60,Math.min(innerHeight-hh-8,s.y-hh-10))+'px';
+  c.onclick=function(e){
+    var b=e.target.closest?e.target.closest('button'):null;if(!b||!b.dataset.pa)return;var k=b.dataset.pa;
+    if(k==='x'){pzCardClose();return}
+    if(k==='visit'){frVisit(f.uid);return}
+    if(k==='ok'){b.disabled=true;KHT.rpc('kht_respond',{p_id:f.id,p_accept:true}).then(function(){pzLog('sys',null,'Você e '+f.name+' agora são amigos.');frLoad();pzCardClose()});return}
+    if(k==='add'){b.disabled=true;frAdd(a.fr).then(function(t){pzLog('sys',null,t.t);pzCardClose()})}
+  };
+}
+document.addEventListener('pointerdown',function(e){var c=document.getElementById('pzcard');if(c&&c.style.display==='block'&&!c.contains(e.target)&&e.target!==renderer.domElement)pzCardClose()},true);
+if(VISIT){
+  document.body.classList.add('visiting');
+  var vsb=document.getElementById('vsbar');vsb.textContent='🏡 '+(S.fz||'Fazenda');
+  var vsm=document.createElement('small');vsm.textContent='de '+(VISIT.name||S.fn||'um amigo')+' · Nível '+(VISIT.lvl||1)+' · só para olhar e passear';vsb.appendChild(vsm);
+  document.getElementById('vsout').onclick=function(){KHT.endVisit()};
+}else if(frOn()){
+  var frb=document.getElementById('frbtn');frb.hidden=false;frb.onclick=function(){frOpen('l')};
+  frMe().then(function(){return frLoad()});
+  setInterval(function(){if(!document.hidden&&!PZ.on)frLoad()},45000);
+  setInterval(function(){if(!document.hidden)frMe()},600000);
+}
 setInterval(save,5000);setInterval(function(){ensureQuests();ensureOrders();hud()},20000);
 </script>
 </body>
