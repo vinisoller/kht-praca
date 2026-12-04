@@ -1130,7 +1130,7 @@ body.fmchat:not(.visiting) #pzc,body.fmchat:not(.visiting) #pzcb{bottom:calc(env
 #vsbar small#vsst{font-weight:800}
 #pztop,#pzl{display:none}
 body.inplaza #dock,body.inplaza #topr,body.inplaza #helpbtn,body.inplaza #tut,body.inplaza #hcard{display:none!important}
-body.inplaza #tint,body.inplaza #rain,body.inplaza #fly{display:none!important}body.inplaza #pztop{display:block}body.inplaza #pzl{display:block}
+body.inplaza #tint,body.inplaza #rain{display:none!important}body.inplaza #pztop{display:block}body.inplaza #pzl{display:block}
 #pzc{display:none;position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:6;flex-direction:column;min-width:200px;min-height:110px;background:var(--panel);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.18);font-family:"Baloo 2",sans-serif;color:#3b2a14}
 body.inplaza #pzc{display:flex}body.inplaza #pzc.min{display:none}
 #pzch{display:flex;align-items:center;justify-content:space-between;padding:2px 26px 2px 10px;color:var(--ink);font-weight:800;font-size:14px;flex:none;cursor:default;user-select:none}
@@ -10130,7 +10130,7 @@ function mpClose(){
 }
 
 /* ---- cenário ---- */
-var PW=34,PH=26,PZE=['👋','😀','❤️','👍','😂','🎉','😮','🌻'],PZB=[[15,9,0],[18,9,0],[15,16,2],[18,16,2],[13,11,3],[13,14,3],[20,11,1],[20,14,1],[2,12,3],[2,13,3],[3,11,0],[4,11,0],[3,14,2],[4,14,2]],pzMT;
+var PW=34,PH=26,PZE=['👋','😀','❤️','👍','😂','🎉','😮','🌻'],PZB=[[15,8,0],[18,8,0],[15,17,2],[18,17,2],[12,11,3],[12,14,3],[21,11,1],[21,14,1],[1,12,3],[1,13,3],[3,10,0],[4,10,0],[3,15,2],[4,15,2],[6,12,1],[6,13,1]],pzMT;
 Object.assign(PZ,{g:null,solid:null,benches:[],av:{},hid:[],path:null,wsit:null,sent:{},tSend:0,fr:0,dirty:false,mode:'none',moving:false,me:null,old:null,sub:null,lastTx:0});
 function pzMsg(t){var m=document.getElementById('msg');m.textContent=t;m.className='show';clearTimeout(pzMT);pzMT=setTimeout(function(){m.className=''},4200)}
 function pzTile(x,y){
@@ -10279,6 +10279,7 @@ function pzPutF(id,x,y,r){   /* enfeite que só entra se o lugar estiver livre e
 }
 function pzPut(id,x,y,r,solid){
   var d={id:id,x:x,y:y,r:r||0},o=fp(d),g=offWrap(id,decoMesh(id,d));
+  try{g.traverse(function(n){var u=n.userData;if(!u)return;if(u.an){(PZ.an=PZ.an||[]).push(u.an)}if(u.lamp){(PZ.lamps=PZ.lamps||[]).push({mat:u.lamp.mat,x:x+o.w/2,y:u.lamp.y,z:y+o.h/2,ph:((x*7+y*13)%17)*.37})}})}catch(e){}
   g.rotation.y=-(d.r||0)*Math.PI/2;g.scale.setScalar(SCL(id));g.position.set(x+o.w/2,0,y+o.h/2);PZ.g.add(g);
   if(solid!==false)for(var i=0;i<o.w;i++)for(var j=0;j<o.h;j++)PZ.solid[(y+j)*PW+x+i]=1;
   return d;
@@ -10420,6 +10421,20 @@ function pzPlace(a,x,y,h,ts){
   el.style.transform='translate('+s.x.toFixed(1)+'px,'+s.y.toFixed(1)+'px) translate(-50%,-100%)';
   if(a.bub&&performance.now()>a.bubUntil){if(a.bub.parentNode)a.bub.parentNode.removeChild(a.bub);a.bub=null}
 }
+function pzFx(ts){
+  var i,t=ts/1000;
+  if(PZ.an)for(i=PZ.an.length-1;i>=0;i--){try{PZ.an[i](ts)}catch(e){PZ.an.splice(i,1)}}
+  var L=PZ.lamps||[],on=cfg('lamp')&&L.length;
+  for(i=0;i<L.length;i++)L[i].mat.color.setScalar(on?1-(1-Math.min(1,.55+.45*lampFl(t,L[i].ph)))*.6:1);
+  var cv=GL.cv;if(!cv||!GL.cx)return;
+  if(!on){if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return}
+  var cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  GL.shown=true;GL.cx.clearRect(0,0,cv.width,cv.height);
+  var r=renderer.domElement.getBoundingClientRect(),cr=cv.getBoundingClientRect(),sc=Math.max(1,ch/700);
+  var proj=function(x,y,z){_v.set(x,y,z).project(cam);return[r.left-cr.left+(_v.x+1)/2*r.width,r.top-cr.top+(1-_v.y)/2*r.height]};
+  lampDraw(GL.cx,t,L,1,proj,sc);
+}
 function pzLabels(ts){
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];pzPlace(a,a.x,a.y,a.h+.05,ts)});
   var m=PZ.me;if(m){
@@ -10430,8 +10445,11 @@ function pzLabels(ts){
 /* ---- jogador local ---- */
 function pzStand(){
   if(!SIT)return;
-  var y=sitYaw(),fx=SIT.d.x+.5+Math.sin(y)*.95,fy=SIT.d.y+.5+Math.cos(y)*.95;
-  SIT=null;if(!pzHit(fx,fy)){S.px=fx;S.py=fy}
+  var y=sitYaw(),cx=SIT.d.x+.5,cy=SIT.d.y+.5,sn=Math.sin(y),cs=Math.cos(y),C=[],i,a,r;
+  [[.95,0],[.95,.8],[.95,-.8],[0,.95],[0,-.95],[-.95,0],[1.6,0],[1.6,.9],[1.6,-.9],[.95,1.6],[.95,-1.6]].forEach(function(o){C.push([cx+sn*o[0]+cs*o[1],cy+cs*o[0]-sn*o[1]])});
+  for(r=1.2;r<=3.6;r+=.6)for(a=0;a<12;a++)C.push([cx+Math.cos(a/12*6.2832)*r,cy+Math.sin(a/12*6.2832)*r]);
+  SIT=null;
+  for(i=0;i<C.length;i++){if(!pzHit(C[i][0],C[i][1])){S.px=C[i][0];S.py=C[i][1];return}}
 }
 function pzBenchBusy(i){return MPT.peers.some(function(pe){return !pe.me&&pe.p&&pe.p.pz===1&&pe.p.s===i})}
 function pzGoSit(i){
@@ -10531,7 +10549,8 @@ function pzClima(on){
       BFS.forEach(function(b){b.s.visible=false});if(BIRD&&BIRD.s)BIRD.s.visible=false;
     }else{
       if(PZ.rain!=null){RAIN.int=PZ.rain;PZ.rain=null}
-      tintT=0;
+      tintT=0;GL.shown=true;
+      (PZ.lamps||[]).forEach(function(l){l.mat.color.setScalar(1)});
     }
   }catch(e){}
 }
@@ -10580,6 +10599,7 @@ function plazaFrame(ts){
   if(PZ.dirty){PZ.dirty=false;pzSyncPeers()}
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];a.t+=dt;pzAvFrame(a,ts,dt)});
   try{windStep(ts,dt)}catch(e){}
+  try{pzFx(ts)}catch(e){}
   camStep(dt,PZ.moving);
   pzLabels(ts);
   if((++PZ.fr)%45===0)pzHideFarm();
