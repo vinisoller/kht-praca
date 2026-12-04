@@ -1096,20 +1096,26 @@ div.hb:not(:has(.hgrid)){background:var(--card)!important;border:3px solid var(-
 .nmc{margin-top:8px;background:var(--card);border:3px solid var(--edge);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.28);padding:8px 10px 2px}
 
 /* ===== praça multiplayer ===== */
-#pz,#pztop,#pzl{display:none}
+#pztop,#pzl{display:none}
 body.inplaza #dock,body.inplaza #topr,body.inplaza #helpbtn,body.inplaza #tut,body.inplaza #hcard{display:none!important}
-body.inplaza #pztop{display:block}body.inplaza #pz{display:block}body.inplaza #pzl{display:block}
-#pz{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 12px)}
-#pzbar{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:620px;margin:0 auto;background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:6px 8px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
-#pzbar button{font:800 15px "Baloo 2",sans-serif;cursor:pointer;border-radius:11px;border:3px solid var(--line);background:var(--panel);color:var(--ink);height:40px;padding:0 10px;line-height:1}
-#pzbar button:active{transform:translateY(1px)}
-#pzbar #pzout{background:var(--btn);color:#fff;border-color:#a8641a}
-#pzbar .sq{width:40px;padding:0;font-size:20px}
-#pzem{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
-#pzem button{width:40px;padding:0;font-size:21px}
-#pzf{display:flex;gap:5px;flex:1 1 210px;min-width:0}
-#pzf input{flex:1;min-width:0;height:40px;border:3px solid var(--line);border-radius:11px;padding:0 10px;font:700 15px "Baloo 2",sans-serif;background:#fffdf5;color:#3b2a14}
-#pzf button{width:46px;padding:0;font-size:20px;background:var(--btn);border-color:#a8641a}
+body.inplaza #pztop{display:block}body.inplaza #pzl{display:block}
+#pzc{display:none;position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:6;flex-direction:column;min-width:200px;min-height:110px;background:var(--panel);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.18);font-family:"Baloo 2",sans-serif;color:#3b2a14}
+body.inplaza #pzc{display:flex}body.inplaza #pzc.min{display:none}
+#pzch{display:flex;align-items:center;justify-content:space-between;padding:2px 26px 2px 10px;color:var(--ink);font-weight:800;font-size:14px;flex:none;cursor:default;user-select:none}
+#pzch button{width:28px;height:24px;border:0;border-radius:8px;background:rgba(0,0,0,.12);color:var(--ink);font:800 16px/1 "Baloo 2",sans-serif;cursor:pointer;padding:0}
+#pzlog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 5px;padding:5px 7px;background:#fffdf5;color:#3b2a14;border-radius:9px;border:2px solid var(--line);font:600 14px/1.25 "Baloo 2",sans-serif;word-break:break-word;-webkit-user-select:text;user-select:text}
+#pzlog .pzr{margin:0 0 2px}#pzlog .pzr b{font-weight:800;color:hsl(var(--h,25),62%,30%)}#pzlog .me b{color:#a8641a}
+#pzlog .sys{opacity:.65;font-style:italic;font-size:13px}
+#pzf{display:flex;gap:4px;padding:5px;flex:none}
+#pzf input{flex:1;min-width:0;height:34px;border:3px solid var(--line);border-radius:10px;padding:0 9px;font:700 14px "Baloo 2",sans-serif;background:#fffdf5;color:#3b2a14}
+#pzf input:focus{outline:none;border-color:#e8932b}
+#pzf button{width:38px;height:34px;border:3px solid #a8641a;border-radius:10px;background:var(--btn);color:#fff;font:800 16px/1 "Baloo 2",sans-serif;cursor:pointer;padding:0}
+#pzgrip{position:absolute;right:-4px;top:-4px;width:22px;height:22px;cursor:nesw-resize;touch-action:none;border-radius:0 12px 0 0;background:linear-gradient(225deg,transparent 0 45%,var(--line) 45% 52%,transparent 52% 62%,var(--line) 62% 69%,transparent 69%)}
+#pzcb{display:none;position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:6;width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:var(--panel);font-size:22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);padding:0}
+body.inplaza #pzcb.show{display:block}
+#pzcb em{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px}
+#pzout{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:7;height:42px;padding:0 14px;border-radius:13px;border:3px solid #a8641a;background:var(--btn);color:#fff;font:800 16px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 #pztop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 30px);left:50%;transform:translateX(-50%);z-index:6;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:3px 14px;font-weight:800;font-size:15px;pointer-events:none;white-space:nowrap}
 #pzl{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .pzn{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 "Baloo 2",sans-serif;color:#fff;background:rgba(40,24,10,.74);border-radius:9px;padding:3px 8px;will-change:transform}
@@ -1161,12 +1167,13 @@ body.inplaza #pztop{display:block}body.inplaza #pz{display:block}body.inplaza #p
   <button id="helpbtn" aria-label="Ajuda: como jogar" title="Ajuda: como jogar">❓<em id="hbadge" hidden>!</em></button>
   <div id="pzl"></div>
   <div id="pztop"><span id="pzcnt">🏛️ Praça</span></div>
-  <div id="pz"><div id="pzbar">
-    <button id="pzout" aria-label="Voltar para a fazenda">🚪 Sair</button>
-    <div id="pzem"></div>
-    <button class="sq" id="pzrl" aria-label="Girar a visão para a esquerda">⟲</button><button class="sq" id="pzrr" aria-label="Girar a visão para a direita">⟳</button><button class="sq" id="pzrec" aria-label="Centralizar em mim">🎯</button>
-    <form id="pzf" autocomplete="off"><input id="pzin" maxlength="40" placeholder="Diga algo…" enterkeyhint="send" aria-label="Mensagem curta"><button type="submit" aria-label="Enviar">💬</button></form>
-  </div></div>
+  <div id="pzc" role="region" aria-label="Chat da praça"><div id="pzgrip" title="Arraste para mudar o tamanho" aria-hidden="true"></div>
+    <div id="pzch"><span>💬 Chat da praça</span><button type="button" id="pzcmin" aria-label="Esconder o chat" title="Esconder o chat">—</button></div>
+    <div id="pzlog" aria-live="polite"></div>
+    <form id="pzf" autocomplete="off"><input id="pzin" maxlength="100" placeholder="Digite e aperte Enter…  (/ajuda)" enterkeyhint="send" aria-label="Mensagem"><button type="submit" aria-label="Enviar">➤</button></form>
+  </div>
+  <button id="pzcb" type="button" aria-label="Abrir o chat">💬<em id="pzcn" hidden>0</em></button>
+  <button id="pzout" type="button" aria-label="Voltar para a fazenda">🚪 Sair</button>
   <div id="modal" hidden><div class="mbox"><div class="mhead"><h2 id="mt"></h2><button id="mx" aria-label="Fechar">✕</button></div><div id="mb"></div><div id="mbtns"></div></div></div>
   <div id="seedcur"></div><div id="fertpop" hidden></div>
   <div id="banner" hidden><span id="bt"></span><span style="display:flex;gap:6px"><button id="rotbtn" hidden>↻ Girar</button><button id="cancel">Cancelar</button></span></div>
@@ -10143,7 +10150,7 @@ function pzRig(a,p){
 function pzShowBubble(a,t){
   if(!t)return;var st=a.el.querySelector('.pzs');
   if(!a.bub){a.bub=document.createElement('div');a.bub.className='pzb';st.appendChild(a.bub)}
-  a.bub.textContent=t;a.bubUntil=performance.now()+6500;
+  a.bub.textContent=t.length>72?t.slice(0,70)+'…':t;a.bubUntil=performance.now()+6500;
 }
 function pzShowEmote(a,e){
   var st=a.el.querySelector('.pzs'),d=document.createElement('div');d.className='pze';d.textContent=e;st.insertBefore(d,st.firstChild);
@@ -10156,13 +10163,13 @@ function pzSyncPeers(){
     var x=pzNum(p.x,0,PW),y=pzNum(p.y,0,PH);if(x===null||y===null)return;
     var a=PZ.av[pe.id],fresh=!a;if(fresh){a=PZ.av[pe.id]=pzNewAv(pe.id);a.ek=p.em&&typeof p.em==='object'?p.em.k:null;a.sk=p.sy&&typeof p.sy==='object'?p.sy.k:null}seen[pe.id]=1;
     a.tx=x;a.ty=y;if(!a.init){a.x=x;a.y=y;a.init=1}
-    var nm=pzClean(p.n,14)||'Visitante';if(nm!==a.n){a.n=nm;a.el.firstChild.textContent=nm}
+    var nm=pzClean(p.n,14)||'Visitante';if(nm!==a.n){a.n=nm;a.el.firstChild.textContent=nm}if(fresh)pzLog('sys',null,nm+' entrou na praça');
     pzRig(a,p);
     a.sit=(typeof p.s==='number'&&p.s>=0&&p.s<PZ.benches.length)?(p.s|0):-1;
     var em=p.em;if(em&&typeof em==='object'&&em.k!==a.ek){a.ek=em.k;if(PZE.indexOf(em.e)>-1)pzShowEmote(a,em.e)}
-    var sy=p.sy;if(sy&&typeof sy==='object'&&sy.k!==a.sk){a.sk=sy.k;pzShowBubble(a,pzClean(sy.t,40))}
+    var sy=p.sy;if(sy&&typeof sy==='object'&&sy.k!==a.sk){a.sk=sy.k;var st0=pzClean(sy.t,100);pzShowBubble(a,st0);if(st0)pzLog('msg',a.n||nm,st0)}
   });
-  Object.keys(PZ.av).forEach(function(id){if(!seen[id])pzRemoveAv(id)});
+  Object.keys(PZ.av).forEach(function(id){if(!seen[id]){var a0=PZ.av[id];pzLog('sys',null,((a0&&a0.n)||'Visitante')+' saiu da praça');pzRemoveAv(id)}});
 }
 function pzAvFrame(a,ts,dt){
   var R=a.R;if(!R)return;
@@ -10264,13 +10271,13 @@ function pzSend(ts){
   if(ch)mpPres(patch);
 }
 function pzEmote(e){
-  if(PZE.indexOf(e)<0||!PZ.me)return;
+  if(PZE.indexOf(e)<0||!PZ.me)return;var nw=performance.now();if(nw<(PZ.lastEm||0))return;PZ.lastEm=nw+600;
   pzShowEmote(PZ.me,e);mpPres({em:{e:e,k:Date.now()}});
 }
 function pzSay(t){
-  t=pzClean(t,40);if(!t||!PZ.me)return;
-  var now=performance.now();if(now<PZ.lastTx)return;PZ.lastTx=now+700;
-  pzShowBubble(PZ.me,t);mpPres({sy:{t:t,k:Date.now()}});
+  t=pzClean(t,100);if(!t||!PZ.me)return false;
+  var now=performance.now();if(now<PZ.lastTx){pzLog('sys',null,'Calma! Espere um instante para falar de novo.');return false}PZ.lastTx=now+700;
+  pzShowBubble(PZ.me,t);mpPres({sy:{t:t,k:Date.now()}});pzLog('me','Você',t);return true;
 }
 function pzCount(){
   var el=document.getElementById('pzcnt');if(!el)return;
@@ -10299,7 +10306,7 @@ function pzEnter(){
   camF.x=S.px;camF.z=S.py;panHold=false;RECENTER=true;Zt=.55;
   PZ.on=true;document.body.classList.add('inplaza');
   PZ.me={el:pzNewEl(true),bub:null,bubUntil:0,h2:0};PZ.me.el.firstChild.textContent=pzClean(S.fn||'Você',14)||'Você';
-  pzHideFarm();PZ.mode='conn';pzCount();
+  pzHideFarm();PZ.mode='conn';pzCount();pzChatApply();pzChatRender();pzLog('sys',null,'Você entrou na praça. Digite /ajuda para ver os gestos.');
   mpPres(pzIdent());
   mpOpen(function(m){
     PZ.mode=m;if(!PZ.on)return;
@@ -10310,7 +10317,7 @@ function pzEnter(){
 }
 function pzLeave(){
   if(!PZ.on)return;
-  SIT=null;PZ.on=false;document.body.classList.remove('inplaza');
+  SIT=null;PZ.on=false;document.body.classList.remove('inplaza');try{document.getElementById('pzin').blur()}catch(e){}
   mpPres({pz:0});mpClose();
   var i=MPT.subs.indexOf(PZ.sub);if(i>-1)MPT.subs.splice(i,1);PZ.sub=null;
   Object.keys(PZ.av).forEach(pzRemoveAv);
@@ -10334,16 +10341,63 @@ function plazaFrame(ts){
   pzSend(ts);
   renderer.render(scene,cam);
 }
+var PZLOG=[],PZCH={w:320,h:230,min:false,un:0},PZCMD={'/oi':'👋','/feliz':'😀','/amor':'❤️','/joia':'👍','/rir':'😂','/festa':'🎉','/uau':'😮','/flor':'🌻'};
 (function(){
-  var em=document.getElementById('pzem');
-  PZE.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','Emote '+e);b.onclick=function(ev){ev.stopPropagation();pzEmote(e)};em.appendChild(b)});
+  try{var c0=JSON.parse(localStorage.getItem('kht-pzchat')||'null');if(c0&&typeof c0==='object'){if(+c0.w>0)PZCH.w=+c0.w;if(+c0.h>0)PZCH.h=+c0.h;PZCH.min=!!c0.min}else if(innerWidth<600){PZCH.w=Math.min(300,Math.round(innerWidth*.72));PZCH.h=150}}catch(e){}
+})();
+function pzChatSave(){try{localStorage.setItem('kht-pzchat',JSON.stringify({w:PZCH.w,h:PZCH.h,min:PZCH.min}))}catch(e){}}
+function pzChatBadge(){var n=document.getElementById('pzcn');if(!n)return;n.hidden=!(PZCH.min&&PZCH.un>0);n.textContent=PZCH.un>99?'99+':PZCH.un}
+function pzChatApply(){
+  var c=document.getElementById('pzc');if(!c)return;
+  PZCH.w=Math.max(200,Math.min(PZCH.w,innerWidth-20,640));PZCH.h=Math.max(110,Math.min(PZCH.h,innerHeight-130,560));
+  c.style.width=PZCH.w+'px';c.style.height=PZCH.h+'px';c.classList.toggle('min',PZCH.min);
+  document.getElementById('pzcb').classList.toggle('show',PZCH.min);
+  if(!PZCH.min)PZCH.un=0;pzChatBadge();
+}
+function pzRow(r){
+  var d=document.createElement('div');d.className='pzr '+r.k;
+  if(r.k==='sys'){d.textContent=r.t;return d}
+  var b=document.createElement('b'),h=0,i;for(i=0;i<r.n.length;i++)h=(h*31+r.n.charCodeAt(i))%360;
+  b.style.setProperty('--h',h);b.textContent=r.n+': ';d.appendChild(b);d.appendChild(document.createTextNode(r.t));return d;
+}
+function pzChatRender(){var box=document.getElementById('pzlog');if(!box)return;box.textContent='';PZLOG.forEach(function(r){box.appendChild(pzRow(r))});box.scrollTop=box.scrollHeight}
+function pzLog(k,n,t){
+  var r={k:k,n:n,t:t};PZLOG.push(r);if(PZLOG.length>150)PZLOG.shift();
+  var box=document.getElementById('pzlog');if(!box)return;
+  var near=box.scrollHeight-box.scrollTop-box.clientHeight<48||k==='me';
+  box.appendChild(pzRow(r));while(box.children.length>150)box.removeChild(box.firstChild);
+  if(near)box.scrollTop=box.scrollHeight;
+  if(PZCH.min&&k==='msg'){PZCH.un++;pzChatBadge()}
+}
+(function(){
   document.getElementById('plzbtn').onclick=function(e){e.stopPropagation();pzEnter()};
   document.getElementById('pzout').onclick=function(e){e.stopPropagation();pzLeave()};
-  document.getElementById('pzrl').onclick=function(){tgtAng+=Math.PI/2};
-  document.getElementById('pzrr').onclick=function(){tgtAng-=Math.PI/2};
-  document.getElementById('pzrec').onclick=function(){panHold=false;RECENTER=true};
-  var f=document.getElementById('pzf'),inp=document.getElementById('pzin');
-  f.onsubmit=function(e){e.preventDefault();pzSay(inp.value);inp.value=''};
+  var c=document.getElementById('pzc'),inp=document.getElementById('pzin'),f=document.getElementById('pzf');
+  document.getElementById('pzcmin').onclick=function(){PZCH.min=true;try{inp.blur()}catch(e){}pzChatApply();pzChatSave()};
+  document.getElementById('pzcb').onclick=function(){PZCH.min=false;pzChatApply();pzChatSave();var b=document.getElementById('pzlog');b.scrollTop=b.scrollHeight};
+  f.onsubmit=function(e){
+    e.preventDefault();var v=inp.value.trim();if(!v)return;
+    if(v.charAt(0)==='/'){
+      var cmd=v.split(/\s+/)[0].toLowerCase();inp.value='';
+      if(cmd==='/ajuda'||cmd==='/?')pzLog('sys',null,'Gestos: '+Object.keys(PZCMD).map(function(k){return k+' '+PZCMD[k]}).join('  '));
+      else if(PZCMD[cmd]){pzEmote(PZCMD[cmd])}
+      else pzLog('sys',null,'Comando desconhecido. Digite /ajuda.');
+      return;
+    }
+    if(pzSay(v))inp.value='';
+  };
+  /* redimensionar: arrasta o canto de cima à direita */
+  var g=document.getElementById('pzgrip'),st=null;
+  g.onpointerdown=function(e){e.preventDefault();e.stopPropagation();try{g.setPointerCapture(e.pointerId)}catch(_){}st={x:e.clientX,y:e.clientY,w:PZCH.w,h:PZCH.h}};
+  g.onpointermove=function(e){if(!st)return;PZCH.w=st.w+(e.clientX-st.x);PZCH.h=st.h-(e.clientY-st.y);pzChatApply()};
+  g.onpointerup=g.onpointercancel=function(){if(st){st=null;pzChatSave()}};
+  addEventListener('resize',function(){if(PZ.on)pzChatApply()});
+  /* Enter abre o chat e foca a caixa; Esc sai dela */
+  addEventListener('keydown',function(e){
+    if(!PZ.on)return;var t=e.target&&e.target.tagName;
+    if(e.key==='Enter'&&t!=='INPUT'&&t!=='BUTTON'){e.preventDefault();if(PZCH.min){PZCH.min=false;pzChatApply();pzChatSave()}inp.focus()}
+    else if(e.key==='Escape'&&t==='INPUT'){e.target.blur()}
+  },true);
 })();
 function frameBody(ts){
   var dt=Math.min(.05,(ts-last)/1000||0);last=ts;FDT=dt;S.st.time+=dt;

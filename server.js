@@ -49,7 +49,7 @@ function sanitize(p) {
   if ('eq' in p) { const e = small(p.eq, 900); if (e) o.eq = e; }
   if (p.em && typeof p.em === 'object' && EMOTES.includes(p.em.e)) o.em = { e: p.em.e, k: num(p.em.k, 0, 9e15) };
   if (p.sy && typeof p.sy === 'object') {
-    const t = clean(p.sy.t, 40).replace(BAD_RE, m => '*'.repeat(m.length));
+    const t = clean(p.sy.t, 100).replace(BAD_RE, m => '*'.repeat(m.length));
     if (t) o.sy = { t, k: num(p.sy.k, 0, 9e15) };
   }
   return o;
