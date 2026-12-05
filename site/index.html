@@ -1175,7 +1175,7 @@ div.hb:not(:has(.hgrid)){background:var(--card)!important;border:3px solid var(-
 #vsout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 #vsnm{display:none;position:fixed;z-index:4;transform:translate(-50%,-100%);padding:2px 10px;border-radius:10px;background:rgba(40,26,10,.78);color:#ffe9b0;font:800 13px "Baloo 2",sans-serif;pointer-events:none;white-space:nowrap}
 body:not(.visiting) #vsnm{display:none!important}
-body.visiting #vsbar,body.visiting #vsout{display:block}
+body.visiting #vsout{display:block}
 body.visiting #dock,body.visiting #topr,body.visiting #helpbtn,body.visiting #tut,body.visiting #hcard,body.visiting .hud,body.visiting #gold,body.visiting #pgold,body.visiting #banner,body.visiting #expp,body.visiting #msp{display:none!important}
 .frr .fa{overflow:hidden}.frr .fa img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:50%;display:block}
 body.fmlive #pzl{display:block}
@@ -12607,6 +12607,16 @@ function visitFriendFrame(ts){
   var sp=w2s(a.x,2.15,a.y);a.el.style.display='block';a.el.style.left=sp.x+'px';a.el.style.top=sp.y+'px';
 }
 function visitTap(e){
+  pzCardClose();
+  var oa=null,od=44;Object.keys(FM.av||{}).forEach(function(id){var a=FM.av[id];if(!a||!a.ow||!a.R)return;var s2=w2s(a.x,Math.max(.9,(a.h||1.9)*.5),a.y),d2=Math.hypot(e.clientX-s2.x,e.clientY-s2.y);if(d2<od){od=d2;oa=a}});
+  if(oa){
+    var c=document.getElementById('pzcard');
+    c.innerHTML='<b>'+esc(oa.n||VISIT.name||'Fazendeiro')+'</b><small>'+(oa.lv?'Nível '+oa.lv:'Fazendeiro')+'</small><button data-pa="perf">👤 Ver perfil</button><button class="no" data-pa="x">Fechar</button>';c.style.display='block';
+    var s=w2s(oa.x,(oa.h||1.9)+.3,oa.y),w=c.offsetWidth,hh=c.offsetHeight;
+    c.style.left=Math.max(8,Math.min(innerWidth-w-8,s.x-w/2))+'px';c.style.top=Math.max(60,Math.min(innerHeight-hh-8,s.y-hh-10))+'px';
+    c.onclick=function(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(!b||!b.dataset.pa)return;pzCardClose();if(b.dataset.pa==='perf')pfView({uid:VISIT.uid})};
+    return;
+  }
   var r=renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
   if(!ray.ray.intersectPlane(plane,pt))return;
@@ -12652,10 +12662,10 @@ function frAgo(iso){if(!iso)return '';var m=Math.max(0,(Date.now()-new Date(iso)
 function frMsg(t,bad){var e=document.getElementById('frmsg');if(e){e.textContent=t;e.className=bad?'bad':''}}
 function pfView(o){
   var back=o.back;
-  showModal('👤 Perfil','<div class="frempty">Carregando perfil…</div>',[{t:'Fechar',f:function(){}}]);
+  showModal('👤 Perfil','<div class="frempty">Carregando perfil…</div>',[]);
   KHT.rpc('kht_profile',{p_code:o.code||null,p_uid:o.uid||null}).then(function(r){
     var j=r&&r.j;
-    if(!r.ok||!j||!j.ok){showModal('👤 Perfil','<div class="frempty">'+(r.ok?'Perfil não encontrado.':'Não foi possível carregar o perfil agora.')+'</div>',[{t:'Fechar',f:function(){}}]);return}
+    if(!r.ok||!j||!j.ok){showModal('👤 Perfil','<div class="frempty">'+(r.ok?'Perfil não encontrado.':'Não foi possível carregar o perfil agora.')+'</div>',[]);return}
     var L=j.look&&typeof j.look==='object'?j.look:null,img='',st=j.st||{},h='';
     try{if(L){var g=L.g==='m'?'m':'f';img='<img src="'+snapX(g,pzEqs(L.eq),2,0,pzHRs(L.hr,g))+'" alt="" style="'+snapSt()+'">'}}catch(e){}
     var lv=1,x=+j.xp||0;while(x>=need(lv)){x-=need(lv);lv++}
@@ -12671,9 +12681,7 @@ function pfView(o){
     var fav=(Array.isArray(j.fav)?j.fav:[]).slice(0,5),fh='';
     fav.forEach(function(k){var e=E.filter(function(z){return z.a.k===k})[0];if(e){var t=e.r-1;fh+='<div class="fvs" style="cursor:default">'+badgeH(t,e.a.ic,52,false)+'<small>'+esc(e.a.names[t])+'</small></div>'}});
     h+='<div class="pfh pfc">⭐ Insígnias em destaque</div>'+(fh?'<div class="fvg">'+fh+'</div>':'<div class="frempty">Nenhuma insígnia em destaque.</div>');
-    E.sort(function(p,q){return q.r-p.r});
-    h+='<div class="pfh pfc">🏆 Conquistas ('+E.length+')</div>'+(E.length?'<div class="bgg">'+E.map(function(e){var t=e.r-1;return '<div class="bgc" style="cursor:default" title="'+esc(e.a.names[t])+' · '+TIERS[t].n+'">'+badgeH(t,e.a.ic,52,false)+esc(e.a.names[t])+'<br><span style="opacity:.75;font-weight:600">'+TIERS[t].n+'</span></div>'}).join('')+'</div>':'<div class="frempty">Ainda sem conquistas.</div>');
-    var btns=[];if(back)btns.push({t:'Voltar',f:function(){frOpen('l')}});btns.push({t:'Fechar',f:function(){}});
+    var btns=[];if(back)btns.push({t:'Voltar',f:function(){frOpen('l')}});
     showModal('',h,btns);document.getElementById('modal').classList.add('w');
   });
 }
@@ -12690,14 +12698,16 @@ function frRender(){
     h+=ins.length?ins.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+' · quer ser seu amigo</small></div><button data-ok="'+f.id+'">✔ Aceitar</button><button class="no" data-no="'+f.id+'" title="Recusar">✖</button></div>'}).join(''):'<div class="frempty">Nenhum pedido por enquanto.</div>';
   }else{
     var fs=FR.list.filter(function(f){return f.st==='friend'}),os=FR.list.filter(function(f){return f.st==='out'});
-    h+=fs.length?fs.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+(f.seen?' · '+frAgo(f.seen):'')+'</small></div><button data-prof="'+esc(f.uid)+'" title="Ver perfil">👤</button><button data-visit="'+esc(f.uid)+'">🏡 Visitar</button><button class="no" data-rm="'+f.id+'" title="Remover amigo">✖</button></div>'}).join(''):'<div class="frempty">'+(FR.ok?'Você ainda não tem amigos.<br>Use a aba <b>➕ Adicionar</b> com o código de um amigo.':'Carregando…')+'</div>';
+    h+=fs.length?fs.map(function(f){return '<div class="frr"><div class="frp" data-prof="'+esc(f.uid)+'" title="Ver perfil" style="cursor:pointer;flex:none">'+frFace(f)+'</div><div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+(f.seen?' · '+frAgo(f.seen):'')+'</small></div><button data-visit="'+esc(f.uid)+'">🏡 Visitar</button><button class="no" data-rm="'+f.id+'" title="Remover amigo">✖</button></div>'}).join(''):'<div class="frempty">'+(FR.ok?'Você ainda não tem amigos.<br>Use a aba <b>➕ Adicionar</b> com o código de um amigo.':'Carregando…')+'</div>';
     if(os.length)h+='<div class="sgh">Pedidos enviados</div>'+os.map(function(f){return '<div class="frr"><div class="fa">⏳</div><div class="fi"><b>'+esc(f.name)+'</b><small>Aguardando resposta</small></div><button class="no" data-rm="'+f.id+'" title="Cancelar pedido">✖</button></div>'}).join('');
   }
   var sc=document.getElementById('mb').scrollTop,again=frShown();
   showModal('👥 Amigos',h,[]);
   var mb=document.getElementById('mb');if(again)mb.scrollTop=sc;
   mb.onclick=function(e){
-    if(!frShown())return;var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    if(!frShown())return;
+    var pf=e.target.closest?e.target.closest('.frp[data-prof]'):null;if(pf){pfView({uid:pf.dataset.prof,back:1});return}
+    var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
     var d=b.dataset;
     if(d.ft){FR.tab=d.ft;FR.conf=0;frRender();return}
     if(d.visit){frVisit(d.visit);return}
@@ -12767,7 +12777,7 @@ if(VISIT){
   var vsb=document.getElementById('vsbar');vsb.textContent='🏡 '+(S.fz||'Fazenda');
   var vsm=document.createElement('small');vsm.textContent='de '+(VISIT.name||S.fn||'um amigo')+' · Nível '+(VISIT.lvl||1)+' · passear e conversar';vsb.appendChild(vsm);var vss=document.createElement('small');vss.id='vsst';vss.textContent='Conectando…';vsb.appendChild(vss);
   document.getElementById('vsout').onclick=function(){KHT.endVisit()};
-  (function(){var pb=document.createElement('button');pb.id='vspf';pb.textContent='👤 Perfil';pb.style.cssText='margin-left:8px;border:0;border-radius:10px;background:#5cb82e;color:#fff;font:800 13px "Baloo 2",sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 3px 0 #3d8a1c';pb.onclick=function(e){e.stopPropagation();pfView({uid:VISIT.uid})};vsb.appendChild(pb)})();
+  (function(){return;var pb=document.createElement('button');pb.id='vspf';pb.textContent='👤 Perfil';pb.style.cssText='margin-left:8px;border:0;border-radius:10px;background:#5cb82e;color:#fff;font:800 13px "Baloo 2",sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 3px 0 #3d8a1c';pb.onclick=function(e){e.stopPropagation();pfView({uid:VISIT.uid})};vsb.appendChild(pb)})();
   setTimeout(function(){try{fmSync()}catch(e){reportErr(e)}},600);
 }else if(frOn()){
   var frb=document.getElementById('frbtn');frb.hidden=false;frb.onclick=function(){frOpen('l')};
