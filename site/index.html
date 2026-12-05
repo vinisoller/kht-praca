@@ -1381,6 +1381,28 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 .mkopl{display:flex;flex-direction:column;gap:6px}
 @media (max-width:900px){.mknl{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.mknp .sgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#mkroot .mkbody{height:min(600px,calc(100vh - 170px))}}
+
+/* ajustes finos: 6 linhas no Mercado, 4 em Nova ordem, sem barras de rolagem */
+.mkit{min-height:54px;padding:3px 8px}
+.mkit .mki2{width:38px;height:38px}
+.mkitl{gap:5px}
+.mknp .slot{min-height:0!important;padding:4px 2px 3px!important}
+.mknp .sgrid{gap:5px!important}
+.mknf{overflow:visible!important;max-height:none!important}
+.mknf .mkf{padding:6px 10px}
+#mkroot .mkt span{font-size:10.5px;padding:0 6px}
+.mknf .mkh{margin-bottom:4px}
+.mknf .mkh>:first-child{width:44px;height:44px}
+.mknf .mkstp{margin:3px 0}
+.mknf .mkpre{margin:2px 0 3px}
+.mknf .mksum{margin:4px 0;padding:4px 8px}
+.mknf .mkfoot{font-size:10px;margin:5px 2px 0}
+.mknp .mks2{display:none}
+.mknp .mkside button{padding:2px 6px}
+.mknp .mkside{margin:0 0 5px}
+.mknp .mkbar{margin:0 0 5px}
+.mknp .mkpg{margin-top:4px}
+.mknp .mkpg button{height:32px}
 </style>
 </head>
 <body>
@@ -11156,7 +11178,7 @@ function mkNote(){
   return '<div class="mkmsg" style="background:#fff0c9;border-color:#e3cf9f;color:#6a4a1a">🧪 Mercado de demonstração: os outros jogadores são simulados. Entre na sua conta para negociar com jogadores de verdade.</div>';
 }
 function mkMsg(t,bad){MK.msg=t;MK.bad=!!bad}
-function mkSlot(k,cls,ct,sub){return '<button type="button" class="slot mks'+cls+'" data-k="'+k+'" data-n="'+esc(stockName(k).toLowerCase())+'">'+stockIcon(k,36)+(ct?'<i class="ct">'+ct+'</i>':'')+'<span>'+esc(stockName(k))+'</span><small class="mkp">'+sub+'</small></button>'}
+function mkSlot(k,cls,ct,sub,px){return '<button type="button" class="slot mks'+cls+'" data-k="'+k+'" data-n="'+esc(stockName(k).toLowerCase())+'">'+stockIcon(k,px||36)+(ct?'<i class="ct">'+ct+'</i>':'')+'<span>'+esc(stockName(k))+'</span><small class="mkp">'+sub+'</small></button>'}
 function mkChips(){
   var C=[['a','Tudo'],['p','🌱 Plantas'],['n','🐾 Animais'],['r','🍞 Processados']],h='<div class="mkbar">';
   C.forEach(function(c){h+='<button type="button" class="mkc'+(MK.cat===c[0]?' on':'')+'" data-mc="'+c[0]+'">'+c[1]+'</button>'});
@@ -11181,7 +11203,7 @@ function mkBrowse(){
     if(so==='u')return y.u-x.u;
     return stockName(x.k).localeCompare(stockName(y.k),'pt');
   });
-  var PS=10,np=Math.max(1,Math.ceil(rows.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
+  var PS=12,np=Math.max(1,Math.ceil(rows.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
   var gh='',tot=rows.length;rows=rows.slice(MK.pg*PS,MK.pg*PS+PS);
   rows.forEach(function(r){
     gh+='<button type="button" class="mkit mks'+(MK.sel===r.k?' sel':'')+((!r.na&&!r.nb)?' z':'')+'" data-k="'+r.k+'" data-n="'+esc(stockName(r.k).toLowerCase())+'"><span class="mki2">'+stockIcon(r.k,36)+'</span><span class="mkn2"><b>'+esc(stockName(r.k))+'</b><small>'+(r.na?r.na+' anúncio'+(r.na>1?'s':'')+' · '+NF(r.u)+' un.':(r.nb?'só pedidos de compra':'sem ofertas'))+'</small><span class="mkpx">'+(r.low?'🪙 '+NF(r.low):(r.bid?'<i>PROCURAM</i>🪙 '+NF(r.bid):'—'))+'</span></span></button>';
@@ -11225,9 +11247,9 @@ function mkNovo(){
   var qq=(MK.q||'').trim().toLowerCase();
   var keys=mkAllKeys().filter(function(x){return (MK.cat==='a'||mkCatOf(x)===MK.cat)&&(!sell||((S.inv&&S.inv[x])||0)>0)&&(!qq||stockName(x).toLowerCase().indexOf(qq)>=0)});
   keys.sort(function(a,b){return stockName(a).localeCompare(stockName(b),'pt')});
-  var PS=innerWidth<=760?8:12,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
+  var PS=innerWidth<=760?8:24,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
   var pk=keys.slice(MK.pg*PS,MK.pg*PS+PS);
-  left+=keys.length?'<div class="sgrid">'+pk.map(function(x){var inv=(S.inv&&S.inv[x])||0;return mkSlot(x,MK.fk===x?' sel':'',sell?inv:0,'Loja '+NF(mkRef(x)))}).join('')+'</div>'+mkPgr(np):'<div class="mkemp">'+(sell?'Seu estoque está vazio nesta categoria. Colha plantas ou colete produtos dos animais para vender aqui.':'Nada encontrado.')+'</div>';
+  left+=keys.length?'<div class="sgrid">'+pk.map(function(x){var inv=(S.inv&&S.inv[x])||0;return mkSlot(x,MK.fk===x?' sel':'',sell?inv:0,'Loja '+NF(mkRef(x)),innerWidth<=760?36:26)}).join('')+'</div>'+mkPgr(np):'<div class="mkemp">'+(sell?'Seu estoque está vazio nesta categoria. Colha plantas ou colete produtos dos animais para vender aqui.':'Nada encontrado.')+'</div>';
   var h='<div class="mknl"><div class="mknp">'+left+'</div><div class="mknf">';
   if(k&&(!sell||((S.inv&&S.inv[k])||0)>0||true)){
     var b=mkBand(k),as=mkBook(k,'sell').filter(function(o){return o.owner!=='me'}),bs=mkBook(k,'buy').filter(function(o){return o.owner!=='me'}),last=mkLast(k);
@@ -11237,7 +11259,7 @@ function mkNovo(){
     h+='<div class="mkpre"><button type="button" data-pp="ref">Preço da loja</button>'+(sell?(as.length?'<button type="button" data-pp="under">Mais barato que o menor</button>':'')+(bs.length?'<button type="button" data-pp="bid">Vender já (maior compra)</button>':''):(bs.length?'<button type="button" data-pp="over">Pagar mais que o maior</button>':'')+(as.length?'<button type="button" data-pp="ask">Comprar já (menor venda)</button>':''))+'<button type="button" data-pp="band">Faixa: '+NF(b.lo)+'–'+NF(b.hi)+'</button></div>';
     h+='<div class="mksum" id="mksum"></div><button type="button" class="act" id="mksub">'+(sell?'💰 Listar para venda':'📣 Criar ordem de compra')+'</button></div>';
   }else h+='<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">📣</div><b>2) Escolha um produto</b><br><small>Depois defina a quantidade e o preço.</small></div>';
-  return h+'<div class="mkfoot">Taxa de '+Math.round(MKFEE*100)+'% sobre cada venda · a ordem fica ativa por '+MKEXPH+'h · preços entre '+Math.round(MKLO*100)+'% e '+(MKHI*100)+'% do valor da loja · você pode ter até '+mkMaxOrd()+' ordens ativas.</div></div></div>';
+  return h+'<div class="mkfoot">Taxa de '+Math.round(MKFEE*100)+'% sobre cada venda · ativa por '+MKEXPH+'h · preço de '+Math.round(MKLO*100)+'% a '+(MKHI*100)+'% da loja · até '+mkMaxOrd()+' ordens ativas.</div></div></div>';
 }
 function mkFormUpd(){
   var k=MK.fk;if(!k||!document.getElementById('mkfq'))return;
