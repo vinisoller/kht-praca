@@ -1410,6 +1410,20 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
   #modal.mkw .mbox{position:absolute;left:50%;top:50%;width:1100px;max-width:none;max-height:none;overflow:visible;transform:translate(-50%,-50%) scale(var(--mks,1));transform-origin:center center}
   #mkroot .mkbody{height:556px}
 }
+
+/* botão de página sempre na mesma posição, no rodapé da área */
+@media (min-width:760px){
+  .mknl{align-items:stretch!important}
+  .mknp{height:100%}
+  .mknp .mkpg{margin-top:auto;padding-top:4px}
+  .mknf{align-self:start}
+  .mknp .slot{height:76px;box-sizing:border-box;justify-content:center;gap:1px}
+  .mknp .slot span{line-height:1.05!important}
+  .mknp .sgrid{gap:3px!important}
+  .mkl2>#mkgrid{display:flex;flex-direction:column;min-height:0}
+  #mkgrid .mkpg{margin-top:auto;padding-top:6px}
+  #mkroot .mkbody>.mkpg{margin-top:auto;padding-top:6px}
+}
 </style>
 </head>
 <body>
