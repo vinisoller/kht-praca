@@ -8708,8 +8708,8 @@ D.constr=D.galpao;
 var VICU_C={};
 if(window.__ICC){try{var _c=window.__ICC;Object.assign(VXIC,_c.x||{});Object.assign(VICU_C,_c.u||{});Object.assign(TVI,_c.t||{})}catch(e){}}
 function icCount(){var n=0,k;for(k in VXIC)if(VXIC[k])n++;for(k in VICU_C)if(VICU_C[k])n++;for(k in TVI)if(TVI[k])n++;return n}
-var ICSV=icCount();
-function icSave(){try{var n=icCount();if(n<=ICSV||!window.__icPut||!window.__ICK)return;ICSV=n;var x={},u={},t={},k;for(k in VXIC)if(VXIC[k])x[k]=VXIC[k];for(k in VICU_C)if(VICU_C[k])u[k]=VICU_C[k];for(k in TVI)if(TVI[k])t[k]=TVI[k];window.__icPut(window.__ICK,{x:x,u:u,t:t})}catch(e){}}
+var ICSV=icCount(),ICDONE=!!(window.__ICC&&window.__ICC.d);
+function icSave(f){try{var n=icCount();if(!f&&n<=ICSV||!window.__icPut||!window.__ICK)return;ICSV=n;var x={},u={},t={},k;for(k in VXIC)if(VXIC[k])x[k]=VXIC[k];for(k in VICU_C)if(VICU_C[k])u[k]=VICU_C[k];for(k in TVI)if(TVI[k])t[k]=TVI[k];window.__icPut(window.__ICK,{x:x,u:u,t:t,d:ICDONE?1:0})}catch(e){}}
 setInterval(icSave,8000);
 function VICU(n){
   if(n in VICU_C)return VICU_C[n];
@@ -12252,14 +12252,14 @@ function bootLoad(){
   function finish(){
     if(fin)return;fin=true;BOOTING=false;
     try{TAB='plantas';SUB='todos';SHOPQ='';var q=document.getElementById('shopq');if(q)q.value='';var it=document.getElementById('items');if(it)it.innerHTML='';document.getElementById('shop').hidden=true}catch(e){}
-    try{icSave()}catch(e){}set(1,'Pronto');el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520);
+    try{icSave(1)}catch(e){}set(1,'Pronto');el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520);
   }
   if(navigator.webdriver&&!window.__forceBoot){finish();return}
   if(VISIT&&!window.__forceBoot){finish();return}
   BOOTING=true;
-  if(window.__ICC){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520)}
+  if(window.__ICC&&window.__ICC.d){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520)}
   setTimeout(function(){if(!fin){finish()}},30000);
-  var W1=.3,W2=.1,W3=.6;
+  var W1=.3,W2=.1,W3=.6,SKIPPED=false;
   /* 1) ícones de todas as plantas e árvores */
   var list=CROPS.slice(),i=0,tiles=Object.keys(TILET);
   set(0,'Carregando plantas');
@@ -12272,7 +12272,7 @@ function bootLoad(){
       if(i<list.length){setTimeout(s1,0);return}
       tiles.forEach(function(k){try{tileIconURL(k)}catch(e){}});
     }catch(e){}
-    if(window.__ICC){finish();return}
+    if(window.__ICC&&window.__ICC.d){SKIPPED=false;finish();return}
     s2();
   })();
   /* 2) monta cada aba da loja escondida (as imagens das roupas entram na fila) */
@@ -12293,6 +12293,7 @@ function bootLoad(){
     var rest=VCQ.length+VXQ.length;
     set(W1+W2+W3*(1-rest/Math.max(total,rest,1)),'Preparando as roupas');
     if(rest>0){setTimeout(function(){s3(total)},60);return}
+    if(!VISIT)ICDONE=true;
     finish();
   }
 }
@@ -12556,7 +12557,7 @@ function fmBanner(){
 function fmSyncPeers(){
   var seen={},n=0,ow=0;
   MPT.peers.forEach(function(pe){
-    var p=pe.p;if(pe.me||!p||p.fm!==1)return;
+    var p=pe.p;if(pe.me||!p||p.fm!==1)return;if(!VISIT&&p.ow===1)return;
     var x=pzNum(p.x,0,W),y=pzNum(p.y,0,H);if(x===null||y===null)return;
     var a=FM.av[pe.id],fresh=!a;
     if(fresh){a=FM.av[pe.id]=pzNewAv(pe.id);a.cont=scene;a.ek=p.em&&typeof p.em==='object'?p.em.k:null;a.sk=p.sy&&typeof p.sy==='object'?p.sy.k:null}
