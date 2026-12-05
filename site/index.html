@@ -1278,6 +1278,80 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 .mkemp{font-size:13px;color:#fff6df;opacity:.92;padding:10px 4px;line-height:1.4}
 @media (max-width:560px){#mkroot .mkx{display:none}#mkroot .mkt3 .tab{font-size:11.5px;padding:4px 1px}.mko{grid-template-columns:36px minmax(0,1fr)}.mko>.act{grid-column:1/-1}.mkqty{flex-wrap:wrap}.mkstp>span:first-child{min-width:70px}}
 .mkfoot{font-size:11px;color:#fff6df;opacity:.8;margin:8px 2px 0;line-height:1.3}
+
+/* ===== Mercado: novo visual (só aparência) ===== */
+#modal.mkw .mbox{width:min(1100px,100%)}
+#mkroot .mkhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+#mkroot .mkttl{font:600 22px "Baloo 2",sans-serif;color:#fbf4e1;letter-spacing:.4px;margin-right:auto;white-space:nowrap}
+#mkroot .mkpill{display:flex;align-items:center;gap:7px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:12px;background:#3b2616;border:3px solid #2e1b0e;font:700 16px "Baloo 2",sans-serif;white-space:nowrap}
+#mkroot .mkpill.k{color:#f7c85a}
+#mkroot .mkpill.p{color:#d9c2ff}
+#mkroot .mkpill svg{flex:none}
+#mkroot .mkt3{gap:6px;margin:0 0 10px}
+#mkroot .mkt3 .tab{background:linear-gradient(#b27a45,#95602f)!important;color:#fbf4e1;border:3px solid #2e1b0e!important;border-radius:12px;padding:6px 4px;font-size:15px;font-weight:800;box-shadow:0 2px 0 #2e1b0e!important}
+#mkroot .mkt3 .tab.on{background:linear-gradient(#3c9449,#2f7d3b)!important;border-color:#7bd389!important;color:#fff;box-shadow:0 2px 0 #1d4d26!important}
+#mkroot .mkbody{background:#e9d7ae;border:3px solid #2e1b0e;border-radius:14px;padding:10px;color:#3b2616}
+#mkroot .mkbody>.mks2,#mkroot .mkbody .mks2{color:#6b4a2a}
+#mkroot .mkemp{color:#6b4a2a;opacity:1}
+#mkroot .mkfoot{color:#6b4a2a;opacity:1}
+#mkroot .mkc{background:#fbf4e1;border:2px solid #b99a6b;color:#3b2616;border-radius:16px;padding:2px 12px}
+#mkroot .mkc.on{background:#2f7d3b;border-color:#1d4d26;color:#fff;box-shadow:none}
+#mkroot .mkq{background:#fbf4e1;border:2px solid #b99a6b;color:#3b2616}
+.mkl2{display:grid;grid-template-columns:184px minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:start}
+.mkfil{background:#4a2e1a;border:3px solid #2e1b0e;border-radius:14px;padding:10px;color:#f3e4c4;display:flex;flex-direction:column;gap:10px}
+.mkfil h4{margin:0 0 5px;font:800 11px "Baloo 2",sans-serif;letter-spacing:1.2px;color:#d7b98a}
+.mkfil .mkq{width:100%;box-sizing:border-box;background:#3b2616;border:2px solid #6b4426;color:#fbf4e1;height:34px}
+.mkfil .mkq::placeholder{color:#c9ad7a}
+.mkcats{display:flex;flex-direction:column;gap:5px}
+.mkcat{height:34px;text-align:left;padding:0 10px;border-radius:10px;border:2px solid #6b4426;background:#5c3a22;color:#f3e4c4;font:800 14px "Baloo 2",sans-serif;cursor:pointer}
+.mkcat.on{background:#2f7d3b;border-color:#7bd389;color:#fff}
+.mkpr{display:flex;align-items:center;gap:6px}
+.mkpr input,.mkfil select{width:100%;min-width:0;box-sizing:border-box;height:32px;border-radius:9px;border:2px solid #6b4426;background:#3b2616;color:#fbf4e1;font:700 13px "Baloo 2",sans-serif;padding:0 8px}
+.mkfil label.mkck{display:flex;align-items:center;gap:8px;font:700 13px "Baloo 2",sans-serif;cursor:pointer;line-height:1.15}
+.mkfil label.mkck input{width:18px;height:18px;accent-color:#2f7d3b;flex:none;margin:0}
+.mkclr{height:34px;border-radius:10px;border:2px solid #2e1b0e;background:#a56c3c;color:#fbf4e1;font:800 12px "Baloo 2",sans-serif;letter-spacing:.8px;cursor:pointer}
+.mkitl{display:flex;flex-direction:column;gap:6px;max-height:min(540px,62vh);overflow:auto;padding:1px}
+.mkit{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 10px;text-align:left;border-radius:13px;border:2px solid #c9ad7a;background:#fbf4e1;color:#3b2616;cursor:pointer;font-family:"Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mkit.sel{border-color:#2f7d3b;background:#e3f1d6;box-shadow:0 0 0 2px #2f7d3b}
+.mkit.z{opacity:.55}
+.mkit .mki2{width:44px;height:44px;flex:none;border-radius:11px;background:#f1e4c3;border:2px solid #d3b887;display:grid;place-items:center;overflow:hidden}
+.mkit .mkn2{flex:1;min-width:0;line-height:1.15}
+.mkit .mkn2 b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkit .mkn2 small{font-size:11.5px;font-weight:700;color:#6b4a2a}
+.mkit .mkpx{text-align:right;line-height:1.1}
+.mkit .mkpx small{display:block;font-size:10px;font-weight:800;color:#6b4a2a;letter-spacing:.5px}
+.mkit .mkpx b{font-size:17px;font-weight:700;color:#8a5a00}
+#mkroot .mkd,#mkroot .mkf{background:#fbf4e1;border:3px solid #b99a6b;border-radius:16px;color:#3b2616}
+#mkroot .mkh b{font:600 20px "Baloo 2",sans-serif}
+#mkroot .mkh>:first-child{width:52px;height:52px;flex:none;border-radius:13px;background:#f1e4c3;border:2px solid #d3b887;display:grid;place-items:center}
+#mkroot .mkt span{background:#f1e4c3;border:2px solid #d3b887;color:#6b4a2a;border-radius:10px;padding:1px 8px}
+#mkroot .mkr{background:#f1e4c3;border:2px solid #e0cda3;border-radius:11px}
+#mkroot .mkr.me{background:#e1eef8;border-color:#b6d6f2}
+#mkroot .mkr b{color:#8a5a00}
+#mkroot .mkqty button,#mkroot .mkstp button{background:#fbf4e1;border:2px solid #b99a6b}
+#mkroot .mkqty input,#mkroot .mkstp input{border:2px solid #b99a6b;background:#fff}
+#mkroot .mkside button{background:#fbf4e1;border:2px solid #b99a6b}
+#mkroot .mkside button.on{background:#2f7d3b;border-color:#1d4d26;color:#fff;box-shadow:none}
+#mkroot .mkside button.on.bsel{background:#2f7d3b}
+#mkroot .mkpre button{background:#f1e4c3;border:2px solid #b99a6b;border-radius:14px;padding:2px 10px}
+#mkroot .mksum{background:#f1e4c3;border:2px solid #d3b887;border-radius:12px}
+#mkroot .act{background:#2f7d3b;border:2px solid #1d4d26;color:#fff}
+#mkroot .act.dng{background:#fbf4e1;border-color:#8b2a1e;color:#8b2a1e}
+#mkroot .mko,#mkroot .mkbox{background:#fbf4e1;border:2px solid #c9ad7a;border-radius:14px;color:#3b2616}
+#mkroot .mkbox{background:#e3f1d6;border-color:#9bd36a}
+#mkroot .slot{background:#fbf4e1;border:2px solid #c9ad7a;border-radius:13px}
+#mkroot .slot.sel{border-color:#2f7d3b;box-shadow:0 0 0 2px #2f7d3b}
+#mkroot .mkpb{background:#e0cda3}
+#mkroot .mkmsg{border-radius:12px}
+@media (max-width:980px){.mkl2{grid-template-columns:168px minmax(0,1fr)}.mkl2 #mkdet{grid-column:1/-1}}
+@media (max-width:760px){
+  .mkl2{display:block}.mkl2 #mkdet{margin-top:10px}
+  .mkfil{flex-direction:row;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}
+  .mkfil>div{flex:1 1 140px;min-width:0}
+  .mkcats{flex-direction:row;flex-wrap:wrap}.mkcat{padding:0 12px;border-radius:17px}
+  .mkitl{max-height:none}
+  #mkroot .mkttl{font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -11060,16 +11134,41 @@ function mkChips(){
   return h+'<input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar produto…" aria-label="Buscar produto"></div>';
 }
 function mkBrowse(){
-  var m=mkS(),keys=mkAllKeys().filter(function(k){return MK.cat==='a'||mkCatOf(k)===MK.cat}),h=mkChips(),shown=0,gh='';
-  keys.sort(function(a,b){return stockName(a).localeCompare(stockName(b),'pt')});
+  var keys=mkAllKeys().filter(function(k){return MK.cat==='a'||mkCatOf(k)===MK.cat}),rows=[],pmin=+MK.pmin||0,pmax=+MK.pmax||0;
   keys.forEach(function(k){
     var as=mkBook(k,'sell').filter(function(o){return o.owner!=='me'}),bs=mkBook(k,'buy').filter(function(o){return o.owner!=='me'});
     if(!as.length&&!bs.length&&!MK.all)return;
-    var u=0;as.forEach(function(o){u+=o.left});shown++;
-    gh+=mkSlot(k,(MK.sel===k?' sel':'')+((!as.length&&!bs.length)?' z':''),u,as.length?'🪙 '+NF(as[0].price):(bs.length?'procura '+NF(bs[0].price):'—'));
+    var u=0;as.forEach(function(o){u+=o.left});var low=as.length?as[0].price:0;
+    if(pmin&&(!low||low<pmin))return;
+    if(pmax&&low&&low>pmax)return;
+    if(MK.afford&&(!low||low>S.coins))return;
+    rows.push({k:k,u:u,low:low,bid:bs.length?bs[0].price:0,na:as.length,nb:bs.length});
   });
-  h+='<div class="mkbar" style="margin-top:-2px"><button type="button" class="mkc'+(MK.all?' on':'')+'" data-mall="1">'+(MK.all?'✓ ':'')+'Mostrar sem ofertas</button><span style="font-size:11px;color:#fff6df;opacity:.85">Número no canto = unidades à venda · preço = menor oferta</span></div>';
-  h+='<div class="mkl"><div id="mkgrid">'+(shown?'<div class="sgrid">'+gh+'</div>':'<div class="mkemp">Nenhuma oferta nesta categoria agora. Que tal criar uma ordem?</div>')+'</div><div id="mkdet">'+(MK.sel?mkDetail(MK.sel):'<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">🏪</div><b>Escolha um produto</b><br><small>Veja quem está vendendo e quem quer comprar, e feche negócio com outros jogadores.</small></div>')+'</div></div>';
+  var so=MK.sort||'n';
+  rows.sort(function(x,y){
+    if(so==='p')return (x.low||1e15)-(y.low||1e15);
+    if(so==='h')return (y.low||-1)-(x.low||-1);
+    if(so==='u')return y.u-x.u;
+    return stockName(x.k).localeCompare(stockName(y.k),'pt');
+  });
+  var gh='';
+  rows.forEach(function(r){
+    gh+='<button type="button" class="mkit mks'+(MK.sel===r.k?' sel':'')+((!r.na&&!r.nb)?' z':'')+'" data-k="'+r.k+'" data-n="'+esc(stockName(r.k).toLowerCase())+'"><span class="mki2">'+stockIcon(r.k,36)+'</span><span class="mkn2"><b>'+esc(stockName(r.k))+'</b><small>'+(r.na?r.na+' anúncio'+(r.na>1?'s':'')+' · '+NF(r.u)+' un.':(r.nb?'só pedidos de compra':'sem ofertas'))+'</small></span><span class="mkpx">'+(r.low?'<small>A PARTIR DE</small><b>🪙 '+NF(r.low)+'</b>':(r.bid?'<small>PROCURAM</small><b>🪙 '+NF(r.bid)+'</b>':'<b>—</b>'))+'</span></button>';
+  });
+  var C=[['a','Tudo'],['p','🌱 Plantas'],['n','🐾 Animais'],['r','🍞 Processados']],ch='';
+  C.forEach(function(c){ch+='<button type="button" class="mkcat'+(MK.cat===c[0]?' on':'')+'" data-mc="'+c[0]+'">'+c[1]+'</button>'});
+  var SO=[['n','Nome (A–Z)'],['p','Menor preço'],['h','Maior preço'],['u','Mais unidades']],so2='';
+  SO.forEach(function(o){so2+='<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>'});
+  var h='<div class="mkl2"><div class="mkfil">'
+    +'<div><input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar produto…" aria-label="Buscar produto"></div>'
+    +'<div><h4>CATEGORIA</h4><div class="mkcats">'+ch+'</div></div>'
+    +'<div><h4>PREÇO (UN.)</h4><div class="mkpr"><input id="mkpmin" type="number" min="0" placeholder="mín" aria-label="Preço mínimo" value="'+(MK.pmin||'')+'"><span>–</span><input id="mkpmax" type="number" min="0" placeholder="máx" aria-label="Preço máximo" value="'+(MK.pmax||'')+'"></div></div>'
+    +'<div><h4>ORDENAR POR</h4><select id="mksort" aria-label="Ordenar por">'+so2+'</select></div>'
+    +'<div><h4>MOSTRAR</h4><label class="mkck"><input type="checkbox" id="mkaff"'+(MK.afford?' checked':'')+'>Só o que posso pagar</label><label class="mkck" style="margin-top:7px"><input type="checkbox" data-mall="1"'+(MK.all?' checked':'')+'>Itens sem ofertas</label></div>'
+    +'<button type="button" class="mkclr" data-mclr="1">LIMPAR FILTROS</button>'
+    +'</div>'
+    +'<div id="mkgrid"><div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>'+rows.length+' ite'+(rows.length===1?'m':'ns')+'</span><span style="font-weight:700;opacity:.85">preço = menor oferta</span></div>'+(rows.length?'<div class="mkitl">'+gh+'</div>':'<div class="mkemp">Nenhuma oferta com esses filtros agora. Que tal criar uma ordem?</div>')+'</div>'
+    +'<div id="mkdet">'+(MK.sel?mkDetail(MK.sel):'<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">🏪</div><b>Escolha um produto</b><br><small>Veja quem está vendendo e quem quer comprar, e feche negócio com outros jogadores.</small></div>')+'</div></div>';
   return h;
 }
 function mkRow(o,k,kind){
@@ -11155,7 +11254,7 @@ function mkRender(keep){
   T.forEach(function(t){var n=t[0]==='o'?mkOpenMine().length:0;side+='<button type="button" class="tab'+(MK.tab===t[0]?' on':'')+'" data-mt="'+t[0]+'"><span>'+t[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
   var body=MK.tab==='m'?mkBrowse():(MK.tab==='n'?mkNovo():mkOrders());
   var lock=mkNote()+(level().l<MKMINLV?'<div class="mkmsg bad">🔒 O Mercado abre no nível '+MKMINLV+' (você está no '+level().l+'). Dá para espiar, mas ainda não dá para negociar.</div>':'');
-  var h='<div id="mkroot"><div class="pfh">🏪 Mercado <small style="font-weight:400">· 🪙 '+NF(S.coins)+'</small></div><div class="tabs mkt3">'+side+'</div><div class="mkbody">'+lock+(MK.msg?'<div class="mkmsg'+(MK.bad?' bad':'')+'" role="status">'+MK.msg+'</div>':'')+body+'</div></div>';
+  var h='<div id="mkroot"><div class="mkhd"><div class="mkttl">🏪 MERCADO DA FEIRA</div><div class="mkpill k" title="Seus Koins">🪙 '+NF(S.coins)+'</div><div class="mkpill p" title="PKoin">💵 '+NF(S.pk||0)+' PKoin</div></div><div class="tabs mkt3">'+side+'</div><div class="mkbody">'+lock+(MK.msg?'<div class="mkmsg'+(MK.bad?' bad':'')+'" role="status">'+MK.msg+'</div>':'')+body+'</div></div>';
   showModal('',h,[]);var md=document.getElementById('modal');md.classList.add('w');md.classList.add('mkw');
   var mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
   mkBind();if(MK.tab==='n')mkFormUpd();
@@ -11166,6 +11265,12 @@ function mkBind(){
   all('[data-mt]',function(b){b.onclick=function(){MK.tab=b.getAttribute('data-mt');MK.msg='';MK.cat='a';mkRender()}});
   all('[data-mc]',function(b){b.onclick=function(){MK.cat=b.getAttribute('data-mc');mkRender(true)}});
   all('[data-mall]',function(b){b.onclick=function(){MK.all=!MK.all;mkRender(true)}});
+  all('[data-mclr]',function(b){b.onclick=function(){MK.pmin='';MK.pmax='';MK.afford=0;MK.all=false;MK.cat='a';MK.sort='n';mkRender(true)}});
+  var fpm=document.getElementById('mkpmin'),fpx=document.getElementById('mkpmax'),faf=document.getElementById('mkaff'),fso=document.getElementById('mksort');
+  if(fpm)fpm.onchange=function(){MK.pmin=Math.max(0,Math.floor(+fpm.value||0))||'';mkRender(true)};
+  if(fpx)fpx.onchange=function(){MK.pmax=Math.max(0,Math.floor(+fpx.value||0))||'';mkRender(true)};
+  if(faf)faf.onchange=function(){MK.afford=faf.checked?1:0;mkRender(true)};
+  if(fso)fso.onchange=function(){MK.sort=fso.value;mkRender(true)};
   all('[data-os]',function(b){b.onclick=function(){MK.osub=b.getAttribute('data-os');mkRender(true)}});
   var q=document.getElementById('mkq');if(q)q.oninput=function(){var v=q.value.trim().toLowerCase();all('.mks',function(b){b.style.display=(!v||b.getAttribute('data-n').indexOf(v)>=0)?'':'none'})};
   all('.mks',function(b){b.onclick=function(){var k=b.getAttribute('data-k');MK.msg='';
