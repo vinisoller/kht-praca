@@ -1219,6 +1219,18 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 .mqc .mqt{font-size:12px;font-weight:800;letter-spacing:.4px;opacity:.75}
 .mqh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.mqh b{font:800 20px "Baloo 2",sans-serif}.mqh small{display:block;opacity:.8;font-weight:700}
 .mqh .mqe{font-size:38px;line-height:1}
+#modal .mqc{background:#fff6dc;border:3px solid #e3cf9f;border-radius:16px;color:#4a2f17;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#modal .mqc h4{font:800 19px "Baloo 2",sans-serif;color:#3b2616;margin:0 0 4px}
+#modal .mqc p{color:#5a3f24;opacity:1}
+#modal .mqc .oc{background:#f3e3b8;border-color:#d9c08a}
+.mqp{display:inline-flex;align-items:center;gap:5px;background:#f3e3b8;border:2px solid #d9c08a;border-radius:12px;padding:2px 10px;font:800 14px "Baloo 2",sans-serif;color:#3b2616}
+.mqrw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px}
+.mqrw small{font:800 11px "Baloo 2",sans-serif;letter-spacing:.5px;color:#7a5a36;margin-right:2px}
+.mqnp{display:inline-flex;align-items:center;gap:4px;font:800 12px "Baloo 2",sans-serif;background:#e8d6a8;border-radius:10px;padding:1px 8px;color:#5a3f24}
+.mqpb{position:relative;height:20px;border-radius:10px;background:#e8d6a8;border:2px solid #d9c08a;overflow:hidden;margin:6px 0}
+.mqpb i{position:absolute;left:0;top:0;bottom:0;background:#6cc24a;border-radius:8px}
+.mqpb span{position:relative;display:block;text-align:center;font:800 12px/16px "Baloo 2",sans-serif;color:#3b2616}
+.mqst{font:800 13px "Baloo 2",sans-serif;margin-top:6px}.mqst.ok{color:#2f8a1f}
 .pzs{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
 .pzb{background:#fff6df;color:#3b2a14;border:2px solid #5a3a1a;border-radius:12px;padding:4px 9px;font:700 14px/1.15 "Baloo 2",sans-serif;white-space:normal;width:max-content;max-width:170px;text-align:center;position:relative}
 .pzb::after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#5a3a1a}
@@ -12101,7 +12113,7 @@ function mqObjHtml(m){
 function mqTitle(e,np){return e.daily?'Pedido do dia':(MQS[e.m.id]||['Missão'])[0]}
 function mqStory(e,np){return e.daily?(e.m.k==='del'?'Preciso destes ingredientes para hoje. Consegue entregar?':'Hoje preciso de ajuda na lida. Dá uma mão?'):(MQS[e.m.id]||['',''])[1]}
 function mqTalk(npc){
-  var N=MQNPC[npc];if(!N)return;
+  var N=MQNPC[npc];if(!N)return;PZ.talk=npc;
   if(!SV.on){say('As missões dos NPCs precisam da sua conta online.');return}
   mqLoad(function(j){if(!j){say('Não foi possível falar com '+N.nm+' agora.');return}mqDialog(npc)});
 }
@@ -12109,10 +12121,10 @@ function mqDialog(npc){
   var N=MQNPC[npc],es=mqEntries(npc),h='<div class="mqh"><div class="mqe">'+N.e+'</div><div><b>'+esc(N.nm)+'</b><small>'+esc(N.role)+'</small></div></div>';
   if(!es.length)h+='<div class="mqc"><p>'+esc(N.hi)+' Mas, por enquanto, não tenho nada para você. Volte depois!</p></div>';
   es.forEach(function(e,i){
-    var m=e.m,rw=pgRw(m.r),btn='';
-    h+='<div class="mqc"><div class="mqt">'+(e.daily?'📅 DIÁRIA · renova à meia-noite':'📖 HISTÓRIA')+'</div><h4>'+esc(mqTitle(e,npc))+'</h4>';
+    var m=e.m,rw=mqRw(m.r),btn='';
+    h+='<div class="mqc"><h4>'+esc(mqTitle(e,npc))+'</h4>';
     if(e.st==='offer'||e.st==='wait'||e.st==='lock')h+='<p>'+esc(mqStory(e,npc))+'</p>';
-    h+='<div class="mqo">'+mqObjHtml(m)+'</div><div class="mqr">Recompensa: '+rw+'</div>';
+    h+='<div class="mqo">'+mqObjHtml(m)+'</div>'+rw;
     if(e.st==='offer')btn='<button class="act" data-mqa="'+m.id+'">Aceitar</button><button class="act" style="background:#9a6a3c!important;border-color:#5a3a1a!important;box-shadow:0 3px 0 #5a3a1a!important" data-mqd="'+m.id+'">Recusar</button>';
     else if(e.st==='act'){var pr=Math.min(m.tg||0,(MQ.prog||{})[m.id]||0);btn='<div class="ohint2">Em andamento'+(m.k==='obj'?' · '+pr+'/'+m.tg:' · junte os itens no estoque')+'</div>'}
     else if(e.st==='ready')btn='<button class="act obt" data-mqe="'+m.id+'">Entregar</button>';
@@ -12138,6 +12150,45 @@ function mqDeliver(id,npc){
     showRew('Missão concluída!',j.rw,function(){mqLoad(function(){mqDialog(npc)})});
   },function(){MQBZ=0});
 }
+
+function mqRw(r){
+  var a=['<span class="mqp">🪙 '+NF(r.c||0)+'</span>'];
+  if(r.xp)a.push('<span class="mqp">⭐ '+NF(r.xp)+'</span>');
+  (r.items||[]).forEach(function(it){var P=PROD[it[0].slice(2)];if(P)a.push('<span class="mqp">'+P.e+' ×'+it[1]+'</span>')});
+  if(r.cloth)a.push('<span class="mqp">👕</span>');if(r.pk)a.push('<span class="mqp">💵 '+r.pk+'</span>');
+  return '<div class="mqrw"><small>RECOMPENSA</small>'+a.join('')+'</div>';
+}
+function pzNpcBench(i,id){var f=false;Object.keys(PZ.npc||{}).forEach(function(k){var o=PZ.npc[k];if(k!==id&&o.ai&&o.ai.bi===i&&(o.ai.m==='walk'||o.ai.m==='sit'))f=true});return f}
+function pzNpcAi(a,id,dt){
+  var ai=a.ai||(a.ai={m:'idle',t:1+Math.random()*3,path:null,bi:-1}),md=document.getElementById('modal');
+  if(PZ.talk===id&&md&&!md.hidden){a.tx=a.x;a.ty=a.y;return}
+  if(ai.m==='idle'){
+    ai.t-=dt;a.tx=a.x;a.ty=a.y;if(ai.t>0)return;
+    var go=null,bi=-1,k,t;
+    if(Math.random()<.35){
+      var fr=[];PZ.benches.forEach(function(b,i){if(!pzBenchBusy(i)&&!pzNpcBench(i,id)&&!(SIT&&SIT.d===b))fr.push(i)});
+      if(fr.length){bi=fr[Math.floor(Math.random()*fr.length)];var b=PZ.benches[bi],yw=-(b.r||0)*Math.PI/2,C=[[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95],[b.x+1.5,b.y+.5],[b.x-.5,b.y+.5],[b.x+.5,b.y+1.5],[b.x+.5,b.y-.5]];for(k=0;k<C.length&&!go;k++)if(!pzHit(C[k][0],C[k][1]))go=C[k]}
+    }
+    if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=5+Math.random()*24,gy=4+Math.random()*19;if(!pzHit(gx,gy))go=[gx,gy]}}
+    if(!go){ai.t=3;return}
+    var p=pzPath(a.x,a.y,go[0],go[1]);if(!p){ai.t=2;return}
+    ai.path=p;ai.bi=bi;ai.m='walk';return;
+  }
+  if(ai.m==='walk'){
+    var wp=ai.path&&ai.path[0];if(!wp){ai.m='idle';ai.t=2;return}
+    var dx=wp.x-a.x,dy=wp.y-a.y,d=Math.hypot(dx,dy),sp=1.15*dt;
+    if(d<=sp||d<1e-6){
+      a.x=wp.x;a.y=wp.y;ai.path.shift();
+      if(!ai.path.length){
+        if(ai.bi>=0){var b2=PZ.benches[ai.bi],y2=-(b2.r||0)*Math.PI/2;a.sit=ai.bi;a.tx=b2.x+.5+Math.sin(y2)*.03;a.ty=b2.y+.5+Math.cos(y2)*.03;ai.m='sit';ai.t=8+Math.random()*14;ai.ap=[wp.x,wp.y]}
+        else{ai.m='idle';ai.t=2+Math.random()*5}
+      }
+    }else{a.x+=dx/d*sp;a.y+=dy/d*sp}
+    if(ai.m==='walk'){a.tx=a.x;a.ty=a.y}
+    return;
+  }
+  if(ai.m==='sit'){ai.t-=dt;if(ai.t<=0){a.sit=-1;a.x=a.tx=ai.ap[0];a.y=a.ty=ai.ap[1];ai.m='idle';ai.t=2+Math.random()*4;ai.bi=-1}}
+}
 /* NPCs na praça */
 PZ.npc={};
 function pzNpcInit(){
@@ -12146,23 +12197,44 @@ function pzNpcInit(){
     var N=MQNPC[id],a=pzNewAv('npc:'+id);a.x=a.tx=N.x;a.y=a.ty=N.y;a.init=1;a.yaw=a.yt=N.yaw||0;a.n=N.nm;
     a.el.classList.add('npc');a.el.firstChild.textContent=N.e+' '+N.nm;
     pzRig(a,{g:N.g,hr:N.hr,eq:N.eq});
-    try{PZ.solid[Math.floor(N.y)*PW+Math.floor(N.x)]=1}catch(e){}
     PZ.npc[id]=a;
   });
   mqMarks();mqLoad();
 }
 function pzNpcFree(){
-  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];try{pzFree(a)}catch(e){}if(a.el&&a.el.parentNode)a.el.parentNode.removeChild(a.el);try{PZ.solid[Math.floor(MQNPC[id].y)*PW+Math.floor(MQNPC[id].x)]=0}catch(e){}});
+  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];try{pzFree(a)}catch(e){}if(a.el&&a.el.parentNode)a.el.parentNode.removeChild(a.el);});
   PZ.npc={};
 }
 /* painel de missões do menu */
+function openQuests(){
+  document.getElementById('shop').hidden=true;
+  function show(h){showModal('',h,[]);document.getElementById('modal').classList.add('q');bindQT()}
+  if(!SV.on){show(qTabs('q')+'<div class="mqc"><p>As missões dos NPCs precisam da sua conta online.</p></div>');return}
+  mqLoad(function(j){
+    if(!j){say('Não foi possível carregar as missões agora.');return}
+    var h=qTabs('q'),n=0;
+    Object.keys(MQNPC).forEach(function(id){
+      mqEntries(id).forEach(function(e){
+        if(e.st!=='act'&&e.st!=='ready')return;n++;
+        var m=e.m,N=MQNPC[id],ok=e.st==='ready';
+        h+='<div class="mqc"><h4>'+esc(mqTitle(e,id))+' <span class="mqnp">'+N.e+' '+esc(N.nm)+'</span></h4>';
+        if(m.k==='obj'){var pr=Math.min(m.tg,(MQ.prog||{})[m.id]||0);h+='<div class="mqo"><span>🎯 '+esc((MQOBJ[m.m]||function(){return 'Cumprir o objetivo'})(m.tg))+'</span></div><div class="mqpb"><i style="width:'+Math.round(pr/m.tg*100)+'%"></i><span>'+pr+'/'+m.tg+'</span></div>'}
+        else h+='<div class="mqo">'+mqObjHtml(m)+'</div>';
+        h+=mqRw(m.r)+'<div class="mqst'+(ok?' ok':'')+'">'+(ok?'✅ Pronta! Entregue para '+esc(N.nm)+' na praça':'Em andamento · entregue para '+esc(N.nm)+' na praça')+'</div></div>';
+      });
+    });
+    if(!n)h+='<div class="mqc"><p>Você ainda não pegou nenhuma missão. Converse com os NPCs na praça para ver o que eles precisam!</p></div>';
+    show(h);
+  });
+}
+
 function qTabs(a){
   var n=mqReady();function T(k,ic,t,b){return '<button class="tab'+(a===k?' on':'')+'" data-qt="'+k+'"><span>'+ic+'</span>'+t+(b?'<em>'+b+'</em>':'')+'</button>'}
   return '<div class="tabs mt4">'+T('q','📜','Missões',n)+T('d','📅','Check-in',lgState().st!=='done'?1:0)+'</div>';
 }
 function openOrders(){openQuests()}
 function openProg(){openQuests()}
-function openQuests(){
+function openQuestsV1(){
   document.getElementById('shop').hidden=true;
   if(!SV.on){showModal('',qTabs('q')+'<div class="mqc"><p>As missões dos NPCs precisam da sua conta online.</p></div>',[]);document.getElementById('modal').classList.add('q');bindQT();return}
   mqLoad(function(j){
@@ -12315,7 +12387,7 @@ function plazaFrame(ts){
   pzLocal(ts,dt);
   if(PZ.dirty){PZ.dirty=false;pzSyncPeers()}
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];a.t+=dt;pzAvFrame(a,ts,dt)});
-  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;pzAvFrame(a,ts,dt)});
+  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});
   try{windStep(ts,dt)}catch(e){}
   try{pzFx(ts)}catch(e){}
   camStep(dt,PZ.moving);
