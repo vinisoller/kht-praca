@@ -1863,6 +1863,7 @@ function reconcile(cloudRaw,cloudRev){
 
 function play(){
   var b=$('kplay');setErr('');busy(b,1,'Carregando…');
+  try{FMPRE=fmGet();FMPRE.catch(function(){})}catch(e){FMPRE=null}
   prepare().then(function(r){
     if(r==='auth'){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.');return}
     if(r===true)return begin();
@@ -1947,9 +1948,11 @@ function fmBuild(raw0,j){
   if(j.od)o.od=j.od;else delete o.od;
   return JSON.stringify(o);
 }
+var FMPRE=null;
 function farmBoot(raw0,dirty0){
   go('loading',{msg:'Carregando sua fazenda…'});
-  return fmGet().then(function(r){
+  var pre=FMPRE;FMPRE=null;
+  return (pre||Promise.resolve({ok:false})).then(function(r0){return r0&&r0.ok?r0:fmGet()}).then(function(r){
     if(!r.ok)return fmFail(r);
     if(!r.j.empty)return fmBuild(raw0,r.j);
     /* primeira vez no servidor: garante que o jogo guardado está na nuvem e importa uma única vez (com teto de sanidade) */
@@ -12253,6 +12256,7 @@ function bootLoad(){
   if(navigator.webdriver&&!window.__forceBoot){finish();return}
   if(VISIT&&!window.__forceBoot){finish();return}
   BOOTING=true;
+  if(window.__ICC){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520)}
   setTimeout(function(){if(!fin){finish()}},30000);
   var W1=.3,W2=.1,W3=.6;
   /* 1) ícones de todas as plantas e árvores */
