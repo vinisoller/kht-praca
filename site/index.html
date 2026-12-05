@@ -1765,9 +1765,10 @@ function fmBuild(raw0,j){
   var skew=j.now-Date.now(),T=function(t){return t?t-skew:t};
   KHT.fm={on:true,skew:skew,rev:j.rev||0,T:T};
   o.coins=j.coins;o.xp=j.xp;o.inv=j.inv||{};o.pr=j.pr||{};
+  ['q','wq','ck','lg','col','ach','enc','pg'].forEach(function(k){if(j[k]&&typeof j[k]==='object')o[k]=j[k]});o.pk=j.pk||0;   /* missões, check-in, conquistas, jornada, coleção e PKoin vêm do servidor */
   o.fpv=4;   /* as posições vêm do servidor: o jogo não reposiciona construções ao abrir */
   if(j.fw){o.exp=j.exp||0;o.fw=j.fw;o.fh=j.fh;o.tox=j.tox||0;o.toy=j.toy||0;o.rem=j.rem||[];o.tiles=j.tiles||{};o.own=(j.own&&j.own.length)?j.own:(o.own||['calca_jeans','camiseta_azul']);o.fb=j.fb||{};o.hx=j.hx||{}}
-  o.st=(o.st&&typeof o.st==='object')?o.st:{};['earned','spent','harv','prod','cr','fz','ordn','bt','ab','abk','hb'].forEach(function(q){if(j.st&&j.st[q]!=null)o.st[q]=j.st[q]});   /* só o que o servidor controla */
+  o.st=(o.st&&typeof o.st==='object')?o.st:{};['earned','spent','harv','prod','cr','fz','ordn','bt','ab','abk','hb','ci','hv'].forEach(function(q){if(j.st&&j.st[q]!=null)o.st[q]=j.st[q]});   /* só o que o servidor controla */
   ['time','harv','earned','spent'].forEach(function(q){if(typeof o.st[q]!=='number')o.st[q]=0});
   function idx(a,kf){var m={};(a||[]).forEach(function(e){if(e)m[kf(e)]=e});return m}
   var op=idx(o.plots,function(e){return e.x+','+e.y});
@@ -2001,8 +2002,9 @@ function pgCard(m,wide){
     :'<div class="qi">'+m.e+'</div><div class="qn">'+esc(m.t)+'</div><div class="qd">'+esc(m.d)+'</div>'+bar+'<div class="qr">'+pgRw(m.r)+'</div>'+tail;
   return '<div class="'+cls+'"'+(wide?' style="grid-column:span 3"':'')+'>'+inner+'</div>';
 }
-function pgClaim(id){if(SV.on)return SV.later();
+function pgClaim(id){
   var m=pgCur();if(!m||m.id!==id)return;var st=pgSt(m);if(!st.ok||st.cl)return;
+  if(SV.on)return SV.pgClaim(m);
   S.pg=S.pg||{c:{}};S.pg.c[id]=1;
   var r={c:m.r.c,xp:m.r.xp,pk:m.r.pk,items:m.r.items,cloth:m.r.cloth==='next'?nextCloth():null};
   grantRew(r);var fin=pgDone();showRew(fin?'Jornada completa! Você é um Mestre da Fazenda!':'Missão concluída: '+m.t+'!',r,function(){if(fin)openQuests();else openProg()});
@@ -2097,7 +2099,13 @@ SV.apply=function(j,par){
   if(j.xp!=null)S.xp=j.xp;
   if(j.inv)S.inv=j.inv;
   if(j.pr)S.pr=j.pr;
-  if(j.st){S.st=S.st||{};['earned','spent','harv','prod','cr','fz','ordn','bt','ab','abk','hb'].forEach(function(k){if(j.st[k]!=null)S.st[k]=j.st[k]})}
+  if(j.q&&j.q.list)S.q=j.q;
+  if(j.wq&&j.wq.list)S.wq=j.wq;
+  if(j.pk!=null)S.pk=j.pk;
+  ['ck','lg','ach','enc','pg','col'].forEach(function(k){if(j[k]&&typeof j[k]==='object')S[k]=j[k]});
+  if(j.own&&j.own.length)S.own=j.own;
+  SV.norm();
+  if(j.st){S.st=S.st||{};['earned','spent','harv','prod','cr','fz','ordn','bt','ab','abk','hb','ci','hv'].forEach(function(k){if(j.st[k]!=null)S.st[k]=j.st[k]})}
   return true;
 };
 SV.call=function(fn,args,par){
@@ -2384,6 +2392,132 @@ SV.placeMode=function(tx,ty){
     },done);
     return;
   }
+};
+/* ---------- Etapa 2B: recompensas (missões, baú, check-in, conquistas, jornada, coleção, colmeia) no servidor ---------- */
+(function(){var E=SV.ERR;
+E.noquest='Missão não encontrada.';E.claimed='Isto já foi resgatado.';E.done='Isto já foi feito hoje.';E.noach='Conquista não encontrada.';E.nothing='Não há nada para resgatar agora.';E.nopage='Página não encontrada.';E.noms='Marco não encontrado.';E.nohive='Colmeia não encontrada.';E.notcur='Esta ainda não é a missão atual.';})();
+/* o servidor devolve vazio para o que ainda não existe: deixa tudo no formato que as telas esperam */
+SV.norm=function(){
+  if(!SV.on)return;
+  S.enc=(S.enc&&typeof S.enc==='object')?S.enc:{};S.enc.pg=S.enc.pg||{};S.enc.ms=S.enc.ms||{};
+  S.pg=(S.pg&&typeof S.pg==='object')?S.pg:{};S.pg.c=S.pg.c||{};
+  S.ach=S.ach||{};S.col=S.col||{};S.ck=S.ck||{};S.lg=S.lg||{};S.pk=S.pk||0;
+  if(!S.q||!S.q.list)S.q={day:'',list:[],chest:false};
+  if(!S.wq||!S.wq.list)S.wq={wk:'',list:[],claimed:false};
+};
+SV.norm();
+/* relógio do jogo = relógio do servidor (São Paulo): é ele que decide o dia, a semana e o mês dos resgates */
+var NOWF=null;
+function nowD(){
+  if(SV.on){
+    try{
+      NOWF=NOWF||new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      var p=NOWF.format(new Date(Date.now()+KHT.fm.skew));
+      return new Date(+p.slice(0,4),+p.slice(5,7)-1,+p.slice(8,10),+p.slice(11,13),+p.slice(14,16),+p.slice(17,19));
+    }catch(e){}
+  }
+  return new Date();
+}
+SV.rewFx=function(r,lv){
+  r=r||{};sfx('claim');buzz([15,30,15]);rewardFx(r);if(lv)levelFx(level().l);
+};
+/* precisa pedir as missões de hoje ao servidor? (virou o dia ou a semana, ou ainda não vieram) */
+SV.qNeed=function(){
+  var n=Date.now();
+  if(S.q&&S.q.list&&S.q.list.length&&S.q.day===today()&&S.wq&&S.wq.list&&S.wq.list.length&&S.wq.wk===weekKey())return false;
+  if(n-(SV.qt||0)<8000)return false;
+  SV.qt=n;return true;
+};
+SV.claimQuest=function(i){
+  var k='q'+i;if(SV.bz[k])return;SV.bz[k]=1;
+  SV.act('fm_quest_claim',{p_i:i},function(j){
+    SV.bz[k]=0;var rw=j.rw||{};
+    sfx('claim');rewardFx({c:rw.c},1);
+    say('Recompensa: +'+rw.c+' Koins, +'+rw.xp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
+    openQuests();
+  },function(){SV.bz[k]=0});
+};
+SV.chestTxt=function(r){
+  var t=r.t;
+  if(t==='pla'){var c=crop(r.crop);return (r.items&&r.items.length)?c.e+' '+r.n+'× '+c.n+' <small>(no estoque do galpão)</small>':c.e+' '+r.n+'× '+c.n+' <small>vendidas por</small> 🪙 '+r.c}
+  if(t==='dec')return DECO[r.deco].e+' '+DECO[r.deco].n+' <small>(decoração)</small>';
+  if(t==='rou'){var it=itemById(r.cloth);return '👕 '+(it?it.n:'Roupa nova')+' <small>(roupa nova)</small>'}
+  if(t==='adu'){var P=PROD[r.items[0][0].slice(2)];return P.e+' '+P.n+' ×'+r.items[0][1]}
+  if(t==='pk')return '💵 '+r.pk+' PKoin';
+  return '🪙 '+r.c+' Koins';
+};
+/* o sorteio do baú acontece no servidor; a roleta só mostra o resultado que ele devolveu */
+SV.chest=function(){
+  if(SV.bz.chest)return;SV.bz.chest=1;
+  SV.act('fm_chest',{p_g:S.g||'f'},function(j){
+    SV.bz.chest=0;var rw=j.rw||{};
+    var r={t:rw.t,c:rw.c||0,xp:rw.xp||0,items:rw.items||[],deco:rw.deco,cloth:rw.cloth,pk:rw.pk,crop:rw.crop,n:rw.n};
+    r.txt=SV.chestTxt(r);
+    if(r.deco){S.stor=S.stor||[];S.stor.push({id:r.deco})}
+    chestShow(r,!!j.lvUp);
+  },function(){SV.bz.chest=0});
+};
+SV.claimWeekly=function(){
+  if(SV.bz.wk)return;SV.bz.wk=1;
+  SV.act('fm_wq_claim',{p_g:S.g||'f'},function(j){
+    SV.bz.wk=0;SV.rewFx(j.rw,j.lvUp);showRew('Baú da semana aberto!',j.rw,function(){openQuests()});
+  },function(){SV.bz.wk=0});
+};
+SV.claimDaily=function(){
+  if(SV.bz.ck)return;SV.bz.ck=1;
+  SV.act('fm_checkin',{p_g:S.g||'f'},function(j){
+    SV.bz.ck=0;var r=j.rw||{},cb=DAILYCB;DAILYCB=null;
+    SV.rewFx(r,j.lvUp);showRew('Check-in do dia '+(r.n||'')+'!',r,cb);
+  },function(){SV.bz.ck=0});
+};
+SV.pgClaim=function(m){
+  if(SV.bz.pg)return;SV.bz.pg=1;
+  SV.act('fm_pg_claim',{p_id:m.id,p_g:S.g||'f'},function(j){
+    SV.bz.pg=0;var fin=!!j.fin;
+    SV.rewFx(j.rw,j.lvUp);
+    showRew(fin?'Jornada completa! Você é um Mestre da Fazenda!':'Missão concluída: '+m.t+'!',j.rw,function(){if(fin)openQuests();else openProg()});
+  },function(){SV.bz.pg=0});
+};
+SV.claimEncPage=function(p){
+  if(SV.bz.ep)return;SV.bz.ep=1;
+  SV.act('fm_enc_page_claim',{p_id:p.id,p_g:S.g||'f'},function(j){
+    SV.bz.ep=0;SV.rewFx(j.rw,j.lvUp);showRew('Página completa: '+p.t+'!',j.rw,function(){openStats('e')});
+  },function(){SV.bz.ep=0});
+};
+SV.claimEncMs=function(pct){
+  if(SV.bz.em)return;SV.bz.em=1;
+  SV.act('fm_enc_ms_claim',{p_pct:pct,p_g:S.g||'f'},function(j){
+    SV.bz.em=0;SV.rewFx(j.rw,j.lvUp);showRew('Marco de '+pct+'% da enciclopédia!',j.rw,function(){openStats('e')});
+  },function(){SV.bz.em=0});
+};
+/* conquistas: uma (k) ou todas (all). O servidor confere a meta e paga todos os níveis liberados */
+SV.claimAch=function(k,all){
+  if(SV.bz.ach)return 0;SV.bz.ach=1;
+  SV.act('fm_ach_claim',{p_k:all?null:k},function(j){
+    SV.bz.ach=0;sfx('claim');rewardFx({c:j.gn},1);
+    var a=!all&&achList().filter(function(x){return x.k===k})[0],ti=a&&j.ach?(j.ach[k]||1)-1:-1;
+    if(a&&j.n===1&&a.names[ti])say('🏅 '+a.names[ti]+' ('+TIERS[ti].n+'): +'+j.gn+' Koins, +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
+    else say('🏅 '+j.n+' conquista'+(j.n>1?'s':'')+' resgatada'+(j.n>1?'s':'')+': +'+j.gn+' Koins, +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
+    if(j.lvUp)levelFx(level().l);
+    openStats('c');
+  },function(){SV.bz.ach=0;openStats('c')});
+  return 0;
+};
+SV.hive=function(d){
+  var kb='h'+d.x+','+d.y;if(SV.bz[kb])return;SV.bz[kb]=1;
+  SV.act('fm_hive_collect',{p_x:d.x,p_y:d.y},function(j){
+    SV.bz[kb]=0;
+    var k=j.k,P=PROD[k],hg=!!j.hg,gold=j.gn||0,xp=j.gxp||0,extra=j.extra||[],tx=[P.e+' '+P.n];
+    extra.forEach(function(e){tx.push(PROD[e].e+' '+PROD[e].n)});
+    d.t=SV.T(j.t);colAdd('p:'+k);extra.forEach(function(e){colAdd('p:'+e)});
+    var o=fp(d),sc=w2s(d.x+o.w/2,.9,d.y+o.h/2);
+    floatText(hg?'+'+xp+' XP':'+'+gold+' 🪙 <small>+'+xp+' XP</small>',sc.x,sc.y,'#ffd93b');
+    burst(sc.x,sc.y+10,['#ffd93b','#fff3a0','#ffb300'],extra.length?14:8,extra.length?56:36);
+    if(hg)itemFly('<span style="font-size:24px">'+P.e+'</span>',sc.x,sc.y);else coinsFly(sc.x,sc.y,Math.min(7,2+Math.floor(Math.log10(gold+1)*1.6)));
+    sfx('harvest');buzz([12,30,12]);
+    say('🐝 '+tx.join(' + ')+(hg?' guardado no galpão: +':' coletado: +'+gold+' Koins, +')+xp+' XP.');
+    if(j.lvUp){levelFx(level().l);say('Subiu para o nível '+level().l+'! Novas opções liberadas.')}
+  },function(){SV.bz[kb]=0});
 };
 /* --- plantar --- */
 SV.plant=function(p,id){
@@ -8830,7 +8964,7 @@ function prLine(c){
   if(l>=4)return st+' Prestígio máximo<br>+'+goldBonus(c,4)+' Koins · −5% tempo';
   return (st||'☆')+' Prestígio '+l+' · '+n+'/'+PTH[l]+'<br>Próximo: +'+goldBonus(c,l+1)+' Koins · −'+((l+1)*1.25)+'% tempo';
 }
-function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function today(){var d=nowD();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function r5(n){return Math.max(5,Math.round(n/5)*5)}
 function genQuests(){
   var L=level().l,types=['harvest','plant','crop','earn'];
@@ -8847,8 +8981,9 @@ function genQuests(){
     return q;
   });
 }
-function ensureQuests(){var t=today();if(!S.q||S.q.day!==t)S.q={day:t,list:genQuests(),chest:false}}
+function ensureQuests(){if(SV.on)return;var t=today();if(!S.q||S.q.day!==t)S.q={day:t,list:genQuests(),chest:false}}
 function qAdd(type,n,extra){
+  if(SV.on)return;
   wAdd(type,n);
   if(!S.q)return;
   S.q.list.forEach(function(q){if(q.type===type&&(type!=='crop'||q.crop===extra)&&!q.claimed)q.prog=Math.min(q.target,q.prog+n)});
@@ -8913,8 +9048,10 @@ function qCard(ic,nm,pct,txt,rw,st,wide){
   return '<div class="quest qc'+(st.cls||'')+(wide?' qw':'')+'"'+(wide?' style="grid-column:span '+wide+'"':'')+'><div class="qi">'+ic+'</div><div class="qm"><div class="qn">'+esc(nm)+'</div><div class="qr">'+rw+'</div></div><div class="apb"><i style="width:'+pct+'%"></i><span>'+txt+'</span></div>'+(st.done?'<div class="ap">'+st.done+'</div>':st.btn||'')+'</div>';
 }
 function openQuests(){
+  if(SV.on&&SV.qNeed()){SV.call('fm_quests',{}).then(function(j){if(j&&j.ok)openQuests();else SV.err(j)});return}
+  if(SV.on&&(!S.q.list.length||!S.wq.list.length)){say('Não foi possível carregar as missões agora. Tente de novo em instantes.');return}
   ensureQuests();document.getElementById('shop').hidden=true;
-  var now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var now=nowD(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   var h=qTabs('q')+'<div class="pfh">📜 Missões do dia · novas em '+fmtDur((mid-now)/1000)+'</div><div class="qgrid">';
   S.q.list.forEach(function(q,i){
     var ok=q.prog>=q.target,pct=Math.round(q.prog/q.target*100),t=qSplit(qText(q));
@@ -8923,15 +9060,16 @@ function openQuests(){
   var n=S.q.list.length,nd=S.q.list.filter(function(q){return q.claimed}).length,allc=nd===n,span=n%3===0?3:3-n%3;
   h+=qCard('🎁','Baú do dia',Math.round(nd/n*100),nd+'/'+n,'Koins, XP e adubo',{cls:S.q.chest?' claimed':allc?' ok':'',done:S.q.chest?'✅ Aberto':'',btn:allc&&!S.q.chest?'<button class="act" id="chestbtn">Abrir baú</button>':''},span);
   h+='</div>';
-  ensureWeekly();var wq=S.wq.list[0],wd=new Date(),wl=new Date(wd.getFullYear(),wd.getMonth(),wd.getDate()+(7-(wd.getDay()+6)%7)),wok=wq.prog>=wq.target,wr=wReward(),wt=qSplit(wText(wq));
+  ensureWeekly();var wq=S.wq.list[0],wd=nowD(),wl=new Date(wd.getFullYear(),wd.getMonth(),wd.getDate()+(7-(wd.getDay()+6)%7)),wok=wq.prog>=wq.target,wr=wReward(),wt=qSplit(wText(wq));
   h+='<div class="pfh" style="margin-top:6px">🏆 Meta da semana · reinicia em '+fmtDur((wl-wd)/1000)+'</div><div class="qgrid">'+
     qCard(wt[0],wt[1],Math.round(wq.prog/wq.target*100),wq.prog+'/'+wq.target,'🪙 '+wr.c+' · ⭐ '+wr.xp+' XP · adubos',{cls:S.wq.claimed?' claimed':wok?' ok':'',done:S.wq.claimed?'✅ Resgatada':'',btn:wok&&!S.wq.claimed?'<button class="act" id="wkbtn">Abrir baú</button>':''},3)+'</div>';
   showModal('',h,[]);document.getElementById('modal').classList.add('q');bindQT();
   var cb=document.getElementById('chestbtn');if(cb)cb.onclick=claimChest;var wb=document.getElementById('wkbtn');if(wb)wb.onclick=claimWeekly;
   document.querySelectorAll('#mb button[data-q]').forEach(function(b){b.onclick=function(){claimQuest(+b.getAttribute('data-q'))}});
 }
-function claimQuest(i){if(SV.on)return SV.later();
+function claimQuest(i){
   var q=S.q.list[i];if(!q||q.claimed||q.prog<q.target)return;
+  if(SV.on)return SV.claimQuest(i);
   var before=level().l;
   q.claimed=true;S.coins+=q.gold;S.xp+=q.xp;S.st.earned+=q.gold;
   save();hud();openQuests();sfx('claim');rewardFx({c:q.gold},1);
@@ -8939,14 +9077,14 @@ function claimQuest(i){if(SV.on)return SV.later();
 }
 
 /* ===== bônus diário, baú do dia e meta da semana ===== */
-function ckMonth(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
+function ckMonth(){var d=nowD();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
 function ckEnsure(){
-  var m=ckMonth(),dn=new Date().getDate();
+  var m=ckMonth(),dn=nowD().getDate();
   if(!S.ck||S.ck.m!==m)S.ck={m:m,d:[]};
   if(S.lg&&S.lg.last===today()&&S.ck.d.indexOf(dn)<0)S.ck.d.push(dn);
   return S.ck;
 }
-function lgState(){var c=ckEnsure(),dn=new Date().getDate();return c.d.indexOf(dn)>-1?{st:'done',n:dn}:{st:'new',n:dn}}
+function lgState(){var c=ckEnsure(),dn=nowD().getDate();return c.d.indexOf(dn)>-1?{st:'done',n:dn}:{st:'new',n:dn}}
 function nextCloth(){
   var g=S.g||'f',own=S.own||[],a=ITEMS.filter(function(i){return i.cost>0&&own.indexOf(i.id)<0&&(i.g==='u'||i.g===g)}).sort(function(x,y){return x.cost-y.cost});
   return a.length?a[0].id:null;
@@ -8956,7 +9094,7 @@ function dailyRew(n){
   var T=[[1,0,[]],[1.2,0,[['p:adubo_simples',2]]],[1.5,L*8,[]],[1.5,0,[['p:adubo_rico',1]]],[2,0,[['p:adubo_simples',3]]],[2.5,0,[['p:adubo_rico',2]]],[3,L*15,[['p:adubo_dourado',1]]]][k];
   return{n:n,k:k,c:r5(b*T[0]*m),xp:Math.round(T[1]*m),items:T[2],cloth:k===6?nextCloth():null};
 }
-function grantRew(r){if(SV.on)return SV.later();
+function grantRew(r){if(SV.on)return SV.rewFx(r);
   var before=level().l;
   S.coins+=r.c||0;S.st.earned+=r.c||0;S.xp+=r.xp||0;S.pk=(S.pk||0)+(r.pk||0);
   (r.items||[]).forEach(function(it){invAdd(it[0],it[1])});
@@ -8981,8 +9119,9 @@ function showRew(title,r,cb){
   showInfo(ic2({ic:'<span>🎁</span>',name:title,tags:['Recompensa'],cols:Math.min(3,tl.length)||1,tiles:tl}),cb?[{t:'Continuar',f:cb}]:[]);
 }
 var DAILYCB=null;
-function claimDaily(){if(SV.on)return SV.later();
+function claimDaily(){
   var s=lgState();if(s.st==='done')return;
+  if(SV.on)return SV.claimDaily();
   var n=s.n,c=S.ck;S.st.ci=(S.st.ci||0)+1;c.d.push(n);S.lg=S.lg||{last:'',n:0,best:0};S.lg.last=today();S.lg.n=c.d.length;S.lg.best=Math.max(S.lg.best||0,c.d.length);
   var r=dailyRew(n);grantRew(r);var cb=DAILYCB;DAILYCB=null;
   showRew('Check-in do dia '+n+'!',r,cb);
@@ -8991,7 +9130,7 @@ var CKSEL=0,CKMN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho',
 function ckIcon(r){return r.cloth?'👕':(r.items&&r.items.length?PROD[r.items[0][0].slice(2)].e:'🪙')}
 function openDaily(after){
   if(after!==undefined){DAILYCB=after;CKSEL=0}
-  var c=ckEnsure(),now=new Date(),y=now.getFullYear(),mo=now.getMonth(),dn=now.getDate(),dim=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),s=lgState();
+  var c=ckEnsure(),now=nowD(),y=now.getFullYear(),mo=now.getMonth(),dn=now.getDate(),dim=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),s=lgState();
   var sel=CKSEL&&CKSEL<=dim?CKSEL:dn;
   var h=qTabs('d')+'<div class="dhead"><b>📅 Check-in de '+CKMN[mo]+'</b><small>'+c.d.length+' de '+dim+' dias · entre todo dia para resgatar o prêmio</small></div>';
   h+='<div class="ckw">'+['D','S','T','Q','Q','S','S'].map(function(x){return '<span>'+x+'</span>'}).join('')+'</div><div class="ckg">';
@@ -9041,7 +9180,7 @@ function chestRoll(){
   if(t==='coin'){r.c=r5(base*(1+Math.random()*.8));r.txt='🪙 '+r.c+' Koins'}
   r.t=t;return r;
 }
-function chestApply(r){if(SV.on)return SV.later();
+function chestApply(r){if(SV.on)return false;
   var before=level().l;S.coins+=r.c||0;S.st.earned+=r.c||0;S.xp+=r.xp||0;S.pk=(S.pk||0)+(r.pk||0);
   (r.items||[]).forEach(function(it){invAdd(it[0],it[1])});
   S.own=S.own||[];if(r.cloth&&S.own.indexOf(r.cloth)<0)S.own.push(r.cloth);
@@ -9050,7 +9189,11 @@ function chestApply(r){if(SV.on)return SV.later();
 }
 function claimChest(){
   ensureQuests();if(S.q.chest||!S.q.list.every(function(q){return q.claimed}))return;
+  if(SV.on)return SV.chest();
   var r=chestRoll(),lv=chestApply(r);S.q.chest=true;save();
+  chestShow(r,lv);
+}
+function chestShow(r,lv){
   var seg=[];RWT.forEach(function(t,i){if(t===r.t)seg.push(i)});var si=seg[Math.floor(Math.random()*seg.length)];
   var cols=['#ffe7a0','#fff6df'],bg=[],lab='';
   for(var i=0;i<10;i++){bg.push(cols[i%2]+' '+(i*36-18+360)%360+'deg '+((i+1)*36-18+360)%360+'deg')}
@@ -9076,7 +9219,7 @@ function claimChest(){
   },dur+250);
 }
 /* meta da semana */
-function weekKey(){var d=new Date(),dd=(d.getDay()+6)%7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dd);return m.getFullYear()+'-'+('0'+(m.getMonth()+1)).slice(-2)+'-'+('0'+m.getDate()).slice(-2)}
+function weekKey(){var d=nowD(),dd=(d.getDay()+6)%7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dd);return m.getFullYear()+'-'+('0'+(m.getMonth()+1)).slice(-2)+'-'+('0'+m.getDate()).slice(-2)}
 function genWeekly(){
   var L=level().l,t=['harvest','plant','earn'];if(L>=ORDLV)t.push('order');
   if(S.animals.length||S.deco.some(function(d){return d.an&&d.an.length}))t.push('animal');
@@ -9090,14 +9233,15 @@ function genWeekly(){
   if(ty==='ws')n=Math.min(70,10+3*L);
   return[{type:ty,target:n,prog:0}];
 }
-function ensureWeekly(){var k=weekKey();if(!S.wq||S.wq.wk!==k||(!S.wq.claimed&&S.wq.list[0]&&S.wq.list[0].type==='order'&&!ordOn()))S.wq={wk:k,list:genWeekly(),claimed:false}}
-function wAdd(type,n){ensureWeekly();var q=S.wq.list[0];if(q&&q.type===type&&!S.wq.claimed)q.prog=Math.min(q.target,q.prog+n)}
+function ensureWeekly(){if(SV.on)return;var k=weekKey();if(!S.wq||S.wq.wk!==k||(!S.wq.claimed&&S.wq.list[0]&&S.wq.list[0].type==='order'&&!ordOn()))S.wq={wk:k,list:genWeekly(),claimed:false}}
+function wAdd(type,n){if(SV.on)return;ensureWeekly();var q=S.wq.list[0];if(q&&q.type===type&&!S.wq.claimed)q.prog=Math.min(q.target,q.prog+n)}
 function wText(q){
   return {harvest:'🌾 Colher '+q.target+' plantações',plant:'🌱 Plantar '+q.target+' sementes',earn:'🪙 Ganhar '+q.target+' Koins',order:'🧑‍🌾 Atender '+q.target+' pedidos de clientes',animal:'🐔 Coletar '+q.target+' produtos de animais',ws:'🏭 Produzir '+q.target+' itens nas oficinas'}[q.type];
 }
 function wReward(){var L=level().l;return{c:r5(400+200*L),xp:60+30*L,items:[['p:adubo_rico',2],['p:adubo_dourado',1]]}}
-function claimWeekly(){if(SV.on)return SV.later();
+function claimWeekly(){
   ensureWeekly();var q=S.wq.list[0];if(S.wq.claimed||!q||q.prog<q.target)return;
+  if(SV.on)return SV.claimWeekly();
   var r=wReward();S.wq.claimed=true;grantRew(r);showRew('Baú da semana aberto!',r,function(){openQuests()});
 }
 
@@ -9192,10 +9336,10 @@ function encBind(){
   var bk=document.getElementById('ebk');if(bk)bk.onclick=function(){EPG='';openStats('e')};
   var pc=document.getElementById('epc');if(pc)pc.onclick=function(){
     var p=encPages().filter(function(x){return x.id===EPG})[0];if(!p||!p.done||p.claimed)return;
-    if(SV.on)return SV.later();S.enc.pg[p.id]=1;grantRew(p.rw);showRew('Página completa: '+p.t+'!',p.rw,function(){openStats('e')});
+    if(SV.on)return SV.claimEncPage(p);S.enc.pg[p.id]=1;grantRew(p.rw);showRew('Página completa: '+p.t+'!',p.rw,function(){openStats('e')});
   };
   document.querySelectorAll('#mb .ek.go').forEach(function(b){b.onclick=function(){
-    var pc2=+b.getAttribute('data-ms'),m=ENCMS.filter(function(x){return x[0]===pc2})[0];if(SV.on){SV.later();return}S.enc.ms[pc2]=1;grantRew(m[1]);showRew('Marco de '+pc2+'% da enciclopédia!',m[1],function(){openStats('e')});
+    var pc2=+b.getAttribute('data-ms'),m=ENCMS.filter(function(x){return x[0]===pc2})[0];if(SV.on){SV.claimEncMs(pc2);return}S.enc.ms[pc2]=1;grantRew(m[1]);showRew('Marco de '+pc2+'% da enciclopédia!',m[1],function(){openStats('e')});
   }});
 }
 /* ===== ajuda / como jogar =====
@@ -9505,8 +9649,9 @@ function hiveKind(d){
   S.plots.forEach(function(p){if(!p.c||Math.hypot(d.x-p.x,d.y-p.y)>3.2)return;var k=CROPCAT[p.c];if(k==='flo')f++;else if(k==='fru'||k==='arv')fr++;else if(k==='mag')m++});
   return m>=2?'mel_magico':(f>=3?'mel_flores':(fr>=3?'mel_pomar':'mel_silvestre'));
 }
-function collectHive(d){if(SV.on)return SV.later();
+function collectHive(d){
   if(!hiveReady(d))return;
+  if(SV.on)return SV.hive(d);
   var before=level().l,k=hiveKind(d),P=PROD[k],hg=hasGalpao(),xp=Math.round(P.sell/15)+5,gold=0,tx=[P.e+' '+P.n];
   var extra=[];if(Math.random()<.35)extra.push('cera');if(Math.random()<.05)extra.push('geleia_real');
   if(hg){invAdd('p:'+k,1);extra.forEach(function(e){invAdd('p:'+e,1)})}
@@ -9988,7 +10133,7 @@ function achTipHide(){var t=document.getElementById('atip');if(t)t.hidden=true}
 document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.bgc');if(b)achTip(b)});
 document.addEventListener('mouseout',function(e){var b=e.target.closest&&e.target.closest('.bgc');if(b&&!(e.relatedTarget&&b.contains(e.relatedTarget)))achTipHide()});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.bgc');if(b)achTip(b);else achTipHide()},true);
-function claimAch(k){if(SV.on)return SV.later();
+function claimAch(k){if(SV.on)return SV.claimAch(k);
   var a=achList().filter(function(x){return x.k===k})[0];if(!a)return 0;
   var s=achState(a);if(s.c>=s.r)return 0;
   var i=s.c,g=a.gold[i],x=a.xp[i],before=level().l;
@@ -10071,8 +10216,8 @@ function openStats(tab){
   document.querySelectorAll('#mb .tab[data-ac]').forEach(function(b){b.onclick=function(){AC=b.getAttribute('data-ac');openStats('c')}});
   document.querySelectorAll('#mb .tab[data-i]').forEach(function(b){b.onclick=function(){IF=b.getAttribute('data-i');openStats('i')}});
   document.querySelectorAll('#mb .fvs').forEach(function(b){b.onclick=function(){favPick(+b.getAttribute('data-fi'))}});
-  document.querySelectorAll('#mb button[data-a]').forEach(function(b){b.onclick=function(){claimAch(b.getAttribute('data-a'));openStats('c')}});
-  var ca=document.getElementById('claimall');if(ca)ca.onclick=function(){achList().forEach(function(a){while(claimAch(a.k));});openStats('c')};
+  document.querySelectorAll('#mb button[data-a]').forEach(function(b){b.onclick=function(){if(SV.on){SV.claimAch(b.getAttribute('data-a'));return}claimAch(b.getAttribute('data-a'));openStats('c')}});
+  var ca=document.getElementById('claimall');if(ca)ca.onclick=function(){if(SV.on){SV.claimAch(null,1);return}achList().forEach(function(a){while(claimAch(a.k));});openStats('c')};
   if(PTAB==='e')encBind();
 }
 function treeDialog(tx,ty){
