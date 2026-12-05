@@ -10932,8 +10932,8 @@ setInterval(function(){try{
 var MKR={m:{o:[],box:{c:0,e:0,i:{}},tr:[],last:{},loaded:false},busy:null,inf:{},ack:null,err:''};
 function mkRemote(){return !!(window.KHT&&KHT.on&&KHT.rpc&&!(typeof VISIT!=='undefined'&&VISIT))}
 function mkUuid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
-var MKERR={preco:'O preço está fora da faixa permitida.',nivel:'O Mercado abre no nível '+MKMINLV+'.',limite:'Você atingiu o limite de ordens ativas.',cota:'Você atingiu a cota diária de negociação.',qtd:'Quantidade inválida.',item:'Esse item não é negociável.',lado:'Ordem inválida.',login:'Entre na sua conta para negociar.','void':'Operação cancelada.'};
-function mkErrMsg(r){return MKERR[r&&r.msg]||(r&&r.err==='auth'?'Sua sessão expirou. Entre de novo.':'Sem conexão com o Mercado. Tente de novo.')}
+var MKERR={preco:'O preço está fora da faixa permitida.',nivel:'O Mercado abre no nível '+MKMINLV+'.',limite:'Você atingiu o limite de ordens ativas.',cota:'Você atingiu a cota diária de negociação.',qtd:'Quantidade inválida.',item:'Esse item não é negociável.',lado:'Ordem inválida.',stock:'Você não tem essa quantidade no estoque.',coins:'Koins insuficientes.',login:'Entre na sua conta para negociar.','void':'Operação cancelada.'};
+function mkErrMsg(r){return MKERR[r&&r.msg]||MKERR[r&&r.err]||(r&&r.err==='auth'?'Sua sessão expirou. Entre de novo.':'Sem conexão com o Mercado. Tente de novo.')}
 function mkApplySnap(j){
   var o=(j.orders||[]).map(function(z){return{id:z.id,owner:z.me?'me':((z.n||'Fazendeiro')+'​'),side:z.s,key:z.k,qty:z.q,left:z.l,filled:z.f,got:z.g,price:z.p,t:z.t,exp:z.x,status:'open'}});
   var mine=(j.mine||[]).map(function(z){return{id:z.id,owner:'me',side:z.s,key:z.k,qty:z.q,left:z.l,filled:z.f,got:z.g,price:z.p,t:z.t,exp:z.x,status:z.st}});
@@ -10966,6 +10966,11 @@ function mkApplyPend(p){
   return{c:c,i:items,fresh:c>0||Object.keys(items).length>0};
 }
 function mkDoClaim(){
+  if(SV.on)return SV.call('mk_claim',{p_req:SV.uuid()}).then(function(j){
+    if(!j||!j.ok||j.empty)return null;
+    var c=+j.c||0,it=j.i||{};save();hud();
+    return{c:c,i:it,fresh:c>0||Object.keys(it).length>0};
+  });
   return KHT.rpc('mk_claim',{p_req:mkUuid()}).then(function(r){
     if(!r.ok||!r.j||r.j.empty)return null;
     return mkApplyPend(r.j);
@@ -10974,10 +10979,10 @@ function mkDoClaim(){
 function mkSync(){
   if(!mkRemote())return Promise.resolve();
   if(MKR.busy)return MKR.busy;
-  var p=mkResolveJ().then(function(){return KHT.rpc('mk_snapshot',{p_ack:MKR.ack||null})}).then(function(r){
+  var p=(SV.on?Promise.resolve():mkResolveJ()).then(function(){return KHT.rpc('mk_snapshot',{p_ack:MKR.ack||null})}).then(function(r){
     if(!r.ok){MKR.err=r.err||'net';return}
     MKR.err='';MKR.ack=null;mkApplySnap(r.j);
-    var pd=r.j.box&&r.j.box.pend;if(pd)mkApplyPend(pd);
+    var pd=r.j.box&&r.j.box.pend;if(pd&&!SV.on)mkApplyPend(pd);
     mkBadge();
   }).then(function(){MKR.busy=null},function(){MKR.busy=null;MKR.err='net'});
   MKR.busy=p;return p;
@@ -11000,6 +11005,10 @@ function mkCreate(side,key,qty,price,ioc){
   if(!mkRemote())return mkCreateL(side,key,qty,price,ioc);
   qty=Math.floor(qty);price=Math.floor(price);
   var err=mkCheck(side,key,qty,price,ioc);if(err)return Promise.resolve({err:err});
+  if(SV.on)return SV.call('mk_create',{p_req:SV.uuid(),p_side:side,p_item:key,p_qty:qty,p_price:price,p_ioc:!!ioc}).then(function(j){
+    if(!j||!j.ok){var e=(j&&j.err)||'net';if(e==='net')SV.call('fm_get',{},true);save();hud();return{err:mkErrMsg({err:e})}}
+    save();hud();return mkFinish(j,key,side,price);
+  });
   var req=mkUuid(),ent={req:req,side:side,key:key,qty:qty,price:price,t:Date.now()};
   S.inv=S.inv||{};
   if(side==='sell')S.inv[key]-=qty;else S.coins-=qty*price;      /* reserva primeiro; o diário abaixo desfaz se o servidor não aceitar */
@@ -11213,11 +11222,12 @@ function mkBind(){
       if(r){sfx('gold');buzz([12,25,12]);var parts=[];if(r.c)parts.push('🪙 '+NF(r.c));Object.keys(r.i).forEach(function(k){parts.push('×'+r.i[k]+' '+esc(stockName(k)))});mkMsg('📦 Coletado: '+parts.join(' · '),false)}
       mkRender(true)},function(){MK.busy=0;mkMsg('Algo deu errado. Tente de novo.',true);mkRender(true)})};
 }
-function mkOpen(tab){if(SV.on)return SV.later();
+function mkOpen(tab){
   if(typeof VISIT!=='undefined'&&VISIT)return;
   if(tab)MK.tab=tab;MK.msg='';MK.busy=0;
   if(mkRemote()){
-    mkMigrate();S.mkuse=1;mkRender();
+    if(SV.on){delete S.mkm;S.mkj=[]}else mkMigrate();
+    S.mkuse=1;mkRender();
     var after=function(){var r=document.getElementById('mkroot'),md=document.getElementById('modal');if(r&&md&&!md.hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))mkRender(true)};
     (typeof frMe==='function'?Promise.resolve(frMe()).catch(function(){}):Promise.resolve()).then(function(){return mkSync()}).then(after,after);
   }else{mkCatch();mkRender()}
