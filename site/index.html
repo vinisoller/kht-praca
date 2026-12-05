@@ -1907,7 +1907,7 @@ function startVisit(uid){
     var o=null;try{o=JSON.parse(j.data)}catch(e){}
     if(!o||typeof o!=='object')return fail('Não foi possível abrir esta fazenda.');
     api('GET','/save',null,{timeout:20000}).then(function(mr){return mr},function(){return{}}).then(function(mr){
-      var me=null;try{var m=mr&&mr.save?JSON.parse(mr.save):null;if(m)me={g:m.g,hair:m.hair,bg:m.bg,face:m.face,eq:m.eq,own:m.own,fn:String(m.fn||''),xp:+m.xp||0}}catch(e){}
+      var me=null;try{var m=mr&&mr.save?JSON.parse(mr.save):null;if(m)me={cfg:m.cfg,mute:m.mute,g:m.g,hair:m.hair,bg:m.bg,face:m.face,eq:m.eq,own:m.own,fn:String(m.fn||''),xp:+m.xp||0}}catch(e){}
       window.__KHTVISIT={uid:uid,name:String(j.name||''),lvl:+j.lvl||1,data:j.data,me:me};
       KHT.on=true;KHT.block=true;KHT.visiting=true;setupApi();startGame();
     });
@@ -2214,7 +2214,8 @@ var VISIT=window.__KHTVISIT||null;
 function visitLoad(){
   try{
     var o=JSON.parse(VISIT.data);if(!o||typeof o!=='object')return null;
-    var m=VISIT.me;if(m&&typeof m==='object')['g','hair','bg','face','eq','own'].forEach(function(k){if(m[k]!==undefined)o[k]=m[k]});
+    var m=VISIT.me;if(m&&typeof m==='object'){o.cfg=(m.cfg&&typeof m.cfg==='object')?m.cfg:undefined;o.mute=m.mute?1:0}
+    if(m&&typeof m==='object')['g','hair','bg','face','eq','own'].forEach(function(k){if(m[k]!==undefined)o[k]=m[k]});
     VISIT.fp=[+o.px||5,+o.py||5];VISIT.fo={g:o.g,hair:o.hair,bg:o.bg,face:o.face,eq:o.eq,own:o.own};
     var fw=+o.fw||14,fh=+o.fh||10;o.px=Math.max(.6,Math.min(fw-.6,VISIT.fp[0]+1.5));o.py=Math.max(.6,Math.min(fh-.6,VISIT.fp[1]+1.1));
     o.tut='done';if(o.g!=='m'&&o.g!=='f')o.g='f';o.fn=o.fn||VISIT.name||'Fazendeiro';o.fz=o.fz||'Fazenda';
@@ -12271,6 +12272,7 @@ function bootLoad(){
       if(i<list.length){setTimeout(s1,0);return}
       tiles.forEach(function(k){try{tileIconURL(k)}catch(e){}});
     }catch(e){}
+    if(window.__ICC){finish();return}
     s2();
   })();
   /* 2) monta cada aba da loja escondida (as imagens das roupas entram na fila) */
