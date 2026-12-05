@@ -1346,8 +1346,7 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 #mkroot .slot.sel{border-color:#2f7d3b;box-shadow:0 0 0 2px #2f7d3b}
 #mkroot .mkpb{background:#e0cda3}
 #mkroot .mkmsg{border-radius:12px}
-@media (max-width:980px){.mkl2{grid-template-columns:168px minmax(0,1fr)}.mkl2 #mkdet{grid-column:1/-1}}
-@media (max-width:760px){
+@media (max-width:759px){
   .mkl2{display:block}.mkl2 #mkdet{margin-top:10px}
   .mkfil{flex-direction:row;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}
   .mkfil>div{flex:1 1 140px;min-width:0}
@@ -1379,8 +1378,8 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 #mkroot .mkr .act small{display:inline;margin-left:5px;font-size:10.5px}
 #mkroot .mkr .act{white-space:nowrap}
 .mkopl{display:flex;flex-direction:column;gap:6px}
-@media (max-width:900px){.mknl{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.mknp .sgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#mkroot .mkbody{height:min(600px,calc(100vh - 170px))}}
+@media (max-width:759px){.mknl{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:759px){.mknp .sgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#mkroot .mkbody{height:min(600px,calc(100vh - 170px))}}
 
 /* ajustes finos: 6 linhas no Mercado, 4 em Nova ordem, sem barras de rolagem */
 .mkit{min-height:54px;padding:3px 8px}
@@ -1403,6 +1402,14 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 .mknp .mkbar{margin:0 0 5px}
 .mknp .mkpg{margin-top:4px}
 .mknp .mkpg button{height:32px}
+
+/* janela do Mercado: mesmo desenho em qualquer tela, escalado para caber; sem rebites */
+#modal.mkw .mbox::after{display:none!important}
+@media (min-width:760px){
+  #modal.mkw{overflow:hidden}
+  #modal.mkw .mbox{position:absolute;left:50%;top:50%;width:1100px;max-width:none;max-height:none;overflow:visible;transform:translate(-50%,-50%) scale(var(--mks,1));transform-origin:center center}
+  #mkroot .mkbody{height:556px}
+}
 </style>
 </head>
 <body>
@@ -11247,9 +11254,9 @@ function mkNovo(){
   var qq=(MK.q||'').trim().toLowerCase();
   var keys=mkAllKeys().filter(function(x){return (MK.cat==='a'||mkCatOf(x)===MK.cat)&&(!sell||((S.inv&&S.inv[x])||0)>0)&&(!qq||stockName(x).toLowerCase().indexOf(qq)>=0)});
   keys.sort(function(a,b){return stockName(a).localeCompare(stockName(b),'pt')});
-  var PS=innerWidth<=760?8:24,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
+  var PS=innerWidth<760?8:24,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
   var pk=keys.slice(MK.pg*PS,MK.pg*PS+PS);
-  left+=keys.length?'<div class="sgrid">'+pk.map(function(x){var inv=(S.inv&&S.inv[x])||0;return mkSlot(x,MK.fk===x?' sel':'',sell?inv:0,'Loja '+NF(mkRef(x)),innerWidth<=760?36:26)}).join('')+'</div>'+mkPgr(np):'<div class="mkemp">'+(sell?'Seu estoque está vazio nesta categoria. Colha plantas ou colete produtos dos animais para vender aqui.':'Nada encontrado.')+'</div>';
+  left+=keys.length?'<div class="sgrid">'+pk.map(function(x){var inv=(S.inv&&S.inv[x])||0;return mkSlot(x,MK.fk===x?' sel':'',sell?inv:0,'Loja '+NF(mkRef(x)),innerWidth<760?36:26)}).join('')+'</div>'+mkPgr(np):'<div class="mkemp">'+(sell?'Seu estoque está vazio nesta categoria. Colha plantas ou colete produtos dos animais para vender aqui.':'Nada encontrado.')+'</div>';
   var h='<div class="mknl"><div class="mknp">'+left+'</div><div class="mknf">';
   if(k&&(!sell||((S.inv&&S.inv[k])||0)>0||true)){
     var b=mkBand(k),as=mkBook(k,'sell').filter(function(o){return o.owner!=='me'}),bs=mkBook(k,'buy').filter(function(o){return o.owner!=='me'}),last=mkLast(k);
@@ -11295,7 +11302,7 @@ function mkOrders(){
   h+='<div class="mkbar"><button type="button" class="mkc'+(MK.osub==='a'?' on':'')+'" data-os="a">Ativas ('+act.length+'/'+mkMaxOrd()+')</button><button type="button" class="mkc'+(MK.osub==='h'?' on':'')+'" data-os="h">Histórico</button></div>';
   var list=MK.osub==='a'?act:hist;
   if(!list.length)h+='<div class="mkemp">'+(MK.osub==='a'?'Você não tem ordens ativas. Vá em <b>➕ Nova ordem</b> para listar um produto à venda ou pedir um para comprar.':'Ainda não há histórico.')+'</div>';
-  var OPS=innerWidth<=760?3:5,onp=Math.max(1,Math.ceil(list.length/OPS));MK.pg=Math.min(Math.max(0,MK.pg||0),onp-1);
+  var OPS=innerWidth<760?3:5,onp=Math.max(1,Math.ceil(list.length/OPS));MK.pg=Math.min(Math.max(0,MK.pg||0),onp-1);
   var olist=list.slice(MK.pg*OPS,MK.pg*OPS+OPS);
   olist.forEach(function(o){
     var sell=o.side==='sell',pct=Math.round(o.filled/o.qty*100),st='';
@@ -11318,6 +11325,14 @@ function mkRender(keep){
   showModal('',h,[]);var md=document.getElementById('modal');md.classList.add('w');md.classList.add('mkw');
   var mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
   mkBind();if(MK.tab==='n')mkFormUpd();
+  mkFit();if(!window.__mkfit){window.__mkfit=1;addEventListener('resize',mkFit)}
+}
+function mkFit(){
+  var md=document.getElementById('modal'),bx=md&&md.querySelector('.mbox');
+  if(!bx||!md.classList.contains('mkw'))return;
+  if(innerWidth<760){bx.style.removeProperty('--mks');return}
+  var h=bx.offsetHeight||605,sc=Math.min((innerWidth-24)/1100,(innerHeight-24)/h,1.6);
+  bx.style.setProperty('--mks',Math.max(.4,sc).toFixed(3));
 }
 function mkBind(){
   var R=document.getElementById('mkroot');
