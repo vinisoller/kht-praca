@@ -11254,7 +11254,7 @@ function mkNovo(){
   var qq=(MK.q||'').trim().toLowerCase();
   var keys=mkAllKeys().filter(function(x){return (MK.cat==='a'||mkCatOf(x)===MK.cat)&&(!sell||((S.inv&&S.inv[x])||0)>0)&&(!qq||stockName(x).toLowerCase().indexOf(qq)>=0)});
   keys.sort(function(a,b){return stockName(a).localeCompare(stockName(b),'pt')});
-  var PS=innerWidth<760?8:24,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
+  var PS=innerWidth<760?8:30,np=Math.max(1,Math.ceil(keys.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
   var pk=keys.slice(MK.pg*PS,MK.pg*PS+PS);
   left+=keys.length?'<div class="sgrid">'+pk.map(function(x){var inv=(S.inv&&S.inv[x])||0;return mkSlot(x,MK.fk===x?' sel':'',sell?inv:0,'Loja '+NF(mkRef(x)),innerWidth<760?36:26)}).join('')+'</div>'+mkPgr(np):'<div class="mkemp">'+(sell?'Seu estoque está vazio nesta categoria. Colha plantas ou colete produtos dos animais para vender aqui.':'Nada encontrado.')+'</div>';
   var h='<div class="mknl"><div class="mknp">'+left+'</div><div class="mknf">';
