@@ -12172,19 +12172,19 @@ function pzNpcAi(a,id,dt){
     if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=5+Math.random()*24,gy=4+Math.random()*19;if(!pzHit(gx,gy))go=[gx,gy]}}
     if(!go){ai.t=3;return}
     var p=pzPath(a.x,a.y,go[0],go[1]);if(!p){ai.t=2;return}
-    ai.path=p;ai.bi=bi;ai.m='walk';return;
+    ai.path=p;ai.bi=bi;ai.m='walk';ai.cx=a.x;ai.cy=a.y;return;
   }
   if(ai.m==='walk'){
     var wp=ai.path&&ai.path[0];if(!wp){ai.m='idle';ai.t=2;return}
-    var dx=wp.x-a.x,dy=wp.y-a.y,d=Math.hypot(dx,dy),sp=1.15*dt;
+    var dx=wp.x-ai.cx,dy=wp.y-ai.cy,d=Math.hypot(dx,dy),sp=1.15*dt;
     if(d<=sp||d<1e-6){
-      a.x=wp.x;a.y=wp.y;ai.path.shift();
+      ai.cx=wp.x;ai.cy=wp.y;ai.path.shift();
       if(!ai.path.length){
         if(ai.bi>=0){var b2=PZ.benches[ai.bi],y2=-(b2.r||0)*Math.PI/2;a.sit=ai.bi;a.tx=b2.x+.5+Math.sin(y2)*.03;a.ty=b2.y+.5+Math.cos(y2)*.03;ai.m='sit';ai.t=8+Math.random()*14;ai.ap=[wp.x,wp.y]}
         else{ai.m='idle';ai.t=2+Math.random()*5}
       }
-    }else{a.x+=dx/d*sp;a.y+=dy/d*sp}
-    if(ai.m==='walk'){a.tx=a.x;a.ty=a.y}
+    }else{ai.cx+=dx/d*sp;ai.cy+=dy/d*sp}
+    if(ai.m==='walk'){a.tx=ai.cx;a.ty=ai.cy}
     return;
   }
   if(ai.m==='sit'){ai.t-=dt;if(ai.t<=0){a.sit=-1;a.x=a.tx=ai.ap[0];a.y=a.ty=ai.ap[1];ai.m='idle';ai.t=2+Math.random()*4;ai.bi=-1}}
