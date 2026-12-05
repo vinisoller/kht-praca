@@ -1514,11 +1514,24 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var KHT=window.KHT={on:false,block:false,saved:function(){},settingsHtml:function(){return ''},bindSettings:function(){}};
 var tok='',rtok='',exp=0,user=null;
 
+/* ícones já desenhados ficam guardados no navegador (IndexedDB), por versão do jogo: as próximas aberturas, visitas e voltas não redesenham nada */
+function icOpen(){return new Promise(function(ok,no){try{var r=indexedDB.open('kht-icons',1);r.onupgradeneeded=function(){r.result.createObjectStore('c')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no()}}catch(e){no()}})}
+function icGet(k){return icOpen().then(function(db){return new Promise(function(ok){try{var q=db.transaction('c').objectStore('c').get(k);q.onsuccess=function(){ok(q.result||null)};q.onerror=function(){ok(null)}}catch(e){ok(null)}})})}
+window.__icPut=function(k,v){icOpen().then(function(db){try{var tx=db.transaction('c','readwrite'),st=tx.objectStore('c');st.clear();st.put(v,k)}catch(e){}},function(){})};
+function icKey(t){var h=2166136261>>>0,n=t.length,i;for(i=0;i<n;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'v'+n+'-'+h.toString(36)}
 function startGame(){
   var el=$('gamejs');if(!el)return;
   var bt=$('boot');if(bt)bt.style.display='';   /* mostra a barra de carregamento do jogo */
-  var s=document.createElement('script');s.text=el.textContent;document.body.appendChild(s);
-  var o=$('kauth');if(o)o.remove();
+  var done=false,run=function(){
+    if(done)return;done=true;
+    var s=document.createElement('script');s.text=el.textContent;document.body.appendChild(s);
+    var o=$('kauth');if(o)o.remove();
+  };
+  try{
+    window.__ICK=icKey(el.textContent);
+    icGet(window.__ICK).then(function(c){window.__ICC=c;run()},run);
+    setTimeout(run,1500);
+  }catch(e){run()}
 }
 if(!API){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startGame);else startGame();return}
 {var bt0=$('boot');if(bt0)bt0.style.display='none'}   /* esconde o carregando até a pessoa entrar */   /* sem servidor de contas (ex.: dentro do Claude): joga direto, como antes */
@@ -8689,6 +8702,11 @@ D.constr=D.galpao;
 
 /* ===== ícones voxel da interface (substituem os emojis; Koin e PKoin ficam como estavam) ===== */
 var VICU_C={};
+if(window.__ICC){try{var _c=window.__ICC;Object.assign(VXIC,_c.x||{});Object.assign(VICU_C,_c.u||{});Object.assign(TVI,_c.t||{})}catch(e){}}
+function icCount(){var n=0,k;for(k in VXIC)if(VXIC[k])n++;for(k in VICU_C)if(VICU_C[k])n++;for(k in TVI)if(TVI[k])n++;return n}
+var ICSV=icCount();
+function icSave(){try{var n=icCount();if(n<=ICSV||!window.__icPut||!window.__ICK)return;ICSV=n;var x={},u={},t={},k;for(k in VXIC)if(VXIC[k])x[k]=VXIC[k];for(k in VICU_C)if(VICU_C[k])u[k]=VICU_C[k];for(k in TVI)if(TVI[k])t[k]=TVI[k];window.__icPut(window.__ICK,{x:x,u:u,t:t})}catch(e){}}
+setInterval(icSave,8000);
 function VICU(n){
   if(n in VICU_C)return VICU_C[n];
   var u=null;try{var f=VIC.D[n];if(f){var fl=f.flat;u=vxIconRender(null,VIC.parts(f()),fl?28:45,fl?28:32.96)}}catch(e){u=null}
@@ -12230,9 +12248,10 @@ function bootLoad(){
   function finish(){
     if(fin)return;fin=true;BOOTING=false;
     try{TAB='plantas';SUB='todos';SHOPQ='';var q=document.getElementById('shopq');if(q)q.value='';var it=document.getElementById('items');if(it)it.innerHTML='';document.getElementById('shop').hidden=true}catch(e){}
-    set(1,'Pronto');el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520);
+    try{icSave()}catch(e){}set(1,'Pronto');el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},520);
   }
   if(navigator.webdriver&&!window.__forceBoot){finish();return}
+  if(VISIT&&!window.__forceBoot){finish();return}
   BOOTING=true;
   setTimeout(function(){if(!fin){finish()}},30000);
   var W1=.3,W2=.1,W3=.6;
