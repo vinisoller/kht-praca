@@ -1310,17 +1310,20 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
 .mkfil label.mkck{display:flex;align-items:center;gap:8px;font:700 13px "Baloo 2",sans-serif;cursor:pointer;line-height:1.15}
 .mkfil label.mkck input{width:18px;height:18px;accent-color:#2f7d3b;flex:none;margin:0}
 .mkclr{height:34px;border-radius:10px;border:2px solid #2e1b0e;background:#a56c3c;color:#fbf4e1;font:800 12px "Baloo 2",sans-serif;letter-spacing:.8px;cursor:pointer}
-.mkitl{display:flex;flex-direction:column;gap:6px;max-height:min(540px,62vh);overflow:auto;padding:1px}
-.mkit{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 10px;text-align:left;border-radius:13px;border:2px solid #c9ad7a;background:#fbf4e1;color:#3b2616;cursor:pointer;font-family:"Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mkitl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mkit{display:flex;align-items:center;gap:8px;min-height:62px;padding:4px 8px;text-align:left;border-radius:13px;border:2px solid #c9ad7a;background:#fbf4e1;color:#3b2616;cursor:pointer;font-family:"Baloo 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.12);min-width:0}
 .mkit.sel{border-color:#2f7d3b;background:#e3f1d6;box-shadow:0 0 0 2px #2f7d3b}
 .mkit.z{opacity:.55}
-.mkit .mki2{width:44px;height:44px;flex:none;border-radius:11px;background:#f1e4c3;border:2px solid #d3b887;display:grid;place-items:center;overflow:hidden}
+.mkit .mki2{width:42px;height:42px;flex:none;border-radius:11px;background:#f1e4c3;border:2px solid #d3b887;display:grid;place-items:center;overflow:hidden}
 .mkit .mkn2{flex:1;min-width:0;line-height:1.15}
-.mkit .mkn2 b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mkit .mkn2 small{font-size:11.5px;font-weight:700;color:#6b4a2a}
-.mkit .mkpx{text-align:right;line-height:1.1}
-.mkit .mkpx small{display:block;font-size:10px;font-weight:800;color:#6b4a2a;letter-spacing:.5px}
-.mkit .mkpx b{font-size:17px;font-weight:700;color:#8a5a00}
+.mkit .mkn2 b{display:block;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkit .mkn2 small{display:block;font-size:11px;font-weight:700;color:#6b4a2a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkit .mkn2 .mkpx{display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;color:#8a5a00;white-space:nowrap}
+.mkit .mkn2 .mkpx i{font-style:normal;font-size:10px;font-weight:800;color:#6b4a2a;margin-right:3px}
+.mkpg{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.mkpg button{width:46px;height:36px;border-radius:11px;border:3px solid #2e1b0e;background:linear-gradient(#b27a45,#95602f);color:#fbf4e1;font:800 18px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 2px 0 #2e1b0e}
+.mkpg button[disabled]{opacity:.4;cursor:default}
+.mkpg span{font:800 13px "Baloo 2",sans-serif;color:#6b4a2a;min-width:96px;text-align:center}
 #mkroot .mkd,#mkroot .mkf{background:#fbf4e1;border:3px solid #b99a6b;border-radius:16px;color:#3b2616}
 #mkroot .mkh b{font:600 20px "Baloo 2",sans-serif}
 #mkroot .mkh>:first-child{width:52px;height:52px;flex:none;border-radius:13px;background:#f1e4c3;border:2px solid #d3b887;display:grid;place-items:center}
@@ -1349,8 +1352,8 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
   .mkfil{flex-direction:row;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}
   .mkfil>div{flex:1 1 140px;min-width:0}
   .mkcats{flex-direction:row;flex-wrap:wrap}.mkcat{padding:0 12px;border-radius:17px}
-  .mkitl{max-height:none}
   #mkroot .mkttl{font-size:18px}
+  .mkit{padding:4px 6px;gap:6px}.mkit .mki2{width:36px;height:36px}.mkit .mkn2 .mkpx{font-size:14px}.mkit .mkn2 .mkpx i{display:none}
 }
 </style>
 </head>
@@ -11134,7 +11137,7 @@ function mkChips(){
   return h+'<input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar produto…" aria-label="Buscar produto"></div>';
 }
 function mkBrowse(){
-  var keys=mkAllKeys().filter(function(k){return MK.cat==='a'||mkCatOf(k)===MK.cat}),rows=[],pmin=+MK.pmin||0,pmax=+MK.pmax||0;
+  var qq=(MK.q||'').trim().toLowerCase(),keys=mkAllKeys().filter(function(k){return (MK.cat==='a'||mkCatOf(k)===MK.cat)&&(!qq||stockName(k).toLowerCase().indexOf(qq)>=0)}),rows=[],pmin=+MK.pmin||0,pmax=+MK.pmax||0;
   keys.forEach(function(k){
     var as=mkBook(k,'sell').filter(function(o){return o.owner!=='me'}),bs=mkBook(k,'buy').filter(function(o){return o.owner!=='me'});
     if(!as.length&&!bs.length&&!MK.all)return;
@@ -11151,23 +11154,24 @@ function mkBrowse(){
     if(so==='u')return y.u-x.u;
     return stockName(x.k).localeCompare(stockName(y.k),'pt');
   });
-  var gh='';
+  var PS=12,np=Math.max(1,Math.ceil(rows.length/PS));MK.pg=Math.min(Math.max(0,MK.pg||0),np-1);
+  var gh='',tot=rows.length;rows=rows.slice(MK.pg*PS,MK.pg*PS+PS);
   rows.forEach(function(r){
-    gh+='<button type="button" class="mkit mks'+(MK.sel===r.k?' sel':'')+((!r.na&&!r.nb)?' z':'')+'" data-k="'+r.k+'" data-n="'+esc(stockName(r.k).toLowerCase())+'"><span class="mki2">'+stockIcon(r.k,36)+'</span><span class="mkn2"><b>'+esc(stockName(r.k))+'</b><small>'+(r.na?r.na+' anúncio'+(r.na>1?'s':'')+' · '+NF(r.u)+' un.':(r.nb?'só pedidos de compra':'sem ofertas'))+'</small></span><span class="mkpx">'+(r.low?'<small>A PARTIR DE</small><b>🪙 '+NF(r.low)+'</b>':(r.bid?'<small>PROCURAM</small><b>🪙 '+NF(r.bid)+'</b>':'<b>—</b>'))+'</span></button>';
+    gh+='<button type="button" class="mkit mks'+(MK.sel===r.k?' sel':'')+((!r.na&&!r.nb)?' z':'')+'" data-k="'+r.k+'" data-n="'+esc(stockName(r.k).toLowerCase())+'"><span class="mki2">'+stockIcon(r.k,36)+'</span><span class="mkn2"><b>'+esc(stockName(r.k))+'</b><small>'+(r.na?r.na+' anúncio'+(r.na>1?'s':'')+' · '+NF(r.u)+' un.':(r.nb?'só pedidos de compra':'sem ofertas'))+'</small><span class="mkpx">'+(r.low?'🪙 '+NF(r.low):(r.bid?'<i>PROCURAM</i>🪙 '+NF(r.bid):'—'))+'</span></span></button>';
   });
   var C=[['a','Tudo'],['p','🌱 Plantas'],['n','🐾 Animais'],['r','🍞 Processados']],ch='';
   C.forEach(function(c){ch+='<button type="button" class="mkcat'+(MK.cat===c[0]?' on':'')+'" data-mc="'+c[0]+'">'+c[1]+'</button>'});
   var SO=[['n','Nome (A–Z)'],['p','Menor preço'],['h','Maior preço'],['u','Mais unidades']],so2='';
   SO.forEach(function(o){so2+='<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>'});
   var h='<div class="mkl2"><div class="mkfil">'
-    +'<div><input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar produto…" aria-label="Buscar produto"></div>'
+    +'<div><input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar produto…" aria-label="Buscar produto" value="'+esc(MK.q||'')+'"></div>'
     +'<div><h4>CATEGORIA</h4><div class="mkcats">'+ch+'</div></div>'
     +'<div><h4>PREÇO (UN.)</h4><div class="mkpr"><input id="mkpmin" type="number" min="0" placeholder="mín" aria-label="Preço mínimo" value="'+(MK.pmin||'')+'"><span>–</span><input id="mkpmax" type="number" min="0" placeholder="máx" aria-label="Preço máximo" value="'+(MK.pmax||'')+'"></div></div>'
     +'<div><h4>ORDENAR POR</h4><select id="mksort" aria-label="Ordenar por">'+so2+'</select></div>'
     +'<div><h4>MOSTRAR</h4><label class="mkck"><input type="checkbox" id="mkaff"'+(MK.afford?' checked':'')+'>Só o que posso pagar</label><label class="mkck" style="margin-top:7px"><input type="checkbox" data-mall="1"'+(MK.all?' checked':'')+'>Itens sem ofertas</label></div>'
     +'<button type="button" class="mkclr" data-mclr="1">LIMPAR FILTROS</button>'
     +'</div>'
-    +'<div id="mkgrid"><div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>'+rows.length+' ite'+(rows.length===1?'m':'ns')+'</span><span style="font-weight:700;opacity:.85">preço = menor oferta</span></div>'+(rows.length?'<div class="mkitl">'+gh+'</div>':'<div class="mkemp">Nenhuma oferta com esses filtros agora. Que tal criar uma ordem?</div>')+'</div>'
+    +'<div id="mkgrid"><div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>'+tot+' ite'+(tot===1?'m':'ns')+'</span><span style="font-weight:700;opacity:.85">preço = menor oferta</span></div>'+(tot?'<div class="mkitl">'+gh+'</div>'+(np>1?'<div class="mkpg"><button type="button" data-pg="-1" aria-label="Página anterior"'+(MK.pg<=0?' disabled':'')+'>◀</button><span>Página '+(MK.pg+1)+' de '+np+'</span><button type="button" data-pg="1" aria-label="Próxima página"'+(MK.pg>=np-1?' disabled':'')+'>▶</button></div>':''):'<div class="mkemp">Nenhuma oferta com esses filtros agora. Que tal criar uma ordem?</div>')+'</div>'
     +'<div id="mkdet">'+(MK.sel?mkDetail(MK.sel):'<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">🏪</div><b>Escolha um produto</b><br><small>Veja quem está vendendo e quem quer comprar, e feche negócio com outros jogadores.</small></div>')+'</div></div>';
   return h;
 }
@@ -11263,16 +11267,19 @@ function mkBind(){
   var R=document.getElementById('mkroot');
   function all(sel,fn){[].forEach.call(R.querySelectorAll(sel),fn)}
   all('[data-mt]',function(b){b.onclick=function(){MK.tab=b.getAttribute('data-mt');MK.msg='';MK.cat='a';mkRender()}});
-  all('[data-mc]',function(b){b.onclick=function(){MK.cat=b.getAttribute('data-mc');mkRender(true)}});
-  all('[data-mall]',function(b){b.onclick=function(){MK.all=!MK.all;mkRender(true)}});
-  all('[data-mclr]',function(b){b.onclick=function(){MK.pmin='';MK.pmax='';MK.afford=0;MK.all=false;MK.cat='a';MK.sort='n';mkRender(true)}});
+  all('[data-mc]',function(b){b.onclick=function(){MK.cat=b.getAttribute('data-mc');MK.pg=0;mkRender(true)}});
+  all('[data-mall]',function(b){b.onclick=function(){MK.all=!MK.all;MK.pg=0;mkRender(true)}});
+  all('[data-pg]',function(b){b.onclick=function(){MK.pg=Math.max(0,(MK.pg||0)+(+b.getAttribute('data-pg')));mkRender(true)}});
+  all('[data-mclr]',function(b){b.onclick=function(){MK.pg=0;MK.q='';MK.pmin='';MK.pmax='';MK.afford=0;MK.all=false;MK.cat='a';MK.sort='n';mkRender(true)}});
   var fpm=document.getElementById('mkpmin'),fpx=document.getElementById('mkpmax'),faf=document.getElementById('mkaff'),fso=document.getElementById('mksort');
-  if(fpm)fpm.onchange=function(){MK.pmin=Math.max(0,Math.floor(+fpm.value||0))||'';mkRender(true)};
-  if(fpx)fpx.onchange=function(){MK.pmax=Math.max(0,Math.floor(+fpx.value||0))||'';mkRender(true)};
-  if(faf)faf.onchange=function(){MK.afford=faf.checked?1:0;mkRender(true)};
-  if(fso)fso.onchange=function(){MK.sort=fso.value;mkRender(true)};
+  if(fpm)fpm.onchange=function(){MK.pg=0;MK.pmin=Math.max(0,Math.floor(+fpm.value||0))||'';mkRender(true)};
+  if(fpx)fpx.onchange=function(){MK.pg=0;MK.pmax=Math.max(0,Math.floor(+fpx.value||0))||'';mkRender(true)};
+  if(faf)faf.onchange=function(){MK.pg=0;MK.afford=faf.checked?1:0;mkRender(true)};
+  var fsq=document.getElementById('mkq');
+  if(fsq&&MK.tab==='m')fsq.oninput=function(){MK.q=fsq.value;MK.pg=0;mkRender(true);var n=document.getElementById('mkq');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}};
+  if(fso)fso.onchange=function(){MK.pg=0;MK.sort=fso.value;mkRender(true)};
   all('[data-os]',function(b){b.onclick=function(){MK.osub=b.getAttribute('data-os');mkRender(true)}});
-  var q=document.getElementById('mkq');if(q)q.oninput=function(){var v=q.value.trim().toLowerCase();all('.mks',function(b){b.style.display=(!v||b.getAttribute('data-n').indexOf(v)>=0)?'':'none'})};
+  var q=document.getElementById('mkq');if(q&&MK.tab!=='m')q.oninput=function(){var v=q.value.trim().toLowerCase();all('.mks',function(b){b.style.display=(!v||b.getAttribute('data-n').indexOf(v)>=0)?'':'none'})};
   all('.mks',function(b){b.onclick=function(){var k=b.getAttribute('data-k');MK.msg='';
     if(MK.tab==='m'){MK.sel=k;MK.dq=1;mkRender(true);if(innerWidth<=760){var d=document.getElementById('mkdet');if(d&&d.scrollIntoView)d.scrollIntoView({block:'nearest'})}}
     else{mkFormInit(k,MK.side);mkRender(true);var f=document.getElementById('mkform');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'})}}});
