@@ -12650,6 +12650,33 @@ function frLoad(){
 }
 function frAgo(iso){if(!iso)return '';var m=Math.max(0,(Date.now()-new Date(iso).getTime())/60000);return m<6?'ativo agora':m<60?'ativo há '+Math.round(m)+' min':m<1440?'ativo há '+Math.round(m/60)+' h':'ativo há '+Math.round(m/1440)+' d'}
 function frMsg(t,bad){var e=document.getElementById('frmsg');if(e){e.textContent=t;e.className=bad?'bad':''}}
+function pfView(o){
+  var back=o.back;
+  showModal('👤 Perfil','<div class="frempty">Carregando perfil…</div>',[{t:'Fechar',f:function(){}}]);
+  KHT.rpc('kht_profile',{p_code:o.code||null,p_uid:o.uid||null}).then(function(r){
+    var j=r&&r.j;
+    if(!r.ok||!j||!j.ok){showModal('👤 Perfil','<div class="frempty">'+(r.ok?'Perfil não encontrado.':'Não foi possível carregar o perfil agora.')+'</div>',[{t:'Fechar',f:function(){}}]);return}
+    var L=j.look&&typeof j.look==='object'?j.look:null,img='',st=j.st||{},h='';
+    try{if(L){var g=L.g==='m'?'m':'f';img='<img src="'+snapX(g,pzEqs(L.eq),2,0,pzHRs(L.hr,g))+'" alt="" style="'+snapSt()+'">'}}catch(e){}
+    var lv=1,x=+j.xp||0;while(x>=need(lv)){x-=need(lv);lv++}
+    var xpp=Math.min(100,x/need(lv)*100);
+    /* conquistas do outro jogador: troca temporariamente os dados lidos por achList */
+    var bk={pr:S.pr,st:S.st,ach:S.ach},E=[];
+    try{S.pr=j.pr||{};S.st=st;S.ach=j.ach||{};
+      achList().forEach(function(a){var q=achState(a);if(q.r>0)E.push({a:a,r:q.r,n:q.n})});
+    }catch(e){}finally{S.pr=bk.pr;S.st=bk.st;S.ach=bk.ach}
+    function c(i,l,v,pc){return '<div class="stc"><i>'+i+'</i><span>'+l+'</span><b>'+v+'</b>'+(pc!=null?'<div class="sbr"><s style="width:'+pc+'%"></s></div>':'')+'</div>'}
+    h+='<div class="pf2"><div class="p2av"><div class="p2pl">'+img+'</div><em>Nível '+lv+'</em></div><div class="p2in"><div class="p2n">'+esc(j.name||'Fazendeiro')+'</div><div class="p2c"><span>🏡 '+esc(j.fz||'—')+'</span></div><div class="p2x"><div class="p2b"><i style="width:'+xpp+'%"></i><span>'+NF(x)+' / '+NF(need(lv))+' XP</span></div></div></div></div>';
+    h+='<div class="stg">'+c('⏱️','Tempo de jogo',fmtTime(st.time||0))+c('🌱','Plantações colhidas',NF(st.harv||0))+c('🥚','Produtos coletados',NF(st.prod||0))+c('🪙','Koins ganhos',NF(st.earned||0))+c('💸','Koins gastos',NF(st.spent||0))+c('🗺️','Expansões',(+j.exp||0)+' de '+MAXEXP,Math.min(100,(+j.exp||0)/MAXEXP*100))+'</div>';
+    var fav=(Array.isArray(j.fav)?j.fav:[]).slice(0,5),fh='';
+    fav.forEach(function(k){var e=E.filter(function(z){return z.a.k===k})[0];if(e){var t=e.r-1;fh+='<div class="fvs" style="cursor:default">'+badgeH(t,e.a.ic,52,false)+'<small>'+esc(e.a.names[t])+'</small></div>'}});
+    h+='<div class="pfh pfc">⭐ Insígnias em destaque</div>'+(fh?'<div class="fvg">'+fh+'</div>':'<div class="frempty">Nenhuma insígnia em destaque.</div>');
+    E.sort(function(p,q){return q.r-p.r});
+    h+='<div class="pfh pfc">🏆 Conquistas ('+E.length+')</div>'+(E.length?'<div class="bgg">'+E.map(function(e){var t=e.r-1;return '<div class="bgc" style="cursor:default" title="'+esc(e.a.names[t])+' · '+TIERS[t].n+'">'+badgeH(t,e.a.ic,52,false)+esc(e.a.names[t])+'<br><span style="opacity:.75;font-weight:600">'+TIERS[t].n+'</span></div>'}).join('')+'</div>':'<div class="frempty">Ainda sem conquistas.</div>');
+    var btns=[];if(back)btns.push({t:'Voltar',f:function(){frOpen('l')}});btns.push({t:'Fechar',f:function(){}});
+    showModal('',h,btns);document.getElementById('modal').classList.add('w');
+  });
+}
 function frOpen(tab){if(!frOn())return;FR.tab=tab||FR.tab||'l';frRender();frLoad();frMe()}
 function frRender(){
   var inN=FR.list.filter(function(f){return f.st==='in'}).length,h='';
@@ -12663,7 +12690,7 @@ function frRender(){
     h+=ins.length?ins.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+' · quer ser seu amigo</small></div><button data-ok="'+f.id+'">✔ Aceitar</button><button class="no" data-no="'+f.id+'" title="Recusar">✖</button></div>'}).join(''):'<div class="frempty">Nenhum pedido por enquanto.</div>';
   }else{
     var fs=FR.list.filter(function(f){return f.st==='friend'}),os=FR.list.filter(function(f){return f.st==='out'});
-    h+=fs.length?fs.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+(f.seen?' · '+frAgo(f.seen):'')+'</small></div><button data-visit="'+esc(f.uid)+'">🏡 Visitar</button><button class="no" data-rm="'+f.id+'" title="Remover amigo">✖</button></div>'}).join(''):'<div class="frempty">'+(FR.ok?'Você ainda não tem amigos.<br>Use a aba <b>➕ Adicionar</b> com o código de um amigo.':'Carregando…')+'</div>';
+    h+=fs.length?fs.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+(f.seen?' · '+frAgo(f.seen):'')+'</small></div><button data-prof="'+esc(f.uid)+'" title="Ver perfil">👤</button><button data-visit="'+esc(f.uid)+'">🏡 Visitar</button><button class="no" data-rm="'+f.id+'" title="Remover amigo">✖</button></div>'}).join(''):'<div class="frempty">'+(FR.ok?'Você ainda não tem amigos.<br>Use a aba <b>➕ Adicionar</b> com o código de um amigo.':'Carregando…')+'</div>';
     if(os.length)h+='<div class="sgh">Pedidos enviados</div>'+os.map(function(f){return '<div class="frr"><div class="fa">⏳</div><div class="fi"><b>'+esc(f.name)+'</b><small>Aguardando resposta</small></div><button class="no" data-rm="'+f.id+'" title="Cancelar pedido">✖</button></div>'}).join('');
   }
   var sc=document.getElementById('mb').scrollTop,again=frShown();
@@ -12674,6 +12701,7 @@ function frRender(){
     var d=b.dataset;
     if(d.ft){FR.tab=d.ft;FR.conf=0;frRender();return}
     if(d.visit){frVisit(d.visit);return}
+    if(d.prof){pfView({uid:d.prof,back:1});return}
     if(d.ok||d.no){b.disabled=true;KHT.rpc('kht_respond',{p_id:+(d.ok||d.no),p_accept:!!d.ok}).then(function(){frLoad()});return}
     if(d.rm){
       if(FR.conf!==d.rm){FR.conf=d.rm;b.textContent='Remover?';b.className='dn';setTimeout(function(){if(FR.conf===d.rm&&frShown()){FR.conf=0;frRender()}},3500);return}
@@ -12719,6 +12747,7 @@ function pzCard(a){
     else if(f.st==='out')h+='<button disabled>⏳ Pedido enviado</button>';
     else h+='<button data-pa="ok">✔ Aceitar pedido</button>';
   }else if(frOn())h+='<small>Este jogador está jogando sem conta.</small>';
+  if(frOn()&&a.fr)h+='<button data-pa="perf">👤 Ver perfil</button>';
   h+='<button class="no" data-pa="x">Fechar</button>';
   c.innerHTML=h;c.style.display='block';
   var s=w2s(a.x,(a.h||1.9)+.3,a.y),w=c.offsetWidth,hh=c.offsetHeight;
@@ -12726,6 +12755,7 @@ function pzCard(a){
   c.onclick=function(e){
     var b=e.target.closest?e.target.closest('button'):null;if(!b||!b.dataset.pa)return;var k=b.dataset.pa;
     if(k==='x'){pzCardClose();return}
+    if(k==='perf'){pzCardClose();pfView({code:a.fr});return}
     if(k==='visit'){frVisit(f.uid);return}
     if(k==='ok'){b.disabled=true;KHT.rpc('kht_respond',{p_id:f.id,p_accept:true}).then(function(){pzLog('sys',null,'Você e '+f.name+' agora são amigos.');frLoad();pzCardClose()});return}
     if(k==='add'){b.disabled=true;frAdd(a.fr).then(function(t){pzLog('sys',null,t.t);pzCardClose()})}
@@ -12737,6 +12767,7 @@ if(VISIT){
   var vsb=document.getElementById('vsbar');vsb.textContent='🏡 '+(S.fz||'Fazenda');
   var vsm=document.createElement('small');vsm.textContent='de '+(VISIT.name||S.fn||'um amigo')+' · Nível '+(VISIT.lvl||1)+' · passear e conversar';vsb.appendChild(vsm);var vss=document.createElement('small');vss.id='vsst';vss.textContent='Conectando…';vsb.appendChild(vss);
   document.getElementById('vsout').onclick=function(){KHT.endVisit()};
+  (function(){var pb=document.createElement('button');pb.id='vspf';pb.textContent='👤 Perfil';pb.style.cssText='margin-left:8px;border:0;border-radius:10px;background:#5cb82e;color:#fff;font:800 13px "Baloo 2",sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 3px 0 #3d8a1c';pb.onclick=function(e){e.stopPropagation();pfView({uid:VISIT.uid})};vsb.appendChild(pb)})();
   setTimeout(function(){try{fmSync()}catch(e){reportErr(e)}},600);
 }else if(frOn()){
   var frb=document.getElementById('frbtn');frb.hidden=false;frb.onclick=function(){frOpen('l')};
