@@ -1651,6 +1651,38 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.gw #claimall{padding:5px 10px!important;font-size:14px!important;min-height:0}
 .gpw{align-items:flex-start}
 .gpw>.fzar{align-self:center}
+
+/* ===== Loja padronizada: mesma janela em todas as abas (900×760 ajustada à tela), grade medida pelo conteúdo, setas no estilo dos outros menus ===== */
+#shop,#shop.shw{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:var(--shw,720px)!important;height:var(--shh,728px)!important;max-width:none!important;max-height:none!important;margin:0!important;transform:translate(-50%,-50%) scale(var(--shs,1))!important;padding:10px!important;box-sizing:border-box}
+#shop .shs{flex:0 0 142px!important;gap:3px!important;padding:2px 3px 2px 2px!important}
+#shop.shn .shs{flex-basis:118px!important}
+#shop .shs .tab{height:28px;min-height:0!important;padding:0 6px!important;font-size:12.5px!important;box-sizing:border-box;flex:none;align-items:center}
+#shop .shs .tab.sub{height:26px;min-height:0!important;font-size:11px!important;padding:0 4px!important}
+#shop .shs .tab.sub span{min-width:0}
+#shop #items.pgd.pgd5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#shop #items.pgd,#shop #items.pgd.rop{padding:4px 40px!important}
+#shop.shn #items.pgd,#shop.shn #items.pgd.rop{padding:4px 32px!important}
+#shop.shw #items.pgd.rop{--rpw:164px}
+#shop.shw #items.pgd.rop.pgd3{--rpw:150px;grid-template-columns:var(--rpw,150px) repeat(3,minmax(0,1fr))!important}
+#shop .pgb{color:#ffe9b0}
+#shop .pgb span{opacity:1}
+#shop .pgn{width:34px!important;height:70px!important;border-radius:12px!important;border:3px solid #2e1b0e!important;background:linear-gradient(#b27a45,#95602f)!important;color:#fbf4e1!important;font:800 24px "Baloo 2",sans-serif!important;box-shadow:0 2px 0 #2e1b0e!important;padding:0 0 3px!important;line-height:1}
+#shop .pgn:active{transform:translateY(calc(-50% + 1px))!important;box-shadow:0 1px 0 #2e1b0e!important}
+#shop .pgn:disabled{opacity:.35;box-shadow:0 2px 0 #2e1b0e!important}
+#shop #pgl{left:2px!important}#shop #pgr{right:2px!important}
+#shop.shn .pgn{width:28px!important;height:56px!important;font-size:20px!important}
+#shop .sc{overflow:hidden}
+#shop #items .sc.pl2.rpc{padding:26px 6px 6px!important;gap:2px}
+#shop #items .sc.pl2.rpc .ic{width:100%!important;height:62px!important;min-height:0!important;border-radius:12px!important}
+#shop #items .sc.pl2.rpc .ic img,#shop #items .sc.pl2.rpc .ic canvas{height:58px!important;width:auto!important;max-width:100%!important;max-height:58px!important;object-fit:contain;image-rendering:auto}
+#shop #items .sc.pl2.rpc h3{min-height:26px!important;font-size:12.5px!important}
+#shop #items .sc.pl2.rpc .pst{min-height:0;font-size:10px;margin:0}
+#shop #items .sc.pl2.rpc .pr{margin-top:auto!important}
+#shop .sc.rpc .cbw{flex-direction:row;gap:4px}
+#shop .sc.rpc .tryb{flex:0 0 36px;width:36px;height:28px;padding:0;font-size:0;line-height:1;display:grid;place-items:center}
+#shop .sc.rpc .tryb::before{content:"\1F441";font-size:15px}
+#shop .sc.rpc .tryb.on::before{content:"\2713";font-size:16px;font-weight:900}
+#shop .sc.rpc .cbw .buy{flex:1;min-width:0;padding-left:2px;padding-right:2px;font-size:13px}
 </style>
 </head>
 <body>
@@ -9886,6 +9918,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:111,d:'06/12/2026',t:['Loja padronizada: todas as abas (inclusive Roupas) agora abrem na mesma janela, com os cartões completos (o botão fica dentro do cartão) e a troca de página por setas no mesmo estilo dos outros menus. Os cartões de roupas ganharam o mesmo visual das outras abas. Na Coleção as setas laterais não aparecem mais ao rolar.']},
  {v:110,d:'06/12/2026',t:['Janelas padronizadas: todos os menus agora têm o mesmo tamanho das missões de pesca (ajustado à tela) e, no lugar da barra de rolagem, as listas passam de página com setas ao lado (conquistas e insígnias em grade, com mais linhas por página). O check-in cabe inteiro na tela e a aba Missões ficou mais bonita, com cartões por NPC, barra de progresso e recompensas.','Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
  {v:108,d:'06/12/2026',t:['Peixaria renovada: agora ela tem 3 níveis visuais em blocos (banca, casinha e mercado com roda d\'água), com toldo listrado, lanternas que brilham à noite, fumaça nas chaminés, bandeira ao vento, peixe pendurado, brilho no gelo e até um peixe pulando do barril. As animações seguem a opção Construções animadas.']},
  {v:107,d:'05/12/2026',t:['Lago de pesca ganhou 3 níveis: o lago cresce a cada melhoria (5×4, 6×5, 7×6), guarda 10, 20 e 30 peixes e fica mais bonito, com cachoeiras, cais, telhado e lanterna. Melhorar custa 6.500 Koins (nível 16) e 14.300 Koins (nível 24).','Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
@@ -10651,7 +10684,7 @@ function gwInit(){
   var mb=document.getElementById('mb');if(!mb||GWO)return;
   GWO=new MutationObserver(function(){gwPage()});GWO.observe(mb,{childList:true});
 }
-var SAS='#modal #mb,#shop #items,#menu #seeds,#shop .shs,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf',SAM=new Map();
+var SAS='#modal #mb,#menu #seeds,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf',SAM=new Map();
 function saStep(el,c){var v=c==='sp'||c==='sn',k=v?el.clientHeight:el.clientWidth,d=(c==='sp'||c==='sl'?-1:1)*Math.max(40,k*.9);try{el.scrollBy({top:v?d:0,left:v?0:d,behavior:'smooth'})}catch(e){if(v)el.scrollTop+=d;else el.scrollLeft+=d}}
 function saMake(el){
   var o={el:el,b:{}},host=document.querySelector('main')||document.body,mo=!!el.closest('#modal');
@@ -10661,9 +10694,15 @@ function saMake(el){
   var i=document.createElement('div');i.className='sai'+(mo?' mo':'');host.appendChild(i);o.i=i;
   return o;
 }
+function saCalc(el){
+  var vo=false,ho=false;
+  if(el.getClientRects().length>0&&!el.closest('[hidden]')){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
+  if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2'))){vo=false;ho=false}
+  return [vo,ho];
+}
 function saPlace(o,vo,ho){
   var el=o.el,r=el.getBoundingClientRect(),b=o.b,rs=function(x,on){x.style.display=on?'block':'none'};
-  if(vo===undefined){vo=el.scrollHeight>el.clientHeight+2;ho=el.scrollWidth>el.clientWidth+2}
+  if(vo===undefined){var q=saCalc(el);vo=q[0];ho=q[1]}
   rs(b.sp,vo);rs(b.sn,vo);rs(o.i,vo);rs(b.sl,ho);rs(b.sr,ho);
   if(vo){var cy=(r.top+r.height/2-32)+'px',np=Math.max(1,Math.ceil(el.scrollHeight/el.clientHeight)),pg=Math.min(np-1,Math.floor((el.scrollTop+el.clientHeight/2)/el.clientHeight));
     b.sp.style.left=(r.left+3)+'px';b.sn.style.left=(r.right-33)+'px';b.sp.style.top=b.sn.style.top=cy;
@@ -10674,9 +10713,7 @@ function saPlace(o,vo,ho){
 function saTick(){
   var els=document.querySelectorAll(SAS),seen=new Set(),i;
   for(i=0;i<els.length;i++){
-    var el=els[i],o=SAM.get(el),vis=el.getClientRects().length>0&&!el.closest('[hidden]'),vo=false,ho=false;seen.add(el);
-    if(vis){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
-    if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2'))){vo=false;ho=false}
+    var el=els[i],o=SAM.get(el),q=saCalc(el),vo=q[0],ho=q[1];seen.add(el);
     el.classList.toggle('sa-pad',vo);
     if(!o){if(!vo&&!ho)continue;o=saMake(el);SAM.set(el,o)}
     saPlace(o,vo,ho);
@@ -11250,14 +11287,23 @@ function setCards(gg,L,card){
 }
 
 
+
+function shopFit(){
+  var s=document.getElementById('shop');if(!s)return;
+  var vw=Math.max(200,innerWidth-16),vh=Math.max(200,innerHeight-16),sc=Math.max(.8,Math.min(1,vh/760)),W=Math.min(900,vw/sc),H=Math.min(760,vh/sc);
+  if(W<vw/sc&&vw<W*sc)sc=vw/W;
+  s.style.setProperty('--shw',Math.floor(W)+'px');s.style.setProperty('--shh',Math.floor(H)+'px');s.style.setProperty('--shs',sc.toFixed(3));
+  s.classList.toggle('shn',W<700);
+}
+addEventListener('resize',shopFit);
 var SHPG={key:'',p:0,pages:[]};
 function rptToggle(slot,id){window.RPTRY=window.RPTRY||{};if(window.RPTRY[slot]===id)delete window.RPTRY[slot];else window.RPTRY[slot]=id;shopUI()}
 function shopPg(){
   var el=document.getElementById('items'),shp=el.parentNode,bar=document.getElementById('pgbar'),pl=document.getElementById('pgl'),pr=document.getElementById('pgr');
   if(!bar){
     bar=document.createElement('div');bar.id='pgbar';bar.className='pgb';bar.hidden=true;shp.appendChild(bar);
-    pl=document.createElement('button');pl.id='pgl';pl.className='pgn';pl.type='button';pl.textContent='◀';pl.setAttribute('aria-label','Página anterior');shp.appendChild(pl);
-    pr=document.createElement('button');pr.id='pgr';pr.className='pgn';pr.type='button';pr.textContent='▶';pr.setAttribute('aria-label','Próxima página');shp.appendChild(pr);
+    pl=document.createElement('button');pl.id='pgl';pl.className='pgn';pl.type='button';pl.textContent='‹';pl.setAttribute('aria-label','Página anterior');shp.appendChild(pl);
+    pr=document.createElement('button');pr.id='pgr';pr.className='pgn';pr.type='button';pr.textContent='›';pr.setAttribute('aria-label','Próxima página');shp.appendChild(pr);
     pl.onclick=function(){shopGo(SHPG.p-1)};pr.onclick=function(){shopGo(SHPG.p+1)};
     var tx=0,ty=0;
     el.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
@@ -11268,7 +11314,7 @@ function shopPg(){
   var hpg=el.classList.contains('hpg');
   if(TAB==='roupas'&&!hpg&&(!rop||el.clientWidth<520)){el.classList.remove('rop');var _pv=el.querySelector('.rpv');if(_pv){_pv.style.gridColumn='1/-1';_pv.style.gridRow=''}return}
   bar.hidden=false;bar.style.visibility='hidden';bar.textContent='\u00a0';
-  el.classList.add('pgd');var NC=(rop||el.clientWidth>=420)?4:2;el.classList.toggle('pgd2',NC===2);
+  var NC=rop?(el.clientWidth>=700?4:3):(hpg?(el.clientWidth>=420?4:2):(el.clientWidth>=600?5:(el.clientWidth>=420?4:2)));el.classList.add('pgd');el.classList.toggle('pgd2',NC===2);el.classList.toggle('pgd5',NC===5);el.classList.toggle('pgd3',!!rop&&NC===3);
   var pvn=rop?el.querySelector('.rpv'):null;
   var nodes=Array.prototype.slice.call(el.children).filter(function(n){if(n===pvn)return false;if(hpg&&!n.classList.contains('hcell'))return false;if(n.classList.contains('shh')&&!n.style.opacity){n.style.display='none';return false}return true});
   var gp=8,avail=el.clientHeight-8,R=3,rowH=0;
@@ -11277,7 +11323,7 @@ function shopPg(){
     if(hpg){bandH=avail>=560?112:92;cellsAvail=avail-bandH-titH-2*gp;R=cellsAvail>=3*96+2*gp?3:2;rowH=(cellsAvail-(R-1)*gp)/R;
       var cw0=(el.clientWidth-(NC===4?60:60)-(NC-1)*gp)/NC;
       while(R<4&&rowH>cw0*1.3&&cellsAvail>=(R+1)*96+R*gp){R++;rowH=(cellsAvail-(R-1)*gp)/R}}
-    else{R=avail>=3*196+2*gp?3:2;rowH=(avail-(R-1)*gp)/R}
+    else{var mh=0;nodes.forEach(function(n){n.style.alignSelf='start'});nodes.forEach(function(n){if(!n.style.opacity)mh=Math.max(mh,n.offsetHeight)});nodes.forEach(function(n){n.style.alignSelf=''});var R0=Math.floor((avail+gp)/(mh+gp)),R1=Math.floor((avail+gp)/(mh*.85+gp));R=mh>0?Math.max(1,Math.min(4,R1>R0?R1:R0)):2;rowH=(avail-(R-1)*gp)/R}
   }
   var pages=[],k;SHPG.titles=null;
   if(hpg){
@@ -11292,7 +11338,7 @@ function shopPg(){
   }else if(rowH){
     el.style.gridTemplateRows='repeat('+R+',minmax(0,'+rowH+'px))';
     var mx=0;nodes.forEach(function(n){if(!n.style.opacity){n.style.alignSelf='stretch';mx=Math.max(mx,n.scrollHeight)}});
-    var z=mx>rowH?Math.max(.72,rowH/mx):1;
+    var z=mx>rowH+1?Math.max(.6,rowH/mx):1;
     if(z<1)nodes.forEach(function(n){n.style.zoom=z});
   }else el.style.gridTemplateRows='';
   SHPG.pages=pages;var key=TAB+'|'+SUB+'|'+SHOPQ+'|'+SHOPF;if(key!==SHPG.key){SHPG.key=key;SHPG.p=0}
@@ -11314,6 +11360,7 @@ function shopGo(p,keep){
   }
 }
 function shopUI(){
+  shopFit();
   var tb=document.getElementById('tabs'),sb=document.getElementById('subtabs'),el=document.getElementById('items'),L=level().l;
   tb.innerHTML='';sb.innerHTML='';el.innerHTML='';el.classList.toggle('setg',TAB==='roupas'&&SUB==='conjuntos');el.classList.remove('rop');el.classList.remove('hpg');document.getElementById('shop').classList.toggle('shw',TAB==='roupas'&&SUB!=='cabelo'&&SUB!=='rosto'&&SUB!=='conjuntos');
   TABS.forEach(function(t){var b=document.createElement('button');b.className='tab'+(t[0]===TAB?' on':'');b.textContent=t[1];b.onclick=function(){TAB=t[0];SUB='todos';SHOPQ='';document.getElementById('shopq').value='';shopUI()};tb.appendChild(b);
@@ -11338,8 +11385,8 @@ function shopUI(){
     d.innerHTML='<h3>'+o.n+'</h3><div class="ic">'+o.e+'</div>'+(o.lines||[]).map(function(l){return '<div class="st">'+l+'</div>'}).join('')+(o.note?'<div class="pst">'+o.note+'</div>':'')+'<div class="pr">'+(o.price!=null?'🪙 '+o.price:'')+'</div>'+(o.lock?'<div class="lk">🔒 Bloqueado<br>Nível '+o.lock+'</div>':'');
     if(!o.lock){var b=document.createElement('button');b.className='buy';b.textContent=o.btn||'Comprar';b.disabled=!!o.off;b.onclick=o.fn;d.appendChild(b);
       if(!o.off&&!o.nonm&&o.price!=null&&o.price>S.coins){d.className+=' nomoney';b.textContent='Faltam '+NF(o.price-S.coins)}}
-    if(o.tr&&!o.tr.worn){var tb=document.createElement('button');tb.type='button';tb.className='tryb'+(o.tr.on?' on':'');tb.textContent=o.tr.on?'✓ Provando':'👁 Provar';tb.onclick=function(ev){ev.stopPropagation();rptToggle(o.tr.slot,o.tr.id)};var bb=d.querySelector('.buy'),wr=document.createElement('div');wr.className='cbw';if(bb){d.insertBefore(wr,bb);wr.appendChild(tb);wr.appendChild(bb)}else{d.appendChild(wr);wr.appendChild(tb)}if(o.tr.on)d.className+=' trying'}
-  d.className+=(!o.lock&&!o.off&&(o.price==null||o.price<=S.coins)&&o.price!=null?' can':'');CARDS.push({d:d,o:o,i:CARDS.length});
+    if(o.tr&&!o.tr.worn){var tb=document.createElement('button');tb.type='button';tb.className='tryb'+(o.tr.on?' on':'');tb.title='Provar';tb.textContent=o.tr.on?'✓ Provando':'👁 Provar';tb.onclick=function(ev){ev.stopPropagation();rptToggle(o.tr.slot,o.tr.id)};var bb=d.querySelector('.buy'),wr=document.createElement('div');wr.className='cbw';if(bb){d.insertBefore(wr,bb);wr.appendChild(tb);wr.appendChild(bb)}else{d.appendChild(wr);wr.appendChild(tb)}if(o.tr.on)d.className+=' trying'}
+  d.className+=(o.cls?' '+o.cls:'')+(!o.lock&&!o.off&&(o.price==null||o.price<=S.coins)&&o.price!=null?' can':'');CARDS.push({d:d,o:o,i:CARDS.length});
   }
   function flushCards(){
     if(SCASE)return;
@@ -11418,7 +11465,7 @@ function shopUI(){
     if(SUB==='conjuntos'){if(SHOPQ)setCards(gg,L,card);else{SCASE=true;setShow(el,gg,L)}}
     (SUB==='cabelo'||SUB==='rosto'||SUB==='conjuntos'?[]:ITEMS.filter(function(i){return (i.g==='u'||i.g===gg)&&(SUB==='todos'||i.cat===SUB)})).forEach(function(it){
       var own=S.own.indexOf(it.id)>-1,wn=S.eq[it.slot]===it.id;
-      card({n:it.n,e:vxItemIcon(it,gg),lock:(!own&&L<it.lvl)?it.lvl:0,lines:[SLN[it.slot]+' · '+(own?(wn?'Vestindo agora':'Comprado'):'Nível '+it.lvl)],price:own?null:it.cost,btn:wn?'Tirar':(own?'Vestir':'Comprar'),fn:function(){buyItem(it.id)},tr:{slot:it.slot,id:it.id,worn:wn,on:(window.RPTRY||{})[it.slot]===it.id}});
+      card({n:it.n,e:vxItemIcon(it,gg),lock:(!own&&L<it.lvl)?it.lvl:0,lines:[SLN[it.slot]+' · '+(own?(wn?'Vestindo agora':'Comprado'):'Nível '+it.lvl)],cls:'rpc',pg:{lv:it.lvl||0,pst:[SLN[it.slot]+(own?(wn?' · vestindo agora':' · comprado'):'')],chips:[]},price:own?null:it.cost,btn:wn?'Tirar':(own?'Vestir':'Comprar'),fn:function(){buyItem(it.id)},tr:{slot:it.slot,id:it.id,worn:wn,on:(window.RPTRY||{})[it.slot]===it.id}});
     });
   }else if(TAB==='terreno'){
     ['terra','pedra','grama','estrada','madeira'].forEach(function(t){var T=TILET[t];card({n:T.n,e:'<img src="'+tileIconURL(t)+'" alt="" style="width:76px;height:76px;max-height:none;image-rendering:auto">',lines:['Pinte os quadrados do mapa','Arraste para pintar vários','Remover devolve metade'],pg:{lv:0,tag:'Piso',pst:['Preço por quadrado','Arraste para pintar vários'],chips:['Remover devolve ½']},nonm:1,price:T.cost,btn:'Pintar',fn:function(){pickTile(t,T.n)}})});
