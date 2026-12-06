@@ -1246,8 +1246,9 @@ body.inplaza #pzout{display:block}
 .fzw .frod .frh{margin:0;flex:1;min-width:0}
 .fzw .frod .mqb{flex:none}
 .fzw .pdg{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4px;flex:none}
-.fzw .pds{min-height:112px}
-.fzw .pds.free{min-height:112px}
+.fzw .pds{min-height:92px;padding:4px 3px 6px}
+.fzw .pds.free{min-height:92px}
+.fzw .pds svg{max-height:32px;width:auto}
 .fzw .pdl{display:flex;flex-direction:column;min-height:0;height:100%}
 .fzw .pdl .pfh{align-self:center;flex:none}
 .fzw .pdl .pdn{color:#ffe9b0;text-align:center;flex:none}
@@ -1260,7 +1261,6 @@ body.inplaza #pzout{display:block}
   .fzw .fzl .ifl .tab{flex:1;width:auto;justify-content:center!important}
   .fzw .fzl .ifl .tab.fzhelp{flex:none;margin-top:0}
   .fzw .fzhelp .tl{display:none}
-  .fzw .pds svg{width:40px;height:auto}
   .fzw .pds b{font-size:11px}
   .fzw .pds small{font-size:10.5px}
   .fzw .pds button{padding:2px 4px;font-size:10px}
@@ -1278,6 +1278,27 @@ body.inlagoa #pztop{display:none!important}
 #fsh{width:210px}
 #fsh .fshrow{width:100%;justify-content:center}
 #fshwarn{width:100%;box-sizing:border-box;text-align:center;height:30px;line-height:22px;padding:4px 6px;overflow:hidden;font-size:13px}
+/* missões compactas (3 por página) */
+.fzm1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fzm1 h4{margin:0!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fzrw{display:flex;gap:4px;flex:none}
+.fzrw .mqp{font-size:12px;padding:0 7px}
+.fzm .fzs{font:600 12.5px "Baloo 2",sans-serif;color:#5a3f24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 0}
+.fzm2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.fzo{flex:1;min-width:0;font:700 13px "Baloo 2",sans-serif}
+.fzb{display:flex;gap:6px;flex:none;align-items:center}
+.fzb .act{padding:4px 12px!important;font-size:13px!important;width:auto!important;height:auto!important;min-height:0!important}
+/* balde: 10 peixes por página, 5 por linha */
+.fzg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;align-content:start}
+.fzc{display:flex;flex-direction:column;align-items:center;gap:1px;background:#fff6df;border:3px solid #e3cf9f;border-radius:12px;padding:4px 3px 5px;color:#3b2a14;text-align:center;min-width:0}
+.fzci .fsvg{width:100%;max-width:52px;height:auto}
+.fzc b{font:800 12.5px "Baloo 2",sans-serif;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzc small{font:700 11px "Baloo 2",sans-serif;opacity:.8;white-space:nowrap}
+.fzcp{font:800 12px "Baloo 2",sans-serif;background:#f3e3b8;border:2px solid #d9c08a;border-radius:10px;padding:0 6px;line-height:1.3}
+.fzcb{display:flex;gap:4px;margin-top:2px}
+.fzcb button{font:800 11px "Baloo 2",sans-serif;border:0;border-radius:8px;background:#5cb82e;color:#fff;padding:3px 7px;cursor:pointer;box-shadow:0 2px 0 #3d8a1c}
+.fzcb button[disabled]{background:#9aa58f;box-shadow:0 2px 0 #707a68;cursor:default}
+@media (max-width:560px){.fzcb{flex-direction:column;width:100%}.fzcb button{padding:3px 1px;font-size:10px}.fzcp{padding:0 3px;font-size:10.5px}.fzc{padding:4px 2px 5px}.fzc b{font-size:11px}.fzc small{font-size:9.5px}.fzm1 h4{font-size:14px!important}.fzm2{flex-wrap:wrap}}
 
 /* ===== Pesca ===== */
 #lgbar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:7;height:40px;padding:0 12px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px}
@@ -9824,7 +9845,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:107,d:'05/12/2026',t:['Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração']},
+ {v:107,d:'05/12/2026',t:['Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
  {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
@@ -10024,8 +10045,8 @@ var HELPT=[
   return hTop('questbtn')+'<p><b>Missões diárias:</b> todo dia você recebe 3 missões (4 a partir do nível 5), como colher, plantar uma planta específica, ganhar Koins ou coletar de animais. Complete e toque para resgatar Koins e XP. Ao resgatar todas, abra o <b>🎁 Baú do dia</b>: uma roleta gira e sorteia um prêmio (Koins são o mais comum; também podem sair adubos, plantas, decorações, roupas e, raramente, PKoin).</p>'
   +'<p><b>Meta da semana:</b> uma meta maior (colher, plantar, ganhar Koins, atender pedidos, coletar de animais ou produzir nas oficinas) que reinicia toda segunda-feira e dá um baú com Koins, XP e adubos.</p>'
   +'<p><b>Check-in (aba 📅 Check-in):</b> um calendário do mês com um prêmio por dia (Koins, adubos e, nos dias 7, 14, 21 e 28, uma roupa). Toque em um dia para ver o prêmio e faça o check-in todo dia: dias perdidos não podem ser resgatados. Em cada mês o calendário recomeça.</p><p><b>Jornada (aba 🧭 Jornada):</b> 30 missões de progressão, do nível 1 ao 30, que guiam a sua evolução (construir, criar animais, expandir a fazenda...) e dão prêmios ligados a cada passo. Você vê uma missão por vez: ao resgatar, a próxima aparece. Ao concluir todas, a aba some.</p><p><b>Pedido da semana (aba Pedidos):</b> uma encomenda grande, uma vez por semana, com mais itens e prêmio maior, que cresce com o seu nível. Ao voltar ao jogo, um resumo mostra o que ficou pronto enquanto você estava fora.</p>'
-  +hTop('achbtn')+'<p><b>Conquistas (🏆):</b> têm três abas.</p>'
-  +hUl(['<b>Perfil:</b> seus números e até <b>5 insígnias favoritas</b> que você escolhe para exibir.','<b>Conquistas:</b> metas gerais (plantar, colher, produzir, construir, criar animais, colmeias, adubar...) com vários níveis e recompensas.','<b>Insígnias:</b> uma série de medalhas para <b>cada planta</b> e cada categoria, com Koins e XP ao completar.']);
+  +hTop('achbtn')+'<p><b>Conquistas (🏆):</b> têm três abas. O seu perfil fica no cartão com a sua foto e o nível, no canto da tela: lá estão a aba <b>Perfil</b> (seus números e até <b>5 insígnias favoritas</b> para exibir) e a aba <b>Pesca</b>.</p>'
+  +hUl(['<b>Conquistas:</b> metas gerais (plantar, colher, produzir, construir, criar animais, colmeias, adubar...) com vários níveis e recompensas.','<b>Insígnias:</b> uma série de medalhas para <b>cada planta</b> e cada categoria, com Koins e XP ao completar.','<b>Coleção:</b> o registro de tudo o que você já descobriu no jogo.']);
  }},
  {id:'encyc',ic:'📖',t:'Enciclopédia',f:function(){
   var P=encPages(),T=encTotals(P);
@@ -10635,7 +10656,8 @@ function SUBLAB(k,l){var t=k==='all'||k==='todos'?'📋 ':k==='gen'?'⭐ ':k==='
 function openStats(tab){
   PTAB=tab==='c'?'c':(tab==='i'?'i':(tab==='e'?'e':(tab==='f'?'f':'p')));
   var lv=level(),st=S.st,pend=pendCount(),h='';
-  h+='<div class="tabs mt4"><button class="tab'+(PTAB==='p'?' on':'')+'" data-t="p"><span>👤</span>Perfil</button><button class="tab'+(PTAB==='c'?' on':'')+'" data-t="c"><span>🏆</span>Conquistas'+(pend?'<em>'+pend+'</em>':'')+'</button><button class="tab'+(PTAB==='i'?' on':'')+'" data-t="i"><span>🏅</span>Insígnias</button><button class="tab'+(PTAB==='e'?' on':'')+'" data-t="e"><span>📖</span>Coleção'+(encPend()?'<em>'+encPend()+'</em>':'')+'</button><button class="tab'+(PTAB==='f'?' on':'')+'" data-t="f"><span>🎣</span>Pesca</button></div>';
+  var tbs=(PTAB==='p'||PTAB==='f')?[['p','👤','Perfil',0],['f','🎣','Pesca',0]]:[['c','🏆','Conquistas',pend],['i','🏅','Insígnias',0],['e','📖','Coleção',encPend()]];
+  h+='<div class="tabs mt4">'+tbs.map(function(t){return '<button class="tab'+(PTAB===t[0]?' on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+(t[3]?'<em>'+t[3]+'</em>':'')+'</button>'}).join('')+'</div>';
   if(PTAB==='p'){
     var img='';try{img=S.g?'<img src="'+snapX(S.g,S.eq,2,0,pHR())+'" alt="" style="'+snapSt()+'">':''}catch(e){}
     var xpp=Math.min(100,lv.cur/lv.max*100);
@@ -13175,6 +13197,10 @@ function fzFlank(key,pg,inner){
 function fzBindPg(redraw){
   document.querySelectorAll('#mb button[data-fzp]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-fzk');FZ.pg[k]=(FZ.pg[k]||0)+(+b.getAttribute('data-fzp'));redraw()}});
 }
+function fzFishCard(f,xb){
+  var s=FSH.sp[f.s]||{n:'Peixe'};
+  return '<div class="fzc"><div class="fzci">'+fishSvg(f.s,44)+'</div><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+'</small><small>'+fmtKg(f.w)+'</small><span class="fzcp">🪙 '+NF(f.v)+'</span><div class="fzcb">'+(xb||'')+'</div></div>';
+}
 function fzFish(){return ((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v})}
 
 /* ---------- Mestre Zeca: abas Missões / Varas / Peixes ---------- */
@@ -13185,16 +13211,16 @@ function fshTalk(npc){
   fshLoad(function(j){if(!j){say('Não foi possível falar com '+N.nm+' agora.');return}fshDialog()});
 }
 function fzMission(e){
-  var F=FSH,m=e.m,btn='',h='<div class="mqc"><h4>'+esc(fqTitle(e))+'</h4>';
-  if(e.st==='offer'||e.st==='wait'||e.st==='lock')h+='<p>'+esc(fqStory(e))+'</p>';
-  h+='<div class="mqo"><span>🎯 '+esc(fqObj(m))+'</span></div>'+fqRw(m.r);
+  var F=FSH,m=e.m,btn='',r=m.r||{};
+  var chips='<span class="mqp">🪙 '+NF(r.c||0)+'</span>'+(r.xp?'<span class="mqp">⭐ '+NF(r.xp)+'</span>':'')+(r.fx?'<span class="mqp">🎣 '+NF(r.fx)+'</span>':'');
   if(e.st==='offer')btn='<button class="act" data-fqa="'+m.id+'">Aceitar</button><button class="act" style="background:#9a6a3c!important;border-color:#5a3a1a!important;box-shadow:0 3px 0 #5a3a1a!important" data-fqd="'+m.id+'">Recusar</button>';
   else if(e.st==='act'){var pr=Math.min(m.tg,(F.prog||{})[m.id]||0);btn='<div class="ohint2">Em andamento · '+(m.m==='w'?fmtKg(pr):pr)+'/'+m.tg+(m.m==='w'?' kg':'')+'</div>'}
   else if(e.st==='ready')btn='<button class="act obt" data-fqe="'+m.id+'">Receber recompensa</button>';
   else if(e.st==='wait'){var mn=Math.max(1,Math.ceil((((F.d.q||{}).dec||{})[m.id]-fshNow())/60000));btn='<div class="ohint2">Pensando… volte em '+mn+' min</div>'}
   else if(e.st==='lock')btn='<div class="ohint2">🔒 Nível de pesca '+m.l+'</div>';
   else if(e.st==='done')btn='<div class="ap">✅ Concluída hoje</div>';
-  return h+'<div class="mqb">'+btn+'</div></div>';
+  var story=(e.st==='offer'||e.st==='wait'||e.st==='lock')?'<div class="fzs">'+esc(fqStory(e))+'</div>':'';
+  return '<div class="mqc fzm"><div class="fzm1"><h4>'+esc(fqTitle(e))+'</h4><div class="fzrw">'+chips+'</div></div>'+story+'<div class="fzm2"><span class="fzo">🎯 '+esc(fqObj(m))+'</span><div class="fzb">'+btn+'</div></div></div>';
 }
 function fshDialog(tab){
   if(typeof tab==='string')FZ.tab=tab;
@@ -13208,7 +13234,7 @@ function fshDialog(tab){
     var tot=b.reduce(function(s,f){return s+f.v},0);pg=fzPg('p',nb,5);
     body='<div class="fzsum">🪣 Balde · '+nb+'/'+F.cap+' peixes</div>'+(nb?fzFlank('p',pg,b.slice(pg.a,pg.b).map(function(f){return fshFishRow(f,true)}).join(''))+'<div class="fnav"><button class="act obt" data-fn="sellall">Vender tudo · 🪙 '+NF(tot)+'</button></div>':'<div class="mqc"><p>Seu balde está vazio. Lance a linha na água!</p></div>');
   }else{
-    pg=fzPg('m',es.length,2);
+    pg=fzPg('m',es.length,3);
     body=es.length?fzFlank('m',pg,es.slice(pg.a,pg.b).map(fzMission).join('')):'<div class="mqc"><p>'+esc(N.hi)+' Mas, por enquanto, não tenho nada para você.</p></div>';
   }
   var T=[['m','📜','Missões',rdy],['v','🎣','Varas',0],['p','🐟','Peixes',nb]],side='';
@@ -13244,12 +13270,12 @@ function fshBucket(){
   if(FSH.d)go();else fshLoad(go);
 }
 function fzBucketDraw(){
-  var b=fzFish(),pg=fzPg('b',b.length,5),h='<div class="pfh fzt">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
+  var b=fzFish(),pg=fzPg('b',b.length,10),h='<div class="pfh fzt">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
   if(b.length){
-    h+='<div class="fzp">'+fzFlank('b',pg,b.slice(pg.a,pg.b).map(function(f){return fshFishRow(f,false,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'')+'</div>'
+    h+='<div class="fzp">'+fzFlank('b',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'</div>')+'</div>'
       +'<div class="fzn">Venda ao Mestre Zeca (o preço depende do tamanho) ou guarde no galpão para usar nas receitas da Peixaria.</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
   }else h+='<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
-  fzShow(h,520,500);fshStoreBind(fzBucketDraw);fzBindPg(fzBucketDraw);
+  fzShow(h,640,innerWidth<560?640:500);fshStoreBind(fzBucketDraw);fzBindPg(fzBucketDraw);
 }
 
 /* ---------- lago de pesca (construção) ---------- */
@@ -13267,11 +13293,11 @@ function pondShow(d){
   h+='</div><div class="fnav"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button></div>';
   h+='<div class="pfh">🪣 Seu balde · '+b.length+'/'+FSH.cap+'</div>';
   if(b.length){
-    var pg=fzPg('pb',b.length,2);
-    h+=fzFlank('pb',pg,b.slice(pg.a,pg.b).map(function(f){return fshFishRow(f,false,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join(''))+'<div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
+    var pg=fzPg('pb',b.length,10);
+    h+=fzFlank('pb',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join('')+'</div>')+'<div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
   }else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
   h+='</div>';
-  fzShow(h,700,620);
+  fzShow(h,700,innerWidth<560?820:730);
   var again=function(){pondShow(d)};
   document.querySelectorAll('#mb button[data-put]').forEach(function(x){x.onclick=function(){
     if(FSH.busy)return;FSH.busy=1;
