@@ -1226,7 +1226,8 @@ body.inplaza #pzout{display:block}
 .fzw .fzl .ifl{height:100%}
 .fzp{display:flex;flex-direction:column;min-height:0;height:100%}
 .fzpw{flex:1;min-height:0;display:flex;align-items:center;gap:6px}
-.fzlist{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.fzlist{flex:1;min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#b27a45 transparent}
+.fzlist>*{flex:none}
 .fzar{flex:none;width:34px;height:70px;border-radius:12px;border:3px solid #2e1b0e;background:linear-gradient(#b27a45,#95602f);color:#fbf4e1;font:800 24px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 2px 0 #2e1b0e;padding:0 0 3px;line-height:1}
 .fzar[disabled]{opacity:.35;cursor:default}
 .fzar.off{visibility:hidden}
@@ -2433,7 +2434,7 @@ SV.apply=function(j,par){
     f.rev=j.rev;
   }
   if(j.coins!=null)S.coins=j.coins;
-  if(j.xp!=null)S.xp=j.xp;
+  if(j.xp!=null&&j.caught===undefined)S.xp=j.xp;   /* resposta da pesca (caught): xp é de pesca, não da conta */
   if(j.inv)S.inv=j.inv;
   if(j.pr)S.pr=j.pr;
   if(j.q&&j.q.list)S.q=j.q;
@@ -9845,7 +9846,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:107,d:'05/12/2026',t:['Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
+ {v:107,d:'05/12/2026',t:['Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
  {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
@@ -13178,15 +13179,24 @@ function fshBtn(){var b=document.getElementById('lgbar');if(!b)return;var n=((FS
 /* ===== Pesca: ajustes (janela fixa, abas do Mestre Zeca, páginas, lago de pesca, contador) ===== */
 var FZ={tab:'m',pg:{}};
 /* janela de tamanho fixo (mesmo desenho em qualquer tela, escalado para caber) */
-function fzShow(h,dw,dh){
+function fzShow(h,dw,dh,auto){
   showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('q');m.classList.add('fzw');
-  var bx=m.querySelector('.mbox');bx.setAttribute('data-dw',dw);bx.setAttribute('data-dh',dh);fzFit();
+  var bx=m.querySelector('.mbox');bx.setAttribute('data-dw',dw);bx.setAttribute('data-dh',dh);
+  if(auto)bx.setAttribute('data-auto','1');else bx.removeAttribute('data-auto');
+  fzFit();
+  if(auto){requestAnimationFrame(fzFit);setTimeout(fzFit,250);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fzFit)}catch(e){}}
   if(!window.__fzfit){window.__fzfit=1;addEventListener('resize',fzFit)}
 }
+/* altura da janela = o maior entre a pedida e a que o conteúdo realmente precisa (mede com a fonte real);
+   só encolhe a janela (escala) até 62%: abaixo disso a lista de cards ganha rolagem própria */
 function fzFit(){
   var m=document.getElementById('modal'),bx=m&&m.querySelector('.mbox');if(!bx||!m.classList.contains('fzw'))return;
-  var dw=+bx.getAttribute('data-dw')||680,dh=+bx.getAttribute('data-dh')||500,W=Math.max(300,Math.min(dw,innerWidth-16)),sc=Math.min(1.5,(innerHeight-16)/dh,(innerWidth-16)/W);
-  bx.style.setProperty('--fzw',W+'px');bx.style.setProperty('--fzh',dh+'px');bx.style.setProperty('--fzs',Math.max(.4,sc).toFixed(3));
+  var dw=+bx.getAttribute('data-dw')||680,dh=+bx.getAttribute('data-dh')||500,auto=bx.getAttribute('data-auto')==='1',W=Math.max(300,Math.min(dw,innerWidth-16));
+  bx.style.setProperty('--fzw',W+'px');
+  if(auto){bx.style.setProperty('--fzh','auto');var nh=bx.offsetHeight;if(nh>0)dh=Math.max(dh,nh+2)}
+  var sc=Math.min(1.5,(innerHeight-16)/dh,(innerWidth-16)/W);
+  if(auto&&sc<.62){sc=.62;dh=(innerHeight-16)/sc}
+  bx.style.setProperty('--fzh',dh.toFixed(1)+'px');bx.style.setProperty('--fzs',Math.max(.4,sc).toFixed(3));
 }
 /* páginas com setas ao lado */
 function fzPg(key,total,size){var n=Math.max(1,Math.ceil(total/size)),p=Math.min(Math.max(0,FZ.pg[key]||0),n-1);FZ.pg[key]=p;return{p:p,n:n,a:p*size,b:Math.min(total,p*size+size)}}
@@ -13275,7 +13285,7 @@ function fzBucketDraw(){
     h+='<div class="fzp">'+fzFlank('b',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'</div>')+'</div>'
       +'<div class="fzn">Venda ao Mestre Zeca (o preço depende do tamanho) ou guarde no galpão para usar nas receitas da Peixaria.</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
   }else h+='<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
-  fzShow(h,640,innerWidth<560?640:500);fshStoreBind(fzBucketDraw);fzBindPg(fzBucketDraw);
+  fzShow(h,640,innerWidth<560?640:500,1);fshStoreBind(fzBucketDraw);fzBindPg(fzBucketDraw);
 }
 
 /* ---------- lago de pesca (construção) ---------- */
@@ -13297,7 +13307,7 @@ function pondShow(d){
     h+=fzFlank('pb',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join('')+'</div>')+'<div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
   }else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
   h+='</div>';
-  fzShow(h,700,innerWidth<560?820:730);
+  fzShow(h,700,innerWidth<560?820:730,1);
   var again=function(){pondShow(d)};
   document.querySelectorAll('#mb button[data-put]').forEach(function(x){x.onclick=function(){
     if(FSH.busy)return;FSH.busy=1;
