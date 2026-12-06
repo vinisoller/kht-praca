@@ -1597,10 +1597,25 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.gw:not(.fzw):not(.mkw):not(.m2) #mbtns{flex:none}
 #modal #mb,#shop #items,#menu #seeds,#shop .shs,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf,.sah{scrollbar-width:none!important}
 #modal #mb::-webkit-scrollbar,#shop #items::-webkit-scrollbar,#menu #seeds::-webkit-scrollbar,#shop .shs::-webkit-scrollbar,#pzlog::-webkit-scrollbar,.fzlist::-webkit-scrollbar,.fbl::-webkit-scrollbar,#mkroot .mkbody::-webkit-scrollbar,.mkl2>#mkdet::-webkit-scrollbar,.mkfil::-webkit-scrollbar,.mknf::-webkit-scrollbar,.sah::-webkit-scrollbar{display:none!important}
-.sa-pad{padding-right:34px!important;box-sizing:border-box}
-.sar{position:fixed;z-index:7;width:28px;height:34px;border-radius:11px;border:3px solid #2e1b0e;background:linear-gradient(#b27a45,#95602f);color:#fbf4e1;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 2px 0 #2e1b0e;padding:0;line-height:1;display:none;touch-action:manipulation}
+.sa-pad{padding-left:38px!important;padding-right:38px!important;box-sizing:border-box}
+.sar{position:fixed;z-index:7;border:3px solid #2e1b0e;background:linear-gradient(#b27a45,#95602f);color:#fbf4e1;font:800 22px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 2px 0 #2e1b0e;padding:0 0 3px;line-height:1;display:none;touch-action:manipulation}
+.sar.sp,.sar.sn{width:30px;height:64px;border-radius:12px}
+.sar.sl,.sar.sr{width:28px;height:34px;border-radius:11px;font-size:14px;padding:0}
 .sar.mo{z-index:10}
 .sar[disabled]{opacity:.35;cursor:default}
+.sai{position:fixed;z-index:7;transform:translateX(-50%);font:800 13px "Baloo 2",sans-serif;color:#ffe9b0;background:rgba(46,27,14,.8);border-radius:9px;padding:0 9px;height:20px;line-height:20px;display:none;pointer-events:none}
+.sai.mo{z-index:10}
+.gpw>.bgg{flex:1;min-width:0}
+#modal.gw .ilay .agg{gap:5px!important}
+#modal.gw .ilay .bgc.acm{padding:5px 2px 5px!important;gap:1px}
+#modal.gw .ilay .bgc.acm .bd{zoom:.78}
+#modal.gw .ilay .bgc.acm .act{position:absolute;left:6px;right:6px;bottom:5px;height:17px;padding:0!important;font-size:10px!important;line-height:15px;min-height:0;z-index:1}
+#modal.gw .ilay .bgc.acm.ok .apb{visibility:hidden}
+#modal.gw #claimall{padding:5px 10px!important;font-size:14px!important;min-height:0}
+#modal.gw .ifl.ifi .tab{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:4px;padding:3px 8px!important}
+#modal.gw .ifl.ifi .tab small{flex:none}
+.gpw{align-items:flex-start}
+.gpw>.fzar{align-self:center}
 </style>
 </head>
 <body>
@@ -9836,7 +9851,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:110,d:'06/12/2026',t:['Janelas padronizadas: todos os menus agora têm o mesmo tamanho das missões de pesca (ajustado à tela) e, no lugar da barra de rolagem, aparecem setinhas ao lado para subir e descer.','Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
+ {v:110,d:'06/12/2026',t:['Janelas padronizadas: todos os menus agora têm o mesmo tamanho das missões de pesca (ajustado à tela) e, no lugar da barra de rolagem, as listas passam de página com setas ao lado (conquistas e insígnias: 5 por linha, 4 linhas por página).','Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
  {v:108,d:'06/12/2026',t:['Peixaria renovada: agora ela tem 3 níveis visuais em blocos (banca, casinha e mercado com roda d\'água), com toldo listrado, lanternas que brilham à noite, fumaça nas chaminés, bandeira ao vento, peixe pendurado, brilho no gelo e até um peixe pulando do barril. As animações seguem a opção Construções animadas.']},
  {v:107,d:'05/12/2026',t:['Lago de pesca ganhou 3 níveis: o lago cresce a cada melhoria (5×4, 6×5, 7×6), guarda 10, 20 e 30 peixes e fica mais bonito, com cachoeiras, cais, telhado e lanterna. Melhorar custa 6.500 Koins (nível 16) e 14.300 Koins (nível 24).','Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
@@ -10559,29 +10574,66 @@ function showModal(title,html,btns){
   var bx=document.getElementById('mbtns');bx.innerHTML='';
   var prim=false;btns.forEach(function(b){var el=document.createElement('button'),k='';if(b.f){k='act';if(/^(vender|remover|apagar|resetar|excluir|descartar|soltar tudo)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' dng';else if(prim||/^(cancelar|fechar|voltar|n[aã]o)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' sec';else prim=true}else k='link';el.className=k;el.textContent=b.t;el.onclick=function(){m.hidden=true;if(b.f)b.f()};bx.appendChild(el)});
   MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.onclick=function(e){if(e.target===m)m.hidden=true};
-  m.classList.add('gw');m.hidden=false;Promise.resolve().then(gwFit);
+  m.classList.add('gw');m.hidden=false;Promise.resolve().then(function(){gwFit();gwInit();gwPage()});
 }
 /* ===== janelas padronizadas + setas de rolagem ===== */
 function gwFit(){
   var m=document.getElementById('modal'),bx=m&&m.querySelector('.mbox');
   if(!bx||m.hidden||!m.classList.contains('gw')||m.classList.contains('fzw')||m.classList.contains('mkw')||m.classList.contains('m2'))return;
-  var dw=680,dh=500,W=Math.max(300,Math.min(dw,innerWidth-16)),sc=Math.min(1.5,(innerHeight-16)/dh,(innerWidth-16)/W);
+  var dw=900,dh=760,W=Math.max(300,Math.min(dw,innerWidth-16)),sc=Math.min(1,(innerHeight-16)/dh,(innerWidth-16)/W);
   bx.style.setProperty('--gww',W+'px');bx.style.setProperty('--gwh',dh+'px');bx.style.setProperty('--gws',Math.max(.4,sc).toFixed(3));
 }
+/* grades de cartões (conquistas, insígnias...): páginas fixas (5 colunas × 4 linhas) com setas ao lado */
+var GWP={k:'',p:0};
+function gwPage(){
+  gwFit();var m=document.getElementById('modal');
+  if(!m||m.hidden||m.classList.contains('fzw')||m.classList.contains('mkw')||m.classList.contains('m2'))return;
+  var g=document.querySelector('#mb .bgg');if(!g||g.getAttribute('data-gp'))return;
+  var kids=[].slice.call(g.children),W=Math.min(900,innerWidth-16),cols=W>=700?5:W>=520?4:3,sz=cols*4,n=1;
+  var key=[typeof PTAB!=='undefined'?PTAB:'',typeof AF!=='undefined'?AF:'',typeof AC!=='undefined'?AC:'',typeof IF!=='undefined'?IF:'',kids.length].join('|');
+  if(GWP.k!==key){GWP.k=key;GWP.p=0}
+  g.setAttribute('data-gp','1');g.style.setProperty('grid-template-columns','repeat('+cols+',1fr)','important');
+  function mk(t,l){var b=document.createElement('button');b.type='button';b.className='fzar';b.textContent=t;b.setAttribute('aria-label',l);return b}
+  var w=document.createElement('div'),pv=mk('‹','Página anterior'),nx=mk('›','Próxima página'),pi=document.createElement('div');w.className='fzpw gpw';pi.className='fzpi';
+  g.parentNode.insertBefore(w,g);w.appendChild(pv);w.appendChild(g);w.appendChild(nx);w.parentNode.insertBefore(pi,w.nextSibling);
+  /* quantas linhas cabem: até 4, conforme a altura livre da janela (remede após carregar as imagens) */
+  var mb=document.getElementById('mb'),bx=mb.closest('.mbox');
+  function offIn(el,anc){var y=0;while(el&&el!==anc){y+=el.offsetTop;el=el.offsetParent}return y}
+  function lay(){
+    kids.forEach(function(c){c.style.display=''});
+    var pitch=kids.length>cols?kids[cols].offsetTop-kids[0].offsetTop:(kids[0]?kids[0].offsetHeight+8:100),av=mb.clientHeight-(offIn(g,bx)-offIn(mb,bx))-30;
+    var rows=Math.max(1,Math.min(4,Math.floor((av+8)/Math.max(40,pitch))));sz=cols*rows;n=Math.max(1,Math.ceil(kids.length/sz));draw();
+  }
+  function draw(){
+    GWP.p=Math.min(Math.max(0,GWP.p),n-1);
+    kids.forEach(function(c,i){c.style.display=(i>=GWP.p*sz&&i<GWP.p*sz+sz)?'':'none'});
+    pv.disabled=GWP.p<=0;nx.disabled=GWP.p>=n-1;pi.textContent=n>1?(GWP.p+1)+' / '+n:'';pv.classList.toggle('off',n<2);nx.classList.toggle('off',n<2);
+  }
+  pv.onclick=function(){GWP.p--;draw()};nx.onclick=function(){GWP.p++;draw()};lay();requestAnimationFrame(function(){if(g.isConnected)lay()});setTimeout(function(){if(g.isConnected)lay()},350);
+}
+var GWO=null;
+function gwInit(){
+  var mb=document.getElementById('mb');if(!mb||GWO)return;
+  GWO=new MutationObserver(function(){gwPage()});GWO.observe(mb,{childList:true});
+}
 var SAS='#modal #mb,#shop #items,#menu #seeds,#shop .shs,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf',SAM=new Map();
-function saStep(el,c){var v=c==='su'||c==='sd',k=v?el.clientHeight:el.clientWidth,d=(c==='su'||c==='sl'?-1:1)*Math.max(40,k*.85);try{el.scrollBy({top:v?d:0,left:v?0:d,behavior:'smooth'})}catch(e){if(v)el.scrollTop+=d;else el.scrollLeft+=d}}
+function saStep(el,c){var v=c==='sp'||c==='sn',k=v?el.clientHeight:el.clientWidth,d=(c==='sp'||c==='sl'?-1:1)*Math.max(40,k*.9);try{el.scrollBy({top:v?d:0,left:v?0:d,behavior:'smooth'})}catch(e){if(v)el.scrollTop+=d;else el.scrollLeft+=d}}
 function saMake(el){
   var o={el:el,b:{}},host=document.querySelector('main')||document.body,mo=!!el.closest('#modal');
-  [['su','▲','Subir'],['sd','▼','Descer'],['sl','◀','Para a esquerda'],['sr','▶','Para a direita']].forEach(function(a){
+  [['sp','‹','Página anterior'],['sn','›','Próxima página'],['sl','◀','Para a esquerda'],['sr','▶','Para a direita']].forEach(function(a){
     var x=document.createElement('button');x.type='button';x.className='sar '+a[0]+(mo?' mo':'');x.textContent=a[1];x.setAttribute('aria-label',a[2]);
     x.onmousedown=function(e){e.preventDefault()};x.onclick=function(e){e.stopPropagation();saStep(el,a[0])};host.appendChild(x);o.b[a[0]]=x});
+  var i=document.createElement('div');i.className='sai'+(mo?' mo':'');host.appendChild(i);o.i=i;
   return o;
 }
 function saPlace(o,vo,ho){
   var el=o.el,r=el.getBoundingClientRect(),b=o.b,rs=function(x,on){x.style.display=on?'block':'none'};
   if(vo===undefined){vo=el.scrollHeight>el.clientHeight+2;ho=el.scrollWidth>el.clientWidth+2}
-  rs(b.su,vo);rs(b.sd,vo);rs(b.sl,ho);rs(b.sr,ho);
-  if(vo){b.su.style.left=b.sd.style.left=(r.right-31)+'px';b.su.style.top=(r.top+(el.id==='mb'?46:2))+'px';b.sd.style.top=(r.bottom-36)+'px';b.su.disabled=el.scrollTop<=1;b.sd.disabled=el.scrollTop+el.clientHeight>=el.scrollHeight-1}
+  rs(b.sp,vo);rs(b.sn,vo);rs(o.i,vo);rs(b.sl,ho);rs(b.sr,ho);
+  if(vo){var cy=(r.top+r.height/2-32)+'px',np=Math.max(1,Math.ceil(el.scrollHeight/el.clientHeight)),pg=Math.min(np-1,Math.floor((el.scrollTop+el.clientHeight/2)/el.clientHeight));
+    b.sp.style.left=(r.left+3)+'px';b.sn.style.left=(r.right-33)+'px';b.sp.style.top=b.sn.style.top=cy;
+    b.sp.disabled=el.scrollTop<=1;b.sn.disabled=el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+    o.i.textContent=(b.sn.disabled?np:pg+1)+' / '+np;o.i.style.left=(r.left+r.width/2)+'px';o.i.style.top=(r.bottom-22)+'px'}
   if(ho){b.sl.style.left=(r.left+2)+'px';b.sr.style.left=(r.right-30)+'px';b.sl.style.top=b.sr.style.top=(r.top+r.height/2-17)+'px';b.sl.disabled=el.scrollLeft<=1;b.sr.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-1}
 }
 function saTick(){
@@ -10589,6 +10641,7 @@ function saTick(){
   for(i=0;i<els.length;i++){
     var el=els[i],o=SAM.get(el),vis=el.getClientRects().length>0&&!el.closest('[hidden]'),vo=false,ho=false;seen.add(el);
     if(vis){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
+    if(el.id==='mb'&&el.querySelector('.gpw')){vo=false;ho=false}
     el.classList.toggle('sa-pad',vo);
     if(!o){if(!vo&&!ho)continue;o=saMake(el);SAM.set(el,o)}
     saPlace(o,vo,ho);
