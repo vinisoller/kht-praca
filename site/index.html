@@ -2478,7 +2478,7 @@ SV.refresh=function(){
 };
 /* ---------- Etapa 2A: compras e layout no servidor ---------- */
 (function(){var E=SV.ERR;
-E.stor='Este item não está guardado.';E.have='Você já tem este item.';E.limit='Limite atingido (nível ou quantidade).';E.trophy='Chegue ao prestígio máximo na planta para liberar este troféu.';E.nogal='Você precisa de um galpão.';E.max='Já está no máximo.';E.noup='Este item não pode ser evoluído.';E.jobs='Colete a produção antes.';E.animals='Tire os animais antes.';E.galpao='Esvazie o galpão antes.';E.pfull='O lago já está com 10 peixes.';E.nopond='Não achei o lago de pesca.';E.pfish='Retire os peixes do lago de pesca antes.';E.nofish='Esse peixe não está mais no balde.';E.empty='Não há peixes para isso.';E.notready='Ainda não está pronto.';E.lago='O lago não pode ser vendido nem guardado.';E.nostore='Não dá para guardar este item.';E.notree='Não há árvore aí.';E.owned='Você já tem isso.';E.bad='Ação inválida.';E.nobld='Você precisa da construção certa para este animal.';E.item='Item inválido.';})();
+E.stor='Este item não está guardado.';E.have='Você já tem este item.';E.limit='Limite atingido (nível ou quantidade).';E.trophy='Chegue ao prestígio máximo na planta para liberar este troféu.';E.nogal='Você precisa de um galpão.';E.max='Já está no máximo.';E.noup='Este item não pode ser evoluído.';E.jobs='Colete a produção antes.';E.animals='Tire os animais antes.';E.galpao='Esvazie o galpão antes.';E.pfull='O lago está cheio. Melhore o lago de pesca para caberem mais peixes.';E.nopond='Não achei o lago de pesca.';E.pfish='Retire os peixes do lago de pesca antes.';E.nofish='Esse peixe não está mais no balde.';E.empty='Não há peixes para isso.';E.notready='Ainda não está pronto.';E.lago='O lago não pode ser vendido nem guardado.';E.nostore='Não dá para guardar este item.';E.notree='Não há árvore aí.';E.owned='Você já tem isso.';E.bad='Ação inválida.';E.nobld='Você precisa da construção certa para este animal.';E.item='Item inválido.';})();
 SV.fd=function(id,x,y){return S.deco.filter(function(q){return q.id===id&&q.x===x&&q.y===y})[0]};
 SV.reopen=function(x,y){var nd=S.deco.filter(function(q){return q.x===x&&q.y===y&&BLD[q.id]})[0];if(nd)bldDialog(nd)};
 SV.mapDeco=function(d){
@@ -3200,15 +3200,16 @@ function wsMigrate(){
   function old(id){if(id==='galpao')return L>=26?3:(L>=18?2:1);return Math.max(1,Math.min(3,WSLIM[id].filter(function(l){return L>=l}).length))}
   S.deco.concat(S.stor||[]).forEach(function(d){if((WSLIM[d.id]||d.id==='galpao')&&d.lv===undefined)d.lv=old(d.id)});
 }
-var WSUPL={moinho:[18,26],padaria:[20,28],queijaria:[22,30],composteira:[25,33],galpao:[18,26]};
+var WSUPL={lagop:[16,24],moinho:[18,26],padaria:[20,28],queijaria:[22,30],composteira:[25,33],galpao:[18,26]};
 function wsUpCost(id,lv){return Math.round(DECO[id].cost*(lv===1?1:2.2)/50)*50}
 function upgradeWs(d){
   var lv=d.lv||1,O=DECO[d.id];if(lv>=3)return;
   var rq=WSUPL[d.id][lv-1],c=wsUpCost(d.id,lv);
   if(level().l<rq){say('Evoluir exige o nível '+rq+'.');return}
   var miss=S.coins<c;
-  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:'Visual melhor'}]}),[{t:'⬆️ Evoluir',f:function(){
+  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):'Visual melhor')}]}),[{t:'⬆️ Evoluir',f:function(){
     if(S.coins<c){say('Faltam '+(c-S.coins)+' Koins para evoluir.');return}
+    if(d.id==='lagop'&&!pondRoom(d)){say('Não há espaço livre ao redor do lago. Mova ou guarde o que está encostado nele.');return}
     if(SV.on){SV.upgrade(d);return}
     S.coins-=c;S.st.spent+=c;d.lv=lv+1;rebuildDeco();save();hud();
     var gg=DG[S.deco.indexOf(d)];if(gg)buildFx(d,gg);
@@ -3756,39 +3757,17 @@ function decoMesh(id,dd){
     return g;
   }
   if(id==='lagop'){
+    /* Lago de pesca em blocos (voxel), 3 níveis: 5×4 · 6×5 · 7×6 casas (modelo em lagopVox) */
+    var LV=Math.max(1,Math.min(3,+(dd&&dd.lv)||1));
     function rr(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
-    var RX=2.45,RZ=1.95;
-    function el(sx,sz,col,y,h){var m=mesh(new C(1,1,h,44),col,0,y,0);m.scale.set(sx,1,sz);g.add(m);return m}
-    el(RX,RZ,0x7f858b,.03,.06);el(2.32,1.84,0xcdb98a,.05,.06);
-    el(2.1,1.66,0x3b8fcb,.07,.05);el(1.72,1.36,0x52aee3,.08,.05);el(1.2,.95,0x6cc3f0,.09,.05);
-    for(var i=0;i<32;i++){
-      var a=i/32*6.283+rr(i)*.1;if(Math.cos(a)<-.88&&Math.abs(Math.sin(a))<.42)continue;
-      var k=1.02+rr(i+9)*.07,st=mesh(new B(.26+rr(i+3)*.2,.12+rr(i+5)*.1,.2+rr(i+7)*.12),[0x8d9399,0x9aa0a6,0x7a8087][i%3],Math.cos(a)*RX*k,.1,Math.sin(a)*RZ*k);st.rotation.y=-a;g.add(st);
-    }
-    /* trapiche de madeira */
-    for(var p=0;p<9;p++)g.add(mesh(new B(.3,.06,.8),p%2?0xa5733f:0x94652f,-2.8+p*.27,.2,.15));
-    [-2.62,-1.8,-.98].forEach(function(x){[-.28,.58].forEach(function(z){g.add(mesh(new C(.05,.06,.5,6),0x6e4524,x,.1,z))})});
-    g.add(mesh(new C(.04,.05,.8,6),0x6e4524,-.58,.4,.5));g.add(mesh(new B(.14,.16,.14),0xffe08a,-.58,.86,.5));g.add(mesh(new B(.2,.05,.2),0x6e4524,-.58,.97,.5));
-    g.add(mesh(new C(.09,.07,.15,10),0x8a959c,-1.2,.3,.46));
-    var rod=mesh(new C(.014,.014,1.15,5),0x5a3a1a,-.72,.72,.3);rod.rotation.z=.75;g.add(rod);
-    /* placa */
-    g.add(mesh(new C(.04,.05,.9,6),0x6e4524,-2.78,.45,-.5));g.add(mesh(new B(.5,.28,.05),0xe2c28a,-2.78,.82,-.5));g.add(mesh(new B(.34,.06,.06),0x2f7fa8,-2.78,.84,-.47));
-    /* barquinho */
-    var bt=new THREE.Group();bt.position.set(.95,.12,-.55);bt.rotation.y=.35;
-    bt.add(mesh(new B(1.1,.12,.46),0x9a6a3c,0,.06,0));bt.add(mesh(new B(1,.04,.34),0xc9955a,0,.13,0));
-    [.22,-.22].forEach(function(z){bt.add(mesh(new B(1.1,.12,.04),0x7a4c26,0,.16,z))});
-    [.57,-.57].forEach(function(x){bt.add(mesh(new B(.08,.14,.46),0x7a4c26,x,.14,0))});
-    bt.add(mesh(new B(.09,.04,.42),0xb88347,.08,.2,0));
-    var oar=mesh(new C(.012,.012,.9,5),0x5a3a1a,-.1,.28,.1);oar.rotation.z=1.2;oar.rotation.y=.3;bt.add(oar);
-    g.add(bt);
-    /* vitórias-régias, juncos, peixes na sombra */
-    [[.6,.6],[1.15,.3],[-.2,-.95],[1.55,-.2],[.2,1.0],[-.95,-.75],[1.3,.85]].forEach(function(p,k){var lp=mesh(new C(.16+.02*(k%3),.16+.02*(k%3),.015,10),0x4a9a38,p[0],.125,p[1]);g.add(lp);if(k%2===0)g.add(mesh(new THREE.SphereGeometry(.05,8,6),k%4?0xffffff:0xf4a6c8,p[0]+.02,.16,p[1]))});
-    [[1.95,-1.15],[2.15,.25],[1.2,1.6],[-1.0,-1.62],[.3,-1.8],[1.75,1.05]].forEach(function(p,k){for(var j=0;j<4;j++){var ex=p[0]+(rr(k*5+j)-.5)*.22,ez=p[1]+(rr(k*5+j+2)-.5)*.22,hh=.55+rr(k+j)*.35;g.add(mesh(new C(.025,.03,hh,5),0x6a8f3a,ex,.1+hh/2,ez));g.add(mesh(new C(.04,.04,.14,6),0x6e4524,ex,.1+hh,ez))}});
-    [[.3,-.25],[-.45,.65],[1.1,.55]].forEach(function(p,k){var fs=mesh(new THREE.SphereGeometry(.14,8,6),0x2d77b0,p[0],.118,p[1]);fs.scale.set(1.7,.22,.6);fs.rotation.y=k*1.3;g.add(fs)});
-    [[.4,.2],[-.8,-.35]].forEach(function(pt,n){
+    if(!VMAT)VMAT=new THREE.MeshLambertMaterial({vertexColors:true});
+    var vm=new THREE.Mesh(voxGeo(lagopVox(LV),'lagop'+LV),VMAT);vm.castShadow=true;vm.receiveShadow=true;g.add(vm);
+    /* ondas e brilhos na água */
+    var RP=[[.3,.2],[-.7,-.3],[1.0,-.6],[.2,.85]].slice(0,1+LV),sc=((4+LV)/2-.6)/1.9;
+    RP.forEach(function(pt,n){
       var rings=[],sparks=[];
-      for(var q=0;q<3;q++){var rg=new THREE.Mesh(new THREE.RingGeometry(.88,1,36),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.set(pt[0],.13,pt[1]);rg.renderOrder=3;g.add(rg);rings.push(rg)}
-      for(var q2=0;q2<10;q2++){var a2=rr(q2+40+n*20)*6.283,r2=Math.sqrt(rr(q2+50+n*20))*.8;var sp=new THREE.Mesh(new THREE.PlaneGeometry(.19,.19),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));sp.rotation.x=-Math.PI/2;sp.position.set(pt[0]+Math.cos(a2)*r2*1.5,.13,pt[1]+Math.sin(a2)*r2);sp.renderOrder=3;g.add(sp);sparks.push({m:sp,ph:rr(q2+60+n*20)*6.283})}
+      for(var q1=0;q1<3;q1++){var rg=new THREE.Mesh(new THREE.RingGeometry(.88,1,36),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.set(pt[0]*sc,.2,pt[1]*sc);rg.renderOrder=3;g.add(rg);rings.push(rg)}
+      for(var q2=0;q2<10;q2++){var a2=rr(q2+40+n*20)*6.283,r2=Math.sqrt(rr(q2+50+n*20))*.8;var sp=new THREE.Mesh(new THREE.PlaneGeometry(.19,.19),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));sp.rotation.x=-Math.PI/2;sp.position.set((pt[0]+Math.cos(a2)*r2*1.5)*sc,.2,(pt[1]+Math.sin(a2)*r2*1.2)*sc);sp.renderOrder=3;g.add(sp);sparks.push({m:sp,ph:rr(q2+60+n*20)*6.283})}
       WATERA.push({rings:rings,sparks:sparks});
     });
     return g;
@@ -4960,6 +4939,7 @@ function bldGeoFx(ab){
   return {g:g,ym:ym,h:h};
 }
 function buildFx(d,g){
+  if(!BMD[d.id]){if(d.id==='lagop'){var lo=fp(d);sfx('ready');dustAt(d.x+lo.w/2,.2,d.y+lo.h/2,['#bfe9ff','#ffffff','#7fd0f5'],18,38);dustAt(d.x+lo.w/2,.5,d.y+lo.h/2,['#ffe27a','#fff3a0','#ffffff'],10,36)}return false}
   var M=BMD[d.id],lv=Math.min(vLevel(d.id,d),M.length),D=M[lv-1],k=d.id+lv,X=BFXD[k],ab=D.b,o=fp(d),big=Math.max(o.w,o.h),m=null,i;
   g.traverse(function(c){if(!m&&c.isMesh&&c.castShadow&&c.material===VMAT)m=c});
   if(!m)return false;
@@ -8229,7 +8209,7 @@ function fenceMesh(x,y,r,self){
 }
 function ghostify(o){o.traverse(function(m){if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.65;m.castShadow=false}})}
 var pv=null,lastT=null,curRot=0,confirmT=null,lastPtr='mouse';
-function fp(d){var o=DECO[d.id];return (d.r||0)%2?{w:o.h,h:o.w}:{w:o.w,h:o.h}}
+function fp(d){var o=DECO[d.id],x=d.id==='lagop'?Math.max(0,Math.min(2,(d.lv||1)-1)):0,w=o.w+x,h=o.h+x;return (d.r||0)%2?{w:h,h:w}:{w:w,h:h}}
 function rotatable(){return !!mode&&(mode.type==='deco'||mode.type==='animal'||(mode.type==='move'&&!!mode.plot.id&&mode.plot.id!=='lago'))}
 function rebuildPreview(){
   if(pv){scene.remove(pv);pv=null}
@@ -8255,7 +8235,7 @@ function drawGhost(){
 }
 function rotateCur(){if(!rotatable())return;curRot=(curRot+1)%4;drawGhost()}
 function rotateObj(d){if(SV.on)return SV.rotate('d',d);
-  var o=DECO[d.id],nr=((d.r||0)+1)%4,w=nr%2?o.h:o.w,h=nr%2?o.w:o.h;
+  var nr=((d.r||0)+1)%4,o=fp({id:d.id,lv:d.lv,r:nr}),w=o.w,h=o.h;
   for(var i=0;i<w;i++)for(var j=0;j<h;j++)if(!isFree(d.x+i,d.y+j,d)){say('Não há espaço para girar aqui. Mova o item primeiro.');return}
   d.r=nr;rebuildDeco();save();
 }
@@ -9443,7 +9423,7 @@ function decoDialog(d){
   if(WS[d.id]){if(collectJobs(d))return;quickMenu(d,{open:true,oi:'🍳',ol:'Produzir',openFn:wsDialog,up:true,rotate:true,store:true,sell:!(d.jobs||[]).length});return}
   if(BLD[d.id]){bldTap(d);return}
   if(d.id==='banco'){var sn=SIT&&SIT.d===d;quickMenu(d,{open:true,oi:sn?'🧍':'🪑',ol:sn?'Levantar':'Sentar',openFn:sn?standUp:sitOnBench,rotate:true,store:true,sell:true});return}
-  if(d.id==='lagop'){if(SV.on&&pondReady(d)){pondCollect(d);return}var ef=!(d.fi||[]).length;quickMenu(d,{open:SV.on,oi:'🐟',ol:'Peixes',openFn:pondDialog,rotate:true,store:ef,sell:ef});return}
+  if(d.id==='lagop'){if(SV.on&&pondReady(d)){pondCollect(d);return}var ef=!(d.fi||[]).length;quickMenu(d,{open:SV.on,oi:'🐟',ol:'Peixes',openFn:pondDialog,rotate:true,up:true,store:ef,sell:ef});return}
   if(d.id==='lago'){quickMenu(d,{});return}
   quickMenu(d,{rotate:true,store:true,sell:true});
 }
@@ -9846,7 +9826,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:107,d:'05/12/2026',t:['Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
+ {v:107,d:'05/12/2026',t:['Lago de pesca ganhou 3 níveis: o lago cresce a cada melhoria (5×4, 6×5, 7×6), guarda 10, 20 e 30 peixes e fica mais bonito, com cachoeiras, cais, telhado e lanterna. Melhorar custa 6.500 Koins (nível 16) e 14.300 Koins (nível 24).','Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
  {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
@@ -10885,7 +10865,7 @@ function isFree(tx,ty,ig2){
   var ig=ig2||(mode&&mode.type==='move'?mode.plot:null),a=plotAt(tx,ty),b=decoAt(tx,ty),c=animalAt(tx,ty);
   return inZone(tx,ty)&&!BLOCK[tx+','+ty]&&(!a||a===ig)&&(!b||b===ig)&&(!c||c===ig);
 }
-function msize(){var o=mode&&mode.type==='deco'?DECO[mode.id]:(mode&&mode.type==='move'&&DECO[mode.plot.id]?DECO[mode.plot.id]:null);if(!o)return{w:1,h:1};return curRot%2?{w:o.h,h:o.w}:{w:o.w,h:o.h}}
+function msize(){var o=mode&&mode.type==='deco'?DECO[mode.id]:(mode&&mode.type==='move'&&DECO[mode.plot.id]?DECO[mode.plot.id]:null);if(!o)return{w:1,h:1};var gx=0;if(mode.type==='move'&&mode.plot.id==='lagop')gx=Math.max(0,(mode.plot.lv||1)-1);else if(mode.type==='deco'&&mode.id==='lagop')gx=Math.max(0,((mode.stored&&mode.stored.lv)||1)-1);var ow=o.w+gx,oh=o.h+gx;return curRot%2?{w:oh,h:ow}:{w:ow,h:oh}}
 function canPlace(tx,ty){var s=msize();for(var i=0;i<s.w;i++)for(var j=0;j<s.h;j++)if(!isFree(tx+i,ty+j))return false;return true}
 function setMode(m){mode=m;if(HRG&&HRG.hold)hiveRadius(null);if(!m||m.type!=='expand')closeExp();if(!m||(m.type!=='msel'&&m.type!=='mmove')){MS.sel=[];if(MS.g){scene.remove(MS.g);MS.g=null}}else{if(m.type==='msel')msDraw(0,0,0x33aaff);else msPreview()}msPanel();ghost.visible=false;closeMenu();if(m)setSeed(null);curRot=(m&&m.type==='move'&&m.plot.r)||0;confirmT=null;rebuildPreview();hud()}
 function placeAt(tx,ty){
@@ -13290,17 +13270,26 @@ function fzBucketDraw(){
 
 /* ---------- lago de pesca (construção) ---------- */
 function pondOf(){return S.deco.filter(function(d){return d.id==='lagop'})[0]}
+function pondCap(d){return 10*Math.max(1,Math.min(3,(d&&d.lv)||1))}
+function pondRoom(d){
+  var lv=d.lv||1;if(lv>=3)return false;
+  var o=fp({id:d.id,lv:lv+1,r:d.r||0});
+  for(var i=0;i<o.w;i++)for(var j=0;j<o.h;j++)if(!isFree(d.x+i,d.y+j,d))return false;
+  return true;
+}
 function pondShow(d){
-  var fi=d.fi||[],now=Date.now(),b=fzFish(),full=fi.length>=10,rd=pondReadyN(d);
-  var h='<div class="pdl"><div class="pfh">🐟 Lago de pesca · '+fi.length+'/10 peixes</div>'
-   +'<div class="pdn">Cada peixe solta uma ova de tempos em tempos. As ovas vão para o galpão e viram caviar e outros pratos na Peixaria.</div><div class="pdg">';
-  for(var i=0;i<10;i++){
+  var fi=d.fi||[],now=Date.now(),b=fzFish(),cap=pondCap(d),full=fi.length>=cap,rd=pondReadyN(d),lv=d.lv||1;
+  var h='<div class="pdl"><div class="pfh">🐟 Lago de pesca'+(lv>1?' · Nv '+lv:'')+' · '+fi.length+'/'+cap+' peixes</div>'
+   +'<div class="pdn">Cada peixe solta uma ova de tempos em tempos. As ovas vão para o galpão e viram caviar e outros pratos na Peixaria.</div>';
+  var sp0=fzPg('ps',cap,10),slots='';
+  for(var i=sp0.a;i<sp0.b;i++){
     var f=fi[i];
-    if(!f){h+='<div class="pds free"><b>+</b><small>Livre</small></div>';continue}
+    if(!f){slots+='<div class="pds free"><b>+</b><small>Livre</small></div>';continue}
     var sp=FSH.sp[f.s]||{n:'Peixe'},T=pondT(f.s),left=(f.t+T*1000-now)/1000,pc=Math.max(0,Math.min(100,100-left/T*100));
-    h+='<div class="pds'+(left<=0?' ok':'')+'">'+fishSvg(f.s,52)+'<b>'+esc(sp.n)+'</b><small class="pdt" data-e="'+(f.t+T*1000)+'">'+(left<=0?'🥚 Pronta!':'⏱️ '+fmtDur(left))+'</small><i style="width:'+(left<=0?100:pc)+'%"></i><button data-take="'+i+'">Retirar</button></div>';
+    slots+='<div class="pds'+(left<=0?' ok':'')+'">'+fishSvg(f.s,52)+'<b>'+esc(sp.n)+'</b><small class="pdt" data-e="'+(f.t+T*1000)+'">'+(left<=0?'🥚 Pronta!':'⏱️ '+fmtDur(left))+'</small><i style="width:'+(left<=0?100:pc)+'%"></i><button data-take="'+i+'">Retirar</button></div>';
   }
-  h+='</div><div class="fnav"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button></div>';
+  h+=cap>10?fzFlank('ps',sp0,'<div class="pdg">'+slots+'</div>'):'<div class="pdg">'+slots+'</div>';
+  h+='<div class="fnav"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button></div>';
   h+='<div class="pfh">🪣 Seu balde · '+b.length+'/'+FSH.cap+'</div>';
   if(b.length){
     var pg=fzPg('pb',b.length,10);
@@ -13416,6 +13405,171 @@ function lgCount(){
   if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na lagoa');document.body.appendChild(el)}
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length+1;
   el.textContent='👥 '+n+'/'+(MPT.mx||40);
+}
+
+/* ---------- Lago de pesca em blocos (voxel), 3 níveis: 5×4 · 6×5 · 7×6 casas ----------
+   Bloco = [x0,x1,y0,y1,z0,z1,cor,padrão,cor2,período] (milésimos de casa), igual às demais construções.
+   Origem no centro da área ocupada. Base elevada de terra com borda de grama, água afundada com pedras na margem. */
+function lagopVox(lv){
+  lv=Math.max(1,Math.min(3,lv|0||1));
+  var W=4+lv,H=3+lv,Q=.125,a=[],A=W/2-.6,B=H/2-.62,GT=.25,GB=.19,WT=.17,DZ=-.2;
+  function rs(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+  function sh(c,k){var r=Math.min(255,Math.round((c>>16&255)*k)),g=Math.min(255,Math.round((c>>8&255)*k)),b=Math.min(255,Math.round((c&255)*k));return r<<16|g<<8|b}
+  function bx(x0,x1,y0,y1,z0,z1,c,c2,per,pt){
+    var t;if(x1<x0){t=x0;x0=x1;x1=t}if(y1<y0){t=y0;y0=y1;y1=t}if(z1<z0){t=z0;z0=z1;z1=t}
+    if(c2==null)a.push(Math.round(x0*1000),Math.round(x1*1000),Math.round(y0*1000),Math.round(y1*1000),Math.round(z0*1000),Math.round(z1*1000),c,0,0,0);
+    else a.push(Math.round(x0*1000),Math.round(x1*1000),Math.round(y0*1000),Math.round(y1*1000),Math.round(z0*1000),Math.round(z1*1000),c,pt||3,c2,Math.round((per||Q)*2000));
+  }
+  function cub(x,y,z,s,c){bx(x-s/2,x+s/2,y,y+s,z-s/2,z+s/2,c)}
+  function xr(z){var t=1-Math.pow(Math.abs(z/B),2.6);return t<=0?0:A*Math.pow(t,1/2.6)}
+  var nz=Math.round(H/Q),rows=[],zi,i,j,k;
+  for(zi=0;zi<nz;zi++){var z0=-H/2+zi*Q,e=xr(z0+Q/2);e=e<Q*.9?0:Math.floor(e/Q)*Q;rows.push({z0:z0,z1:z0+Q,e:e})}
+  /* terra, grama e leito do lago, por faixas de linhas iguais */
+  var runs=[];rows.forEach(function(r){var l=runs[runs.length-1];if(l&&l.e===r.e)l.z1=r.z1;else runs.push({z0:r.z0,z1:r.z1,e:r.e})});
+  var GR=[0x6fc247,0x63b13d],DT=[0x84593a,0x774d31];
+  runs.forEach(function(r){
+    if(!r.e){bx(-W/2,W/2,0,GB,r.z0,r.z1,DT[0],DT[1],Q);bx(-W/2,W/2,GB,GT,r.z0,r.z1,GR[0],GR[1],Q)}
+    else{
+      bx(-W/2,-r.e,0,GB,r.z0,r.z1,DT[0],DT[1],Q);bx(r.e,W/2,0,GB,r.z0,r.z1,DT[0],DT[1],Q);
+      bx(-W/2,-r.e,GB,GT,r.z0,r.z1,GR[0],GR[1],Q);bx(r.e,W/2,GB,GT,r.z0,r.z1,GR[0],GR[1],Q);
+      bx(-r.e,r.e,0,.1,r.z0,r.z1,0x5e4a38,0x54422f,Q);
+    }
+  });
+  /* água em 3 faixas de profundidade (centro mais escuro e mais fundo) */
+  var WC=[[0x1c6fc8,0x2379d2,.13],[0x2b88de,0x3392e8,.15],[0x4aaef2,0x5cbaf7,WT]];
+  rows.forEach(function(r){
+    if(!r.e)return;var zc=(r.z0+r.z1)/2,x=-r.e,run=null,bandOf=function(xx){var n=Math.pow(Math.abs(xx/A),2.6)+Math.pow(Math.abs(zc/B),2.6);return n<.34?0:(n<.7?1:2)};
+    for(x=-r.e;x<r.e-1e-6;x+=Q){var bd=bandOf(x+Q/2);if(run&&run.b===bd)run.x1=x+Q;else{if(run)emit(run);run={b:bd,x0:x,x1:x+Q}}}
+    if(run)emit(run);
+    function emit(u){var c=WC[u.b];bx(u.x0,u.x1,.1,c[2],r.z0,r.z1,c[0],c[1],Q)}
+  });
+  /* margem: pedras com a parede interna descendo até a água */
+  function sp(t,ox,oz){var c=Math.cos(t),s=Math.sin(t);return[(c<0?-1:1)*Math.pow(Math.abs(c),2/2.6)*(A+ox),(s<0?-1:1)*Math.pow(Math.abs(s),2/2.6)*(B+oz)]}
+  var wfx=[];if(lv===2)wfx=[.3];if(lv===3)wfx=[-.55,1.25];
+  var NS=Math.round(34+(A+B)*7),STC=[[0x8e949a,0x80868c],[0x9ca2a8,0x8c9298],[0x7d8389,0x71777d]];
+  for(i=0;i<NS;i++){
+    var t=i/NS*6.2832+rs(i)*.04,p=sp(t,.12,.12),px=p[0],pz=p[1];
+    if(px<-W/2+1.25&&Math.abs(pz-DZ)<.62)continue;
+    var skip=false;wfx.forEach(function(w){if(pz<-B+.7&&Math.abs(px-w)<.85)skip=true});if(skip)continue;
+    var sx=.2+rs(i+3)*.22,sz=.2+rs(i+7)*.2,top=GT+.08+rs(i+5)*.24,cs=STC[i%3];
+    bx(px-sx/2,px+sx/2,.1,top,pz-sz/2,pz+sz/2,cs[0],cs[1],Q*.9);
+    if(rs(i+21)>.55)bx(px-sx*.28,px+sx*.28,top,top+.1+rs(i+23)*.1,pz-sz*.28,pz+sz*.28,sh(cs[0],1.08),sh(cs[1],1.08),Q*.7);
+    if(rs(i+11)>.62)bx(px-sx*.3,px+sx*.3,top,top+.05,pz-sz*.3,pz+sz*.3,0x6fa24a,0x619442,Q*.7);
+  }
+  /* trapiche */
+  var x0=-W/2,L=1.2+.5*lv;
+  for(i=0;i<Math.round(L/.16);i++){var px0=x0+i*.16;bx(px0,px0+.16,GT-.01,GT+.06,DZ-.42,DZ+.42,i%2?0xa8723d:0x986234,i%2?0x9d6836:0x8d5a2d,.08)}
+  bx(x0,x0+L,GT-.03,GT+.02,DZ-.46,DZ-.4,0x6b4423);bx(x0,x0+L,GT-.03,GT+.02,DZ+.4,DZ+.46,0x6b4423);
+  [[x0+L-.08,DZ-.38],[x0+L-.08,DZ+.38],[x0+L*.55,DZ-.38],[x0+L*.55,DZ+.38]].forEach(function(q){bx(q[0]-.05,q[0]+.05,.08,GT+.02,q[1]-.05,q[1]+.05,0x6b4423)});
+  /* luminárias */
+  function lantern(x,y,z){bx(x-.09,x+.09,y,y+.2,z-.09,z+.09,0x3a2a1a);bx(x-.07,x+.07,y+.03,y+.17,z-.105,z+.105,0xffd24a);bx(x-.105,x+.105,y+.03,y+.17,z-.07,z+.07,0xffd24a);bx(x-.12,x+.12,y+.2,y+.25,z-.12,z+.12,0x4a3320)}
+  if(lv===1){
+    var gx=x0+.22,gz=DZ-.62;
+    bx(gx-.06,gx+.06,GT,GT+1.15,gz-.06,gz+.06,0x7a4c26);bx(gx-.06,gx+.52,GT+1.08,GT+1.17,gz-.05,gz+.05,0x7a4c26);bx(gx+.02,gx+.1,GT+.98,GT+1.1,gz-.04,gz+.04,0x7a4c26);
+    lantern(gx+.48,GT+.7,gz);
+  }else{
+    /* telhado do trapiche (em degraus) com lanterna pendurada */
+    var rx=x0+L-.62,ry=GT+1.18,pw=lv===2?.55:.7,pd=lv===2?.5:.58;
+    [[-pw,-pd],[pw,-pd],[-pw,pd],[pw,pd]].forEach(function(q){bx(rx+q[0]-.06,rx+q[0]+.06,GT+.06,ry,DZ+q[1]-.06,DZ+q[1]+.06,0x7a4c26)});
+    bx(rx-pw-.1,rx+pw+.1,ry,ry+.09,DZ-pd-.1,DZ+pd+.1,0x8d4f2b,0x7a4222,.09,1);
+    bx(rx-pw+.04,rx+pw-.04,ry+.09,ry+.18,DZ-pd+.02,DZ+pd-.02,0x9a5832,0x86492a,.09,1);
+    bx(rx-pw*.55,rx+pw*.55,ry+.18,ry+.27,DZ-pd*.5,DZ+pd*.5,0xa8643a,0x935334,.09,1);
+    bx(rx-pw*.25,rx+pw*.25,ry+.27,ry+.33,DZ-pd*.2,DZ+pd*.2,0xb87240);
+    bx(rx-pw,rx+pw,ry-.08,ry,DZ-pd-.03,DZ-pd+.03,0x6b4423);bx(rx-pw,rx+pw,ry-.08,ry,DZ+pd-.03,DZ+pd+.03,0x6b4423);
+    bx(rx-.02,rx+.02,ry-.3,ry,DZ-.02,DZ+.02,0x3a2a1a);lantern(rx,ry-.52,DZ);
+    bx(rx-.55,rx-.3,GT+.06,GT+.3,DZ+pd-.5,DZ+pd-.25,0x9a6a3a,0x7e5428,.06);   /* caixote */
+    /* corda de segurança */
+    bx(x0+.1,x0+L-.1,GT+.32,GT+.36,DZ+.4,DZ+.44,0xd8c28a);
+  }
+  /* placa com peixe */
+  var sx0=W/2-.62,sz0=lv===3?-H/2+1.55:-.5;
+  bx(sx0-.05,sx0+.05,GT,GT+.95,sz0-.05,sz0+.05,0x7a4c26);
+  bx(sx0-.42,sx0+.42,GT+.62,GT+1.1,sz0-.04,sz0+.07,0xc99a5b,0xbd8e50,.07);
+  bx(sx0-.46,sx0+.46,GT+.6,GT+.64,sz0-.05,sz0+.08,0x6b4423);bx(sx0-.46,sx0+.46,GT+1.08,GT+1.12,sz0-.05,sz0+.08,0x6b4423);
+  var FB=["..XXX..X",".XXXXXXX",".XXXXXXX","..XXX..X"];
+  FB.forEach(function(row,ry2){for(var cx=0;cx<8;cx++)if(row[cx]==='X')bx(sx0-.24+cx*.06,sx0-.18+cx*.06,GT+.9-ry2*.06,GT+.96-ry2*.06,sz0+.07,sz0+.09,0x4a2f18)});
+  /* barril */
+  var bxp=sx0+.05,bzp=sz0+.65;
+  bx(bxp-.15,bxp+.15,GT,GT+.4,bzp-.1,bzp+.1,0x9a6535,0x8a5830,.07);bx(bxp-.1,bxp+.1,GT,GT+.4,bzp-.15,bzp+.15,0x9a6535,0x8a5830,.07);
+  bx(bxp-.16,bxp+.16,GT+.08,GT+.13,bzp-.11,bzp+.11,0x4a3a2a);bx(bxp-.16,bxp+.16,GT+.28,GT+.33,bzp-.11,bzp+.11,0x4a3a2a);
+  /* cerca na frente */
+  function fence(xa,xb,z,axis){
+    var n=Math.max(2,Math.round(Math.abs(xb-xa)/.55)),stp=(xb-xa)/n,u;
+    for(u=0;u<=n;u++){var c=xa+u*stp;if(axis==='x')bx(c-.05,c+.05,GT,GT+.55,z-.05,z+.05,0x8a5a33);else bx(z-.05,z+.05,GT,GT+.55,c-.05,c+.05,0x8a5a33)}
+    if(axis==='x'){bx(xa,xb,GT+.2,GT+.27,z-.03,z+.03,0x9a6a3c);bx(xa,xb,GT+.4,GT+.47,z-.03,z+.03,0x9a6a3c)}
+    else{bx(z-.03,z+.03,GT+.2,GT+.27,xa,xb,0x9a6a3c);bx(z-.03,z+.03,GT+.4,GT+.47,xa,xb,0x9a6a3c)}
+  }
+  function fenceRope(){
+    var xa=-W/2+.5,xb=W/2-(lv===1?1.9:1.4),n=Math.max(2,Math.round(Math.abs(xb-xa)/.55)),stp=(xb-xa)/n,u;
+    for(u=0;u<n;u++){var c0=xa+u*stp,c1=c0+stp;bx(c0+.04,c1-.04,GT+.3,GT+.34,H/2-.2-.02,H/2-.2+.02,0xd8c28a);bx(c0+stp*.3,c1-stp*.3,GT+.27,GT+.31,H/2-.2-.02,H/2-.2+.02,0xd8c28a)}
+  }
+  fence(-W/2+.5,W/2-(lv===1?1.9:1.4),H/2-.2,'x');
+  if(lv>=2)fence(H/2-.2,-.2,W/2-.2,'z');
+  if(lv===3)fence(-.2,-H/2+1.6,W/2-.2,'z');
+  /* árvores em blocos */
+  function tree(x,z,s,k){
+    bx(x-.09*s,x+.09*s,GT,GT+.62*s,z-.09*s,z+.09*s,0x7a4c26,0x6d4222,.06);
+    var G=[[0x56a52f,0x4a9529],[0x63b43a,0x55a232]],h0=GT+.5*s,L=[[.54,.2],[.5,.2],[.4,.2],[.28,.17],[.14,.12]],y=h0;
+    L.forEach(function(l,n){var q=G[(k+n)%2];bx(x-l[0]*s,x+l[0]*s,y,y+l[1]*s,z-l[0]*s,z+l[0]*s,q[0],q[1],Q);y+=l[1]*s*.92});
+    for(var n=0;n<7;n++){var a2=rs(n*7+k*13)*6.283,rr2=(.36+rs(n+k)*.18)*s,yy=h0+(.05+rs(n*3+k)*.5)*s;bx(x+Math.cos(a2)*rr2-.11*s,x+Math.cos(a2)*rr2+.11*s,yy,yy+.2*s,z+Math.sin(a2)*rr2-.11*s,z+Math.sin(a2)*rr2+.11*s,G[n%2][1],G[n%2][0],.11)}
+  }
+  function bush(x,z,s,k){
+    var G=[0x4f9a2c,0x5fae38];bx(x-.28*s,x+.28*s,GT,GT+.2*s,z-.24*s,z+.24*s,G[k%2],G[(k+1)%2],.1);bx(x-.19*s,x+.19*s,GT+.2*s,GT+.34*s,z-.16*s,z+.16*s,G[(k+1)%2],G[k%2],.1);
+    var FC2=[0xffffff,0xf4a6d0,0xffe06a];for(var n=0;n<4;n++)cub(x+(rs(n+k*4)-.5)*.4*s,GT+.18*s+rs(n*2+k)*.1*s,z+(rs(n+k*5)-.5)*.36*s,.06,FC2[(n+k)%3])
+  }
+  tree(-W/2+.5,-H/2+.5,lv===1?.9:1,0);
+  if(lv>=2)tree(W/2-.45,-H/2+.5,1.05,1);
+  if(lv===3){tree(-W/2+.5,H/2-.9,.85,1)}
+  var BU=[[-W/2+.45,DZ+.95],[W/2-.45,H/2-.65],[-W/2+.9,-H/2+1.3],[W/2-.55,.8],[-W/2+.45,-H/2+1.45],[W/2-.5,-H/2+.45]];
+  for(i=0;i<(lv===1?3:(lv===2?5:6));i++)bush(BU[i][0],BU[i][1],lv===3?1.1:1,i);
+  if(lv===3){
+    var pxx=W/2-.2,pzz=H/2-.2;
+    bx(pxx-.17,pxx+.17,GT,GT+.42,pzz-.17,pzz+.17,0x8e949a,0x80868c,.1);bx(pxx-.2,pxx+.2,GT+.42,GT+.5,pzz-.2,pzz+.2,0x9ca2a8,0x8c9298,.1);
+    lantern(pxx,GT+.5,pzz);
+  }
+  if(lv>=2){fenceRope()}
+  /* cachoeiras de pedra */
+  function falls(cx,wd){
+    var cz0=-H/2+.04,cz1=-H/2+.8,hi=GT+(lv===3?1.15:.85),R=[[0x8e949a,0x80868c],[0x9ca2a8,0x8c9298],[0x7d8389,0x71777d]];
+    bx(cx-wd/2-.35,cx+wd/2+.35,.1,GT+.5,cz0,cz1,R[0][0],R[0][1],Q);
+    bx(cx-wd/2-.1,cx+wd/2+.1,GT+.5,hi-.25,cz0,cz1-.12,R[1][0],R[1][1],Q);
+    bx(cx-wd/2+.05,cx+wd/2-.05,hi-.25,hi,cz0+.02,cz1-.2,R[0][0],R[0][1],Q);
+    bx(cx-wd/2-.55,cx-wd/2-.25,GT+.1,GT+.85,cz0,cz1-.2,R[2][0],R[2][1],Q);bx(cx+wd/2+.25,cx+wd/2+.55,GT+.1,GT+.7,cz0+.05,cz1-.25,R[1][0],R[1][1],Q);
+    bx(cx-.3,cx+.3,.12,hi-.12,cz1-.1,cz1-.02,0x4fb4f0,0xb4e4fb,.07,1);
+    bx(cx-.26,cx+.26,.12,hi-.12,cz1-.02,cz1+.06,0x5ec0f4,0xc2eafc,.07,1);
+    bx(cx-.34,cx+.34,hi-.16,hi-.1,cz1-.14,cz1+.08,0xdaf3ff);
+    bx(cx-.42,cx+.42,.12,.27,cz1+.02,cz1+.28,0xeaf7ff,0xc3e8fb,.06);
+    for(var n=0;n<6;n++)bx(cx-.45+n*.17,cx-.37+n*.17,WT,WT+.06,cz1+.3+rs(n+cx*3)*.15,cz1+.38+rs(n+cx*3)*.15,0xffffff);
+    bx(cx-.2,cx+.2,GT+.05,GT+.2,cz1-.55,cz1-.4,0x5fae38);
+  }
+  wfx.forEach(function(w){falls(w,lv===3?1.15:.95)});
+  /* vitórias-régias, lótus, peixes e juncos */
+  var LP=[[.35,.3],[-.5,-.2],[.9,-.35],[-.15,.7],[.55,.85],[-.95,.4],[1.35,.3]];
+  var nl=lv===1?3:(lv===2?5:7);
+  for(i=0;i<nl;i++){
+    var lx=LP[i][0]*(A/1.9),lz=LP[i][1]*(B/1.4);
+    if(lx<-W/2+L+.35&&Math.abs(lz-DZ)<.7)lx+=1.1;
+    bx(lx-.2,lx+.2,WT,WT+.03,lz-.17,lz+.17,0x3f9a3a,0x378a33,.08);bx(lx-.04,lx+.04,WT,WT+.032,lz+.14-.03,lz+.14+.01,0x2f78d0);
+    if(i%2===0){bx(lx-.1,lx+.1,WT+.03,WT+.09,lz-.09,lz+.09,0xf4a6d0);bx(lx-.06,lx+.06,WT+.09,WT+.15,lz-.06,lz+.06,0xf9bddd);bx(lx-.03,lx+.03,WT+.15,WT+.18,lz-.03,lz+.03,0xffe06a)}
+  }
+  var FS=[[.1,.1],[-.6,.35],[.6,-.3],[1.2,.6],[-.2,-.5]];
+  var FP=["...X....","XXXXXXXX","XXXXXXXX","...X..X."];
+  for(i=0;i<(lv===1?2:(lv===2?3:5));i++){
+    var fx=FS[i][0]*(A/1.9),fz=FS[i][1]*(B/1.4);
+    FP.forEach(function(row,r2){for(var c2=0;c2<8;c2++)if(row[c2]==='X')bx(fx+c2*.05-.2,fx+c2*.05-.15,WT+.003,WT+.012,fz+r2*.05-.1,fz+r2*.05-.05,0x144a86)});
+  }
+  [[W/2-.28,-.2],[W/2-.3,.45],[-W/2+.4,H/2-.5],[W/2-.5,-H/2+1.3]].slice(0,lv+1).forEach(function(q,n){
+    for(j=0;j<3;j++){var jx=q[0]+(j-1)*.09,jz=q[1]+rs(n*5+j)*.1,hh=.4+rs(n+j)*.3;bx(jx-.025,jx+.025,GT,GT+hh,jz-.025,jz+.025,0x5c9a30);bx(jx-.04,jx+.04,GT+hh,GT+hh+.14,jz-.04,jz+.04,0x6e4524)}
+  });
+  /* flores e tufos de grama */
+  var FC=[0xffffff,0xf4a6d0,0xffe06a,0xc9a2f0];
+  for(i=0;i<8+lv*6;i++){
+    var fx2=(rs(i*3+90)-.5)*(W-.5),fz2=(rs(i*3+91)-.5)*(H-.5);
+    if(Math.pow(Math.abs(fx2/(A+.3)),2.6)+Math.pow(Math.abs(fz2/(B+.3)),2.6)<1)continue;
+    if(fx2<-W/2+L+.1&&Math.abs(fz2-DZ)<.55)continue;
+    if(i%3)cub(fx2,GT,fz2,.06,FC[i%4]);else bx(fx2-.025,fx2+.025,GT,GT+.14,fz2-.025,fz2+.025,0x4f9a2c);
+  }
+  return a;
 }
 
 /* ---------- perfil: aba Pesca ---------- */
