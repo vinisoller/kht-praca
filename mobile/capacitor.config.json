@@ -1,0 +1,8 @@
+{
+  "appId": "com.kht.farm",
+  "appName": "KHT Farm",
+  "webDir": "www",
+  "backgroundColor": "#1c2b45",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
