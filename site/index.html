@@ -9918,6 +9918,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:112,d:'06/12/2026',t:['Perfil > Pesca: removidas as setas laterais; a tela continua rolando normalmente.']},
  {v:111,d:'06/12/2026',t:['Loja padronizada: todas as abas (inclusive Roupas) agora abrem na mesma janela, com os cartões completos (o botão fica dentro do cartão) e a troca de página por setas no mesmo estilo dos outros menus. Os cartões de roupas ganharam o mesmo visual das outras abas. Na Coleção as setas laterais não aparecem mais ao rolar.']},
  {v:110,d:'06/12/2026',t:['Janelas padronizadas: todos os menus agora têm o mesmo tamanho das missões de pesca (ajustado à tela) e, no lugar da barra de rolagem, as listas passam de página com setas ao lado (conquistas e insígnias em grade, com mais linhas por página). O check-in cabe inteiro na tela e a aba Missões ficou mais bonita, com cartões por NPC, barra de progresso e recompensas.','Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
  {v:108,d:'06/12/2026',t:['Peixaria renovada: agora ela tem 3 níveis visuais em blocos (banca, casinha e mercado com roda d\'água), com toldo listrado, lanternas que brilham à noite, fumaça nas chaminés, bandeira ao vento, peixe pendurado, brilho no gelo e até um peixe pulando do barril. As animações seguem a opção Construções animadas.']},
@@ -10697,7 +10698,7 @@ function saMake(el){
 function saCalc(el){
   var vo=false,ho=false;
   if(el.getClientRects().length>0&&!el.closest('[hidden]')){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
-  if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2'))){vo=false;ho=false}
+  if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf'))){vo=false;ho=false}
   return [vo,ho];
 }
 function saPlace(o,vo,ho){
