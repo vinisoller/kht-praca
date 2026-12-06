@@ -92,7 +92,7 @@ wss.on('connection', (ws) => {
       Object.assign(ws.pres, sanitize(m.p));
       const snap = {};
       r.clients.forEach(c => { if (c !== ws) snap[c.id] = c.pres; });
-      send(ws, { t: 's', id: ws.id, peers: snap });
+      send(ws, { t: 's', id: ws.id, peers: snap, mx: name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM });
       r.dirty.set(ws.id, Object.assign({}, ws.pres));
       return;
     }
