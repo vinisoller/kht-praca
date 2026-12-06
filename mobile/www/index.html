@@ -1762,6 +1762,222 @@ main:has(#modal:not([hidden])) #dpad,main:has(#shop:not([hidden])) #dpad,main:ha
 #rot{display:none;position:fixed;inset:0;z-index:99;background:#1c2b45;color:#ffe9b0;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 18px "Baloo 2",sans-serif}
 #rot i{font-style:normal;font-size:54px}
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#rot{display:flex}}
+
+/* 003: dock em uma linha, sem sobreposição */
+html.mob #dock{grid-template-columns:none!important;grid-auto-columns:auto!important;grid-auto-flow:column!important;column-gap:4px!important;row-gap:0!important}
+html.mob #dock>button{grid-area:auto!important;grid-row:1!important;margin:0!important}
+html.mob #dock>button#plantbtn,html.mob #dock>button#fertbtn,html.mob #dock>button#shopbtn{margin-left:10px!important}
+
+
+/* 004: HUD legível */
+html.mob #hcard{transform:none!important;width:206px;padding:5px 8px 6px 6px;border-radius:16px;top:max(6px,env(safe-area-inset-top))}
+html.mob #hcard .hud{gap:7px!important}
+html.mob #hcard .hud .avatar{width:46px;height:46px}
+html.mob #hcard .hud #avimg{width:38px;height:38px}
+html.mob #hcard .hud .avatar em{font-size:11px;line-height:13px;padding:0 6px;bottom:-6px!important}
+html.mob #hcard .hud .info b{font-size:14.5px;line-height:1.05}
+html.mob #hcard .hud .info span{font-size:11px;line-height:1.1}
+html.mob #hcard .hud #need{font-size:11px!important;margin-top:2px}
+html.mob #coinrow{margin-top:7px;padding-top:5px;gap:4px}
+html.mob #hcard #gold,html.mob #hcard #pgold{font-size:13px;padding:1px 8px 1px 3px!important;gap:4px}
+html.mob #hcard #gold>img,html.mob #hcard #pgold>img{width:20px!important;height:20px!important}
+html.mob #helpbtn{top:max(112px,calc(env(safe-area-inset-top) + 108px))}
+html.mob #gclk small{font-size:11px}
+
+
+/* 005: letras das janelas mais legíveis */
+html.mob #modal .tab,html.mob #shop .tab{font-size:12.5px!important}
+html.mob #modal .tab span,html.mob #shop .tab span{font-size:12px!important}
+html.mob #modal .lvc,html.mob #modal .nwr,html.mob #modal .pst b,html.mob #modal .pst span,html.mob #modal .chs span,html.mob #shop .lvc,html.mob #shop .nwr,html.mob #shop .pst b,html.mob #shop .pst span,html.mob #shop .chs span{font-size:11.5px!important}
+html.mob #modal small,html.mob #shop small{font-size:12px!important}
+html.mob #modal .stc span,html.mob #modal .p2b,html.mob #modal .ic2tg span,html.mob #modal .ic2s,html.mob #modal .cfc b{font-size:12.5px!important}
+html.mob #modal .an,html.mob #modal .at{font-size:10.5px!important}html.mob #modal .rgp em,html.mob #modal .fvs small{font-size:11px!important}
+html.mob #modal .sgh,html.mob #modal #sinft{font-size:12.5px!important}
+
+
+/* 006: toque */
+html.mob #topb>button{width:42px!important;height:42px!important}
+html.mob #dock>button{width:42px!important;height:42px!important}
+html.mob #mx{width:40px;height:40px;font-size:19px}
+html.mob #modal .mhead{min-height:40px}
+html.mob #dock>button,html.mob #topb>button,html.mob #helpbtn,html.mob #mx,html.mob #recbtn,html.mob .tab,html.mob .act,html.mob .buy{transition:transform .09s ease-out,filter .09s}
+html.mob #dock>button:not(.on):active,html.mob #topb>button:active,html.mob #helpbtn:active,html.mob #mx:active,html.mob #recbtn:active{transform:scale(.9)!important;filter:brightness(1.12)}
+html.mob .tab:active,html.mob .act:active,html.mob .buy:active,html.mob #cancel:active,html.mob #rotbtn:active{transform:scale(.95);filter:brightness(1.1)}
+/* alvo de toque maior sem mudar o desenho */
+html.mob #helpbtn::before,html.mob #mx::before{content:'';position:absolute;inset:-6px}
+html.mob #mx{position:relative}
+/* D-pad: mais discreto parado, mais vivo quando usado */
+html.mob #dpad{opacity:.78;transition:opacity .15s,box-shadow .15s}
+html.mob #dpad.on{opacity:1;box-shadow:0 4px 10px rgba(0,0,0,.35),0 0 0 3px rgba(255,217,138,.35)}
+html.mob #dpad .dk{transition:transform .05s,box-shadow .15s}
+html.mob #dpad.on .dk{box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px 3px rgba(255,200,90,.7)}
+/* novidades: selo pulsa e botão ganha anel que se expande (só transform/opacity) */
+@keyframes mbp{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes mring{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.55);opacity:0}}
+html.mob #qbadge:not([hidden]),html.mob #abadge:not([hidden]),html.mob #rbadge:not([hidden]),html.mob #hbadge:not([hidden]){animation:mbp 1.4s ease-in-out infinite}
+html.mob #questbtn:has(#qbadge:not([hidden]))::after,html.mob #achbtn:has(#abadge:not([hidden]))::after,html.mob #harvbtn:has(#rbadge:not([hidden]))::after{content:'';position:absolute;inset:0;border-radius:12px;border:3px solid #ffd75a;pointer-events:none;animation:mring 1.8s ease-out infinite}
+html.mob.lowq #qbadge,html.mob.lowq #abadge,html.mob.lowq #rbadge,html.mob.lowq #hbadge,html.mob.lowq #questbtn::after,html.mob.lowq #achbtn::after,html.mob.lowq #harvbtn::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html.mob #qbadge,html.mob #abadge,html.mob #rbadge,html.mob #hbadge,html.mob #questbtn::after,html.mob #achbtn::after,html.mob #harvbtn::after{animation:none!important}}
+
+
+/* 007: abrir janelas suave + vinheta */
+@keyframes mpop{from{opacity:0;scale:.92}to{opacity:1;scale:1}}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+html.mob #modal:not([hidden]){animation:mfade .16s ease-out}
+html.mob #modal:not([hidden]) .mbox{animation:mpop .18s cubic-bezier(.2,.9,.3,1.2)}
+html.mob #shop:not([hidden]){animation:mpop .18s cubic-bezier(.2,.9,.3,1.2)}
+html.mob #menu:not([hidden]),html.mob #msp:not([hidden]){animation:mpop .16s ease-out}
+html.mob #wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 85% at 50% 50%,rgba(0,0,0,0) 58%,rgba(18,10,0,.30) 100%)}
+html.mob.lowq #wrap::after{display:none}
+@media (prefers-reduced-motion:reduce){html.mob #modal:not([hidden]),html.mob #modal:not([hidden]) .mbox,html.mob #shop:not([hidden]){animation:none}}
+
+
+/* 008: efeitos */
+html.mob .fl{font-size:20px;text-shadow:0 2px 0 #3b2a14,0 0 3px #3b2a14,1px 0 0 #3b2a14,-1px 0 0 #3b2a14,0 -1px 0 #3b2a14}
+html.mob .fl small{font-size:14px}
+.mlvl{position:fixed;left:50%;top:38%;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;z-index:11;border-radius:50%;
+ background:repeating-conic-gradient(rgba(255,231,120,.6) 0 9deg,rgba(255,231,120,0) 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 68%);mask-image:radial-gradient(circle,#000 8%,transparent 68%)}
+.mlvr{position:fixed;left:50%;top:38%;width:80px;height:80px;margin:-40px 0 0 -40px;pointer-events:none;z-index:11;border-radius:50%;border:5px solid #ffe27a;box-shadow:0 0 14px #ffd93b}
+
+
+/* 009: chat compacto ao lado do D-pad */
+html.mob #pzc{left:calc(max(18px,env(safe-area-inset-left)) + 134px)!important;bottom:max(8px,calc(env(safe-area-inset-bottom) + 4px))!important;width:min(310px,calc(100vw - 134px - max(18px,env(safe-area-inset-left)) - 104px))!important;height:132px!important;min-width:0;min-height:0;border-radius:12px;background:rgba(255,246,223,.94);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+html.mob body.fmchat:not(.visiting) #pzc{bottom:72px!important}
+html.mob #pzch{padding:0 8px 0 10px;font-size:13px;min-height:26px}
+html.mob #pzch button{width:34px;height:26px}
+html.mob #pzlog{font-size:13.5px;line-height:1.2;margin:0 4px;padding:3px 6px}
+html.mob #pzf{padding:4px;gap:4px}
+html.mob #pzf input{height:34px;font-size:15px}
+html.mob #pzf button{width:42px;height:34px}
+html.mob #pzgrip{display:none}
+html.mob #pzcb{left:calc(max(18px,env(safe-area-inset-left)) + 134px)!important;bottom:max(8px,calc(env(safe-area-inset-bottom) + 4px))!important;width:44px;height:44px;font-size:21px}
+html.mob body.fmchat:not(.visiting) #pzcb{bottom:72px!important}
+/* teclado aberto: chat vai para o alto da tela, onde o teclado não cobre */
+html.mob #pzc:focus-within{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important;left:8px!important;width:min(560px,calc(100vw - 150px))!important;height:104px!important;background:rgba(255,246,223,.97)}
+html.mob #pzc:focus-within #pzch{display:none}
+html.mob body:has(#pzc:focus-within) #msg{display:none}
+
+
+/* 010: tutorial e banner sem sobreposição */
+html.mob #tut{left:224px!important;transform:none!important;width:min(440px,calc(100vw - 224px - 132px))!important;top:max(52px,calc(env(safe-area-inset-top) + 48px));font-size:12px;line-height:1.25;padding:5px 9px}
+html.mob #tut b.tt{font-size:11px}
+html.mob #tut button{min-height:30px;font-size:12px;padding:2px 10px}
+html.mob #banner{left:calc(max(18px,env(safe-area-inset-left)) + 134px)!important;right:max(8px,env(safe-area-inset-right))!important;bottom:calc(max(8px,calc(env(safe-area-inset-bottom) + 4px)) + 56px)!important;padding:4px 8px 4px 12px;font-size:14px;line-height:1.15;border-radius:14px!important;width:auto}
+html.mob #banner button{min-height:34px;font-size:13px;padding:2px 10px}
+
+
+/* 011: perfil compacto */
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg){display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr);column-gap:10px;row-gap:4px;align-content:start}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg)>.tabs{grid-column:1/-1}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg)>.pf2{grid-column:1;grid-row:2;margin:0;padding:8px;gap:8px;align-self:stretch}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg)>.stg{grid-column:2;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;margin:0;align-content:stretch}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg)>.pfc,html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg)>.fvg{grid-column:1/-1}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2pl{width:78px;height:108px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2pl img{height:102px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2n{font-size:20px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2c span{margin:3px 0 4px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2b{height:18px}html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2b span{line-height:18px;font-size:11px!important}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .p2x small{font-size:10.5px!important;margin-top:2px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .stc{padding:6px 2px 6px!important;gap:2px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .stc>i{width:32px;height:32px;font-size:18px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .stc span{font-size:11px!important;min-height:0}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .stc b{font-size:13px;line-height:18px;margin-top:1px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .fvs{min-height:92px;padding:5px 2px}
+html.mob #mb:has(>.pf2:not(.fpf)):has(>.stg) .fvs .bdg{width:46px!important;height:46px!important}
+
+
+/* 012: praça e lagoa */
+html.mob #pzout{right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));height:40px;font-size:15px;padding:0 12px}
+html.mob #lgbar{right:max(12px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);height:40px;font-size:14px}
+html.mob #lgpl{right:max(12px,env(safe-area-inset-right));bottom:max(10px,calc(env(safe-area-inset-bottom) + 4px));height:34px;font-size:15px}
+html.mob #pztop{top:max(8px,env(safe-area-inset-top));font-size:14px;padding:2px 12px}
+html.mob #pzout:active,html.mob #lgbar:active,html.mob #pzcb:active{transform:scale(.94);filter:brightness(1.1)}
+html.mob #vsout{font-size:14px}
+html.mob #fsh{top:calc(50% + 22px)}
+html.mob #fsh .fshrow{height:min(42vh,230px)}
+html.mob #fshwarn{font-size:13px;height:28px}
+
+
+/* 013: menu de sementes e painel Mover vários */
+html.mob #menu{height:calc(100% - 10px)!important;width:min(800px,calc(100% - 12px))!important;padding:6px 8px;border-width:4px;border-radius:16px;display:grid!important;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-content:stretch}
+html.mob #menu[hidden]{display:none!important}
+html.mob #menu>#seedhd{grid-column:1/-1;grid-row:1;margin:0}
+html.mob #menu>.srch{grid-column:1/-1;grid-row:2;margin:0;width:calc(100% - 44px);padding:2px 12px;font-size:14px}
+html.mob #menu #close{width:36px;height:36px;top:4px;right:4px}
+html.mob #menu>.tabs{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:start;padding:0 0 4px;margin:0;overflow-y:auto;overflow-x:hidden}
+html.mob #menu>.tabs .tab{padding:2px 2px;font-size:12px;min-height:30px;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:11px;border-width:2px}
+html.mob #menu #seeds{grid-column:2;grid-row:3/5;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:2px;min-height:0}
+html.mob #menu>.menufoot{grid-column:1;grid-row:4;margin:0;gap:4px;flex-direction:column;align-self:end}
+html.mob #menu .menufoot button{font-size:12px;padding:1px 6px;min-height:32px;white-space:nowrap}
+html.mob #menu .sc.pl2{padding:24px 6px 6px!important;gap:2px}
+html.mob #menu .sc.pl2 .lvc{top:5px;left:5px}html.mob #menu .sc.pl2 .nwr{top:5px;right:5px}
+html.mob #menu .sc.pl2 .ic{width:50px;height:50px}
+html.mob #menu .sc.pl2 .ic img,html.mob #menu .sc.pl2 .ic canvas{height:40px!important;width:40px!important}
+html.mob #menu .sc.pl2 h3{min-height:0;font-size:13px}
+html.mob #menu .sc.pl2 .pst{flex-direction:row;gap:6px;min-height:0;margin:0}
+html.mob #menu .sc.pl2 .buy{margin-top:2px;min-height:30px}
+html.mob #menu .sc .pr{line-height:20px}
+html.mob #msp[hidden]{display:none}
+html.mob #msp{left:calc(max(18px,env(safe-area-inset-left)) + 134px)!important;right:max(8px,env(safe-area-inset-right))!important;max-width:none!important;margin:0!important;bottom:calc(max(8px,calc(env(safe-area-inset-bottom) + 4px)) + 56px)!important;display:flex;align-items:center;gap:10px;padding:5px 8px 5px 12px;border-radius:14px;margin-bottom:0}
+html.mob #msp:not([hidden]){display:flex}
+html.mob #msp>b{flex:none;font-size:14px}
+html.mob #msp>div:first-of-type{flex:1;margin:0!important;font-size:12px!important;line-height:1.15}
+html.mob #msp>div:last-child{flex:none;width:290px}
+html.mob #msp .act{min-height:34px;font-size:13px;padding:2px 6px}
+html.mob main:has(#msp:not([hidden])) #banner{display:none!important}
+
+
+/* 014: Mercado em tela virtual */
+html.mob #modal.mkw{overflow:hidden}
+html.mob #modal.mkw .mbox{position:absolute;left:50%;top:50%;width:var(--mkw,1000px)!important;height:var(--mkh,460px);max-width:none;max-height:none;overflow:hidden!important;display:flex;flex-direction:column;transform:translate(-50%,-50%) scale(var(--mks,.8));transform-origin:center center;padding:8px 10px}
+html.mob #modal.mkw #mb{flex:1;min-height:0;display:flex;flex-direction:column}
+html.mob #modal.mkw #mkroot{flex:1;min-height:0;display:flex;flex-direction:column}
+html.mob #mkroot .mkbody{flex:1;min-height:0;height:auto!important;overflow:hidden}
+html.mob #mkroot .mkhd{margin:0 0 4px;padding-right:36px}html.mob #mkroot .mkt3{margin:0 0 6px}
+html.mob #mkroot .mkttl{font-size:19px}
+html.mob #mkroot .mkl{display:grid!important}
+html.mob #mkroot .mkl2{display:grid!important;grid-template-columns:184px minmax(0,1fr) minmax(0,1.15fr)!important}
+html.mob #mkroot .mkl2 #mkdet{margin-top:0}
+html.mob #mkroot .mkfil{flex-direction:column!important;flex-wrap:nowrap!important;gap:7px!important;margin-bottom:0!important}
+html.mob #mkroot .mkfil>div{flex:none!important}
+html.mob #mkroot .mkcats{flex-direction:column!important;flex-wrap:nowrap!important}
+html.mob #mkroot .mkcat{border-radius:14px}
+html.mob #mkroot .mknl{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important}
+html.mob #mkroot .mknp .sgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html.mob #mkroot .mkcat{font-size:12.5px;padding:0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+html.mob #mkroot .mkcat img{width:16px;height:16px;flex:none}
+html.mob #mkroot .mkfil{padding-right:2px}
+
+
+/* 015: ondinha de toque */
+#mrip{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(60,36,14,.35),inset 0 0 0 1px rgba(60,36,14,.25);pointer-events:none;z-index:11;opacity:0}
+
+
+/* 016: telas estreitas */
+@media (max-width:700px){
+  html.mob #hcard{width:192px}
+  html.mob #hcard .hud .info b{font-size:13.5px}
+  html.mob #topb>button{width:40px!important;height:40px!important}
+  html.mob #topb{gap:3px}
+}
+
+
+/* 017: D-pad com seta acesa */
+html.mob #dpad b{transition:color .08s,transform .08s,text-shadow .08s}
+html.mob #dpad b.hot{color:#fff;text-shadow:0 0 8px #ffd98a,0 0 2px #7a4a12}
+html.mob #dpad b.u.hot{transform:translateX(-50%) translateY(-2px) scale(1.25)}
+html.mob #dpad b.d.hot{transform:translateX(-50%) translateY(2px) scale(1.25)}
+html.mob #dpad b.l.hot{transform:translateY(-50%) translateX(-2px) scale(1.25)}
+html.mob #dpad b.r.hot{transform:translateY(-50%) translateX(2px) scale(1.25)}
+
+
+/* 018: margens seguras */
+html.mob #modal{padding-left:max(4px,var(--sal,0px));padding-right:max(4px,var(--sar,0px))}
+html.mob #modal.fzw .mbox,html.mob #modal.mkw .mbox,html.mob #modal.gw:not(.fzw):not(.mkw):not(.m2) .mbox{left:calc(50% + (var(--sal,0px) - var(--sar,0px))/2)}
+html.mob #shop{left:calc(50% + (var(--sal,0px) - var(--sar,0px))/2)!important}
+html.mob #menu{left:calc(50% + (var(--sal,0px) - var(--sar,0px))/2)!important;width:min(800px,calc(100% - 12px - var(--sal,0px) - var(--sar,0px)))!important}
+html.mob #tut{left:calc(max(8px,var(--sal,0px)) + 216px)!important}
+
 </style>
 </head>
 <body>
@@ -5578,7 +5794,7 @@ function coinRoll(to){
   COINACC+=to-COINTO;COINTO=to;clearTimeout(COINTM);
   COINTM=setTimeout(function(){
     var a=COINACC;COINACC=0;if(!a)return;var gb=document.getElementById('gold'),g=gb.getBoundingClientRect();
-    floatText((a>0?'+':'−')+NF(Math.abs(a)),g.right+30,g.top+6,a>0?'#ffd93b':'#ff9a8a');
+    floatText((a>0?'+':'−')+NF(Math.abs(a)),(document.documentElement.classList.contains('mob')?document.getElementById('hcard').getBoundingClientRect().right+36:g.right+30),g.top+6,a>0?'#ffd93b':'#ff9a8a');
     gb.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:280});
   },260);
   var from=COINSHOW,t0=performance.now(),dur=Math.min(900,260+Math.abs(to-from)*.4);
@@ -5592,7 +5808,7 @@ function xpPulse(){
   XPACC+=d;clearTimeout(XPTM);
   XPTM=setTimeout(function(){
     var a=XPACC;XPACC=0;if(!a)return;var b=document.getElementById('xpring').getBoundingClientRect();
-    floatText('+'+NF(a)+' XP',b.right+34,b.top+6,'#9be15d');
+    floatText('+'+NF(a)+' XP',(document.documentElement.classList.contains('mob')?document.getElementById('hcard').getBoundingClientRect().right+36:b.right+34),b.top+(document.documentElement.classList.contains('mob')?30:6),'#9be15d');
     document.getElementById('xpring').animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:450});
   },260);
 }
@@ -10730,7 +10946,7 @@ function showModal(title,html,btns){
 function gwFit(){
   var m=document.getElementById('modal'),bx=m&&m.querySelector('.mbox');
   if(!bx||m.hidden||!m.classList.contains('gw')||m.classList.contains('fzw')||m.classList.contains('mkw')||m.classList.contains('m2'))return;
-  if(document.documentElement.classList.contains('mob')){var s2=.8,W2=Math.min(900,Math.floor((innerWidth-16)/s2)),H2=Math.floor((innerHeight-16)/s2);bx.style.setProperty('--gww',W2+'px');bx.style.setProperty('--gwh',H2+'px');bx.style.setProperty('--gws',s2);return}
+  if(document.documentElement.classList.contains('mob')){var s2=.8,W2=Math.min(900,Math.floor((innerWidth-16-SAI())/s2)),H2=Math.floor((innerHeight-16)/s2);bx.style.setProperty('--gww',W2+'px');bx.style.setProperty('--gwh',H2+'px');bx.style.setProperty('--gws',s2);return}
   var dw=900,dh=760,W=Math.max(300,Math.min(dw,innerWidth-16)),sc=Math.min(1,(innerHeight-16)/dh,(innerWidth-16)/W);
   bx.style.setProperty('--gww',W+'px');bx.style.setProperty('--gwh',dh+'px');bx.style.setProperty('--gws',Math.max(.4,sc).toFixed(3));
 }
@@ -11374,7 +11590,7 @@ function setCards(gg,L,card){
 
 function shopFit(){
   var s=document.getElementById('shop');if(!s)return;
-  var vw=Math.max(200,innerWidth-16),vh=Math.max(200,innerHeight-16),sc=Math.max(.8,Math.min(1,vh/760)),W=Math.min(900,vw/sc),H=Math.min(760,vh/sc);
+  var vw=Math.max(200,innerWidth-16-(document.documentElement.classList.contains('mob')&&window.SAI?SAI():0)),vh=Math.max(200,innerHeight-16),sc=Math.max(.8,Math.min(1,vh/760)),W=Math.min(900,vw/sc),H=Math.min(760,vh/sc);
   if(W<vw/sc&&vw<W*sc)sc=vw/W;
   s.style.setProperty('--shw',Math.floor(W)+'px');s.style.setProperty('--shh',Math.floor(H)+'px');s.style.setProperty('--shs',sc.toFixed(3));
   s.classList.toggle('shn',W<700);
@@ -11953,6 +12169,7 @@ function mkRender(keep){
 function mkFit(){
   var md=document.getElementById('modal'),bx=md&&md.querySelector('.mbox');
   if(!bx||!md.classList.contains('mkw'))return;
+  if(document.documentElement.classList.contains('mob')){var s4=.8;bx.style.setProperty('--mkw',Math.floor((innerWidth-16-SAI())/s4)+'px');bx.style.setProperty('--mkh',Math.floor((innerHeight-16)/s4)+'px');bx.style.setProperty('--mks',s4);return}
   if(innerWidth<760){bx.style.removeProperty('--mks');return}
   var h=bx.offsetHeight||605,sc=Math.min((innerWidth-24)/1100,(innerHeight-24)/h,1.6);
   bx.style.setProperty('--mks',Math.max(.4,sc).toFixed(3));
@@ -13449,7 +13666,7 @@ function fzShow(h,dw,dh,auto){
 function fzFit(){
   var m=document.getElementById('modal'),bx=m&&m.querySelector('.mbox');if(!bx||!m.classList.contains('fzw'))return;
   var dw=+bx.getAttribute('data-dw')||680,dh=+bx.getAttribute('data-dh')||500,auto=bx.getAttribute('data-auto')==='1',W=Math.max(300,Math.min(dw,innerWidth-16));
-  if(document.documentElement.classList.contains('mob')&&bx.querySelector('.pdl')){var s3=.8;W=Math.min(1000,Math.floor((innerWidth-16)/s3));dh=Math.floor((innerHeight-16)/s3);bx.style.setProperty('--fzw',W+'px');bx.style.setProperty('--fzh',dh+'px');bx.style.setProperty('--fzs',s3);return}
+  if(document.documentElement.classList.contains('mob')&&bx.querySelector('.pdl')){var s3=.8;W=Math.min(1000,Math.floor((innerWidth-16-SAI())/s3));dh=Math.floor((innerHeight-16)/s3);bx.style.setProperty('--fzw',W+'px');bx.style.setProperty('--fzh',dh+'px');bx.style.setProperty('--fzs',s3);return}
   bx.style.setProperty('--fzw',W+'px');
   if(auto){bx.style.setProperty('--fzh','auto');var nh=bx.offsetHeight;if(nh>0)dh=Math.max(dh,nh+2)}
   var sc=Math.min(1.5,(innerHeight-16)/dh,(innerWidth-16)/W);
@@ -14850,7 +15067,7 @@ setInterval(save,5000);setInterval(function(){ensureQuests();ensureOrders();if(S
   var dk=dp.querySelector('.dk'),pid=null,KK=['arrowup','arrowdown','arrowleft','arrowright'];
   function setKeys(dx,dy){var w={arrowup:dy<0,arrowdown:dy>0,arrowleft:dx<0,arrowright:dx>0};KK.forEach(function(k){if(w[k]){if(!keys[k]){keys[k]=1;target=null;pending=null}}else delete keys[k]})}
   function upd(e){var r=dp.getBoundingClientRect(),vx=e.clientX-(r.left+r.width/2),vy=e.clientY-(r.top+r.height/2),L=Math.hypot(vx,vy),mx=r.width/2-26;
-    if(L<12){setKeys(0,0);dk.style.transform='';return}
+    if(L<16){setKeys(0,0);dk.style.transform='';return}
     var ux=vx/L,uy=vy/L;setKeys(ux>.38?1:(ux<-.38?-1:0),uy>.38?1:(uy<-.38?-1:0));
     var k=Math.min(L,mx)/L;dk.style.transform='translate('+(vx*k)+'px,'+(vy*k)+'px)'}
   function stop(e){if(pid!==null&&e.pointerId!==pid)return;pid=null;setKeys(0,0);dk.style.transform=''}
@@ -14878,6 +15095,64 @@ setInterval(save,5000);setInterval(function(){ensureQuests();ensureOrders();if(S
   if(mdEl)new MutationObserver(mfq).observe(mdEl,{attributes:true,attributeFilter:['hidden','class']});
   addEventListener('resize',mfq);
 })();
+
+/* 006: toque (JS) */
+(function(){
+  var H=document.documentElement,dp=document.getElementById('dpad');
+  if(dp){var on=function(){dp.classList.add('on')},off=function(){dp.classList.remove('on')};
+    dp.addEventListener('pointerdown',on);dp.addEventListener('pointerup',off);dp.addEventListener('pointercancel',off);dp.addEventListener('lostpointercapture',off)}
+  /* sem zoom por pinça / duplo toque no celular */
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){if(H.classList.contains('mob'))e.preventDefault()},{passive:false})});
+  setInterval(function(){if(window.__lowQ&&!H.classList.contains('lowq'))H.classList.add('lowq')},3000);
+})();
+
+
+/* 008: efeitos (JS) — só enfeite; não altera dados nem regras */
+(function(){
+  var H=document.documentElement;function mob(){return H.classList.contains('mob')&&!window.__lowQ}
+  /* clarão ao subir de nível */
+  if(typeof levelFx==='function'){var _lf=levelFx;levelFx=function(){_lf.apply(this,arguments);
+    if(!mob()||!matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    try{var a=document.createElement('div');a.className='mlvl';var b=document.createElement('div');b.className='mlvr';document.body.appendChild(a);document.body.appendChild(b);
+      a.animate([{transform:'rotate(0) scale(.5)',opacity:0},{opacity:.95,offset:.2},{transform:'rotate(70deg) scale(1.7)',opacity:0}],{duration:1400,easing:'ease-out'}).onfinish=function(){a.remove()};
+      b.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(4.2)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=function(){b.remove()}}catch(e){}}}
+})();
+
+
+/* 015: ondinha de toque (JS, só enfeite) */
+(function(){
+  var H=document.documentElement,w=document.getElementById('wrap'),r=document.createElement('div');r.id='mrip';document.body.appendChild(r);var an=null;
+  if(w)w.addEventListener('pointerdown',function(e){
+    if(!H.classList.contains('mob')||window.__lowQ||e.pointerType==='mouse'&&false)return;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+    try{if(an)an.cancel();an=r.animate([{transform:'scale(.35)',opacity:.95},{transform:'scale(1.25)',opacity:0}],{duration:360,easing:'ease-out'})}catch(_){}
+  },{passive:true,capture:true});
+  /* faíscas ao ganhar Koins (embrulha coinRoll: a contagem animada e o "+N" já existem no jogo) */
+  if(typeof coinRoll==='function'&&typeof burst==='function'){var _cr=coinRoll,lt=0;coinRoll=function(to){var from=COINTO;_cr.apply(this,arguments);
+    try{var t=performance.now();if(H.classList.contains('mob')&&!window.__lowQ&&from!=null&&to>from&&t-lt>450){lt=t;var g=document.getElementById('gold');if(g){var b=g.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,['#ffd93b','#fff3a0','#ffb300'],Math.min(10,4+Math.floor(Math.log10(to-from+1)*2)),24,500)}}}catch(_){}}}
+})();
+
+
+/* 017: D-pad (JS, só enfeite — lê o objeto keys, não escreve nele) */
+(function(){
+  var dp=document.getElementById('dpad');if(!dp)return;
+  var m={arrowup:dp.querySelector('b.u'),arrowdown:dp.querySelector('b.d'),arrowleft:dp.querySelector('b.l'),arrowright:dp.querySelector('b.r')};
+  function sync(){try{for(var k in m)if(m[k])m[k].classList.toggle('hot',!!keys[k])}catch(e){}}
+  ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(function(n){dp.addEventListener(n,sync)});
+})();
+
+
+/* 018: sonda das margens seguras */
+(function(){
+  var p=document.createElement('div');p.setAttribute('aria-hidden','true');p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p);
+  function px(v){return parseFloat(v)||0}
+  function upd(){var c=getComputedStyle(p),S2=document.documentElement.style,o=window.__inset;
+    S2.setProperty('--sat',(o?o[2]:px(c.paddingTop))+'px');S2.setProperty('--sar',(o?o[1]:px(c.paddingRight))+'px');S2.setProperty('--sab',(o?o[3]:px(c.paddingBottom))+'px');S2.setProperty('--sal',(o?o[0]:px(c.paddingLeft))+'px')}
+  window.SAI=function(){var s=getComputedStyle(document.documentElement);return px(s.getPropertyValue('--sal'))+px(s.getPropertyValue('--sar'))};
+  window.__saiUpd=upd;upd();addEventListener('resize',upd);addEventListener('orientationchange',function(){setTimeout(upd,250)});
+})();
+
 if(SV.on)setTimeout(function(){SV.orders()},1500);
 </script>
 </body>
