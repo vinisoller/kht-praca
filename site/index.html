@@ -9846,7 +9846,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:107,d:'05/12/2026',t:['Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
+ {v:107,d:'05/12/2026',t:['Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
  {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
@@ -13325,6 +13325,84 @@ function pondShow(d){
     if(pondReadyN(d)!==rd){pondShow(d);return}
     document.querySelectorAll('#mb .pdt').forEach(function(el){var left=(+el.getAttribute('data-e')-Date.now())/1000;if(left>0)el.textContent='⏱️ '+fmtDur(left)});
   },1000);
+}
+
+/* ---------- minigame: luta mais longa e peixes com personalidade ---------- */
+var FSHPERS={lambari:'dart',pacu:'dart',acara:'steady',tilapia:'steady',bagre:'heavy',carpa:'heavy',pirarucu:'heavy',traira:'dash',tucunare:'dash',dourado:'dash'};
+function fshPers(f){return FSHPERS[f.s]||({n:'dart',c:'steady',a:'dash',w:'heavy'}[f.bt])||'steady'}
+/* duração-alvo (s) de uma luta de jogador mediano: lambari ~8 s, tilápia ~12 s, peixe grande 20 s ou mais */
+function fshDur(df){return 7.5+16*Math.pow(Math.max(.1,Math.min(1,df)),1.2)}
+function fshNextSp(pe,df,now){
+  var r=Math.random(),k=1-.3*df;
+  if(pe==='dart')return now+(4200+r*2300)*k;
+  if(pe==='heavy')return now+(4500+r*2500)*k;
+  if(pe==='dash')return now+(3200+r*2000)*k;
+  return now+(5500+r*3000)*k;
+}
+function fshReelInit(){
+  var F=FSH,f=F.fish,df=f.df||.3,bar=f.bar||0,now=performance.now();
+  F.bs=Math.max(.16,Math.min(.55,.26*(1+bar)*(1.12-.35*df)));F.pos=.3;F.vel=0;F.fp=.6;F.ft=.6;F.tn=0;F.p=.25;F.T=0;F.maxT=0;
+  F.pull={m:'idle',t:now+1800+Math.random()*1600};
+  F.pe=fshPers(f);F.D=fshDur(df);
+  var r=.75/F.D,L=.08+.04*df;F.L=L;F.g=(r+.35*L)/.65;   /* taxa de subida/descida calibrada pela duração-alvo */
+  F.fb={m:'move',t:fshNextSp(F.pe,df,now)};
+  F.t0r=now;F.hold=0;
+  var el=document.getElementById('fsh');el.hidden=false;document.body.classList.add('fishing');
+  document.getElementById('fshfish').innerHTML=fishSvg(f.s,52);
+  document.getElementById('fshname').textContent='Algo grande mordeu a isca!';
+  fshDraw();
+}
+function fshReel(dt,now){
+  var F=FSH,f=F.fish,df=f.df||.3,ten=f.ten||0,pe=F.pe||'steady',Fb=F.fb;
+  F.vel+=(F.hold?2.7:-2.3)*dt;F.vel=Math.max(-1.6,Math.min(1.6,F.vel));F.pos+=F.vel*dt;
+  var lo=F.bs/2,hi=1-F.bs/2;
+  if(F.pos<lo){F.pos=lo;F.vel=F.vel<-.5?-F.vel*.3:0}else if(F.pos>hi){F.pos=hi;F.vel=0}
+  /* estados do peixe: movimento normal → (arrancada) → cansaço */
+  if(now>=Fb.t){
+    if(Fb.m==='move'){
+      if(pe==='dash'){Fb.m='dash';Fb.t=now+700;F.ft=F.fp<.5?.76+Math.random()*.18:.06+Math.random()*.18;F.tn=Fb.t}
+      else{Fb.m='tired';Fb.t=now+1100+Math.random()*700;F.tn=Fb.t}
+    }else if(Fb.m==='dash'){Fb.m='tired';Fb.t=now+1400+Math.random()*700;F.tn=Fb.t}
+    else{Fb.m='move';Fb.t=fshNextSp(pe,df,now);F.tn=0}
+  }
+  var tired=Fb.m==='tired',dash=Fb.m==='dash';
+  if(!tired&&!dash&&now>=F.tn){
+    var jump,gap;
+    if(pe==='dart'){jump=.25+.45*df;gap=(350+Math.random()*450)*(1-.4*df)}
+    else if(pe==='heavy'){jump=.3+.5*df;gap=(1400+Math.random()*1000)*(1-.3*df)}
+    else{jump=.2+.4*df;gap=(900+Math.random()*900)*(1-.4*df)}
+    F.ft=Math.max(.06,Math.min(.94,F.fp+(Math.random()*2-1)*jump));
+    F.tn=now+gap;
+  }
+  var k=pe==='dart'?4+3*df:(pe==='heavy'?1+1.6*df:1.6+2.4*df);
+  if(dash)k=8;else if(tired)k*=.35;
+  F.fp+=(F.ft-F.fp)*(1-Math.exp(-dt*k));
+  var ov=Math.abs(F.fp-F.pos)<F.bs/2+.02;F.ov=ov;
+  var g=F.g||.17,L=F.L||.12;
+  if(tired){g*=1.35;L*=.5}else if(dash)L*=1.3;
+  F.p+=(ov?g:-L)*dt;F.p=Math.min(1,F.p);
+  /* puxões do peixe e tensão da linha */
+  var P=F.pull,hv=pe==='heavy'?.8:1;
+  if(P.m==='idle'&&now>=P.t){P.m='warn';P.t=now+650}
+  else if(P.m==='warn'&&now>=P.t){P.m='pull';P.t=now+900+Math.random()*700}
+  else if(P.m==='pull'&&now>=P.t){P.m='idle';P.t=now+(3000+Math.random()*2400)*(1-.35*df)*(pe==='dash'?.72:1)*hv}
+  if(P.m==='pull'){F.T+=F.hold?(.75+.85*df)*(1-ten)*(pe==='heavy'?1.15:1)*dt:-.25*dt}else F.T-=.35*dt;
+  F.T=Math.max(0,F.T);F.maxT=Math.max(F.maxT,F.T);
+  fshDraw();
+  if(F.p>=1)fshFinish(true);
+  else if(F.p<=0)fshFinish(false,'O peixe escapou!');
+  else if(F.T>=1)fshFinish(false,'A linha arrebentou!');
+}
+function fshDraw(){
+  var F=FSH,$=function(i){return document.getElementById(i)};
+  $('fshbar').style.bottom=((F.pos-F.bs/2)*100)+'%';$('fshbar').style.height=(F.bs*100)+'%';
+  $('fshfish').style.bottom=(F.fp*100-6)+'%';
+  $('fshp').style.height=(Math.max(0,F.p)*100)+'%';
+  $('fsht').style.height=(Math.min(1,F.T)*100)+'%';
+  $('fsht').className=F.T>.7?'hot':(F.T>.4?'warm':'');
+  $('fshbar').className=F.ov?'on':'';
+  var w=$('fshwarn'),fm=F.fb&&F.fb.m;w.className=F.pull.m==='warn'?'warn':(F.pull.m==='pull'?'pull':'');
+  w.textContent=F.pull.m==='warn'?'⚠ O peixe vai puxar!':(F.pull.m==='pull'?'🛑 SOLTE!':(fm==='dash'?'💨 Arrancada!':(fm==='tired'?'😮‍💨 O peixe cansou!':(F.hold?'Segurando…':'Segure para subir a barra'))));
 }
 
 /* ---------- lagoa: contador de jogadores (embaixo, à direita) ---------- */
