@@ -1202,6 +1202,19 @@ body.inplaza #pzcb.show{display:block}
 #pzcb em{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px}
 #pzout{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:7;height:42px;padding:0 14px;border-radius:13px;border:3px solid #a8641a;background:var(--btn);color:#fff;font:800 16px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 body.inplaza #pzout{display:block}
+.pdl .pdn{font:700 13px "Baloo 2",sans-serif;opacity:.85;margin:-2px 0 8px;line-height:1.25}
+.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:6px}
+.pds{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff6df;border:3px solid #e3cf9f;border-radius:12px;padding:6px 4px 8px;color:#3b2a14;text-align:center;overflow:hidden}
+.pds b{font:800 13px "Baloo 2",sans-serif;line-height:1.1}
+.pds small{font:700 12px "Baloo 2",sans-serif;opacity:.85}
+.pds i{position:absolute;left:0;bottom:0;height:5px;background:#52b8e0;border-radius:0 3px 3px 0}
+.pds.ok{border-color:#e0a21c;background:#fff0c2}.pds.ok i{background:#e0a21c}.pds.ok small{color:#a56a00;opacity:1}
+.pds.free{justify-content:center;min-height:96px;border-style:dashed;background:#f4ecd6;opacity:.75}
+.pds.free b{font-size:26px;opacity:.5}
+.pds button{margin-top:3px;font:800 11px "Baloo 2",sans-serif;padding:2px 8px;border-radius:8px;border:2px solid #b99a62;background:#fff;color:#5a3a1a;cursor:pointer}
+.ffr button+button{margin-left:4px}
+.ffr button[disabled]{opacity:.45}
+
 /* ===== Pesca ===== */
 #lgbar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:7;height:40px;padding:0 12px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px}
 body.inlagoa #lgbar{display:flex}#lgbar em{font-style:normal;background:rgba(0,0,0,.28);border-radius:8px;padding:1px 7px}
@@ -2013,6 +2026,7 @@ function fmBuild(raw0,j){
     e.r=d.r||0;if(d.lv>1||e.lv!=null)e.lv=d.lv;if(d.t)e.t=T(d.t);if(d.last)e.last=d.last;
     if((d.jobs&&d.jobs.length)||e.jobs)e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:T(q.t)}});
     if(d.extra&&d.extra.an)e.an=d.extra.an.map(function(a){return{id:a.id,t:T(a.t)}});
+    if(d.id==='lago')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:T(f.t)}});
     return e});
   o.stor=[];(j.stor||[]).forEach(function(q){for(var i=0;i<q.qty;i++)o.stor.push(q.lv>1?{id:q.id,lv:q.lv}:{id:q.id})});
   o.ord=(j.ord||[null,null,null]).map(function(x){if(x&&x.wait)x.wait=T(x.wait);return x});
@@ -2372,13 +2386,13 @@ SV.refresh=function(){
     var D={};S.deco.forEach(function(d){D[d.id+'|'+d.x+'|'+d.y]=d});
     (j.deco||[]).forEach(function(sd){var d=D[sd.id+'|'+sd.x+'|'+sd.y];if(!d)return;
       if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){return{r:q.r,t:SV.T(q.t)}});
-      if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return{id:a.id,t:SV.T(a.t)}})});
+      if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return{id:a.id,t:SV.T(a.t)}});if(sd.id==='lago')pondApply(d,(sd.extra&&sd.extra.fi)||[])});
     SV.ordApply(j);save();hud();
   });
 };
 /* ---------- Etapa 2A: compras e layout no servidor ---------- */
 (function(){var E=SV.ERR;
-E.stor='Este item não está guardado.';E.have='Você já tem este item.';E.limit='Limite atingido (nível ou quantidade).';E.trophy='Chegue ao prestígio máximo na planta para liberar este troféu.';E.nogal='Você precisa de um galpão.';E.max='Já está no máximo.';E.noup='Este item não pode ser evoluído.';E.jobs='Colete a produção antes.';E.animals='Tire os animais antes.';E.galpao='Esvazie o galpão antes.';E.lago='O lago não pode ser vendido nem guardado.';E.nostore='Não dá para guardar este item.';E.notree='Não há árvore aí.';E.owned='Você já tem isso.';E.bad='Ação inválida.';E.nobld='Você precisa da construção certa para este animal.';E.item='Item inválido.';})();
+E.stor='Este item não está guardado.';E.have='Você já tem este item.';E.limit='Limite atingido (nível ou quantidade).';E.trophy='Chegue ao prestígio máximo na planta para liberar este troféu.';E.nogal='Você precisa de um galpão.';E.max='Já está no máximo.';E.noup='Este item não pode ser evoluído.';E.jobs='Colete a produção antes.';E.animals='Tire os animais antes.';E.galpao='Esvazie o galpão antes.';E.pfull='O lago já está com 10 peixes.';E.nopond='Não achei o lago.';E.nofish='Esse peixe não está mais no balde.';E.empty='Não há peixes para isso.';E.notready='Ainda não está pronto.';E.lago='O lago não pode ser vendido nem guardado.';E.nostore='Não dá para guardar este item.';E.notree='Não há árvore aí.';E.owned='Você já tem isso.';E.bad='Ação inválida.';E.nobld='Você precisa da construção certa para este animal.';E.item='Item inválido.';})();
 SV.fd=function(id,x,y){return S.deco.filter(function(q){return q.id===id&&q.x===x&&q.y===y})[0]};
 SV.reopen=function(x,y){var nd=S.deco.filter(function(q){return q.x===x&&q.y===y&&BLD[q.id]})[0];if(nd)bldDialog(nd)};
 SV.mapDeco=function(d){
@@ -2387,6 +2401,7 @@ SV.mapDeco=function(d){
   if(d.t)e.t=SV.T(d.t);if(d.last)e.last=d.last;
   if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
   if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return{id:a.id,t:SV.T(a.t)}});
+  if(d.id==='lago')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}});
   return e;
 };
 /* aplica o retrato do mundo devolvido pelo servidor e refaz o que aparece na tela */
@@ -3652,6 +3667,17 @@ function decoMesh(id,dd){
     g.add(mesh(new B(1.3,.08,.5),0xf2c230,.5,.95,1.05));
     [[1.05,1.2],[1.35,1.15]].forEach(function(c){g.add(mesh(new C(.2,.2,.14,14),0xf2c230,c[0],.08,c[1]))});
     g.add(mesh(new C(.2,.2,.14,14),0xf7d65a,1.2,.22,1.18));
+    return g;
+  }
+  if(id==='peixaria'){
+    g.add(mesh(new B(2.8,1.05,1.7),0xcfe6ee,0,.52,0));
+    var fq=new THREE.ConeGeometry(1.1,.8,4);fq.rotateY(Math.PI/4);fq.scale(1.8,1,1.12);g.add(mesh(fq,0x2f7fa8,0,1.45,0));
+    g.add(mesh(new B(.5,.8,.05),0x6e4524,.7,.4,.88));
+    g.add(mesh(new B(1,.5,.05),0x8fd0f0,-.55,.5,.88));
+    g.add(mesh(new B(1.3,.08,.5),0x3a9bc4,-.55,.95,1.05));
+    g.add(mesh(new B(.95,.3,.06),0xf2c230,.05,1.2,.9));
+    [[1.1,1.2,0x8a5a33],[1.4,1.12,0xa5733f]].forEach(function(c){g.add(mesh(new B(.28,.2,.28),c[2],c[0],.1,c[1]))});
+    g.add(mesh(new C(.17,.17,.3,12),0x6e8fa5,-1.15,.15,1.2));
     return g;
   }
   if(id==='padaria'){
@@ -5558,7 +5584,7 @@ function nextPlant(){
 }
 function animalReady(an){var A=ANIMALS[an.id];return !!A&&(Date.now()-an.t)/1000>=A.time}
 function bldReady(d){return !!BLD[d.id]&&(d.an||[]).some(animalReady)}
-function decoReady(d){return (d.id==='colmeia'&&hiveReady(d))||(!!WS[d.id]&&(d.jobs||[]).some(jobDone))||bldReady(d)}
+function decoReady(d){return (d.id==='lago'&&pondReady(d))||(d.id==='colmeia'&&hiveReady(d))||(!!WS[d.id]&&(d.jobs||[]).some(jobDone))||bldReady(d)}
 var RDX=0;
 function harvTargets(){
   var L=[];
@@ -5570,6 +5596,7 @@ function harvTargets(){
 function autoDeco(d){
   if(d.id==='colmeia'){if(hiveReady(d))collectHive(d)}
   else if(WS[d.id])collectJobs(d);
+  else if(d.id==='lago'){if(pondReady(d))pondCollect(d)}
   else if(bldReady(d))bldTap(d);
 }
 function harvestAll(){
@@ -8117,6 +8144,7 @@ function wsHave(id){return S.deco.filter(function(d){return d.id===id}).length+(
 function wsAllowed(id){return WSLIM[id].filter(function(l){return l<=level().l}).length}
 function wsCost(id){return Math.round(DECO[id].cost*WSMUL[Math.min(wsHave(id),WSMUL.length-1)]/50)*50}
 var SOLID={lago:1,galpao:1,moinho:1,padaria:1,queijaria:1,composteira:1,colmeia:1,galinheiro:1,chiqueiro:1,celeiro:1,casa:1,casacampo:1,casagrande:1,arvore:1,poco:1,cerca:1,espantalho:1,pinheiro:1,cerejeira:1,espantalho2:1,espantalho3:1,feno:1,carrinho:1,barril:1,caixotes:1,lenha:1,correio:1,placa:1,bebedouro:1,piquenique:1,fonte:1,lampiao:1,banco:1,aboboras:1};
+DECO.peixaria={e:'🐟',n:'Peixaria',cost:10500,w:5,h:4,lvl:14};WS.peixaria=1;WSLIM.peixaria=[14,21,29];WSUPL.peixaria=[22,30];SOLID.peixaria=1;
 var TRP=S.plots.some(function(p){return p.tree});
 function solidTile(tx,ty){if(BLOCK[tx+','+ty])return true;if(TRP){var tp=plotAt(tx,ty);if(tp&&tp.tree)return true}var d=decoAt(tx,ty);return !!(d&&SOLID[d.id])}
 var COLR=null,BLEAK={"casa":[[0,0,0,0]],"casacampo":[[0.21,0.21,0.06,0.4]],"casagrande":[[0.01,0.01,0.4,0.4]],"galinheiro":[[0.01,0.01,0,0],[0.4,0.4,0,0],[0.4,0.4,0.06,0.06]],"chiqueiro":[[0,0,0,0],[0,0,0.05,0.05],[0,0,0.05,0.05]],"celeiro":[[0,0,0,0],[0.15,0.15,0,0],[0.4,0.4,0.3,0.3]],"moinho":[[0,0,0,0],[0.13,0.13,0,0],[0.27,0.27,0,0]],"padaria":[[0,0,0,0],[0.21,0.17,0,0],[0.21,0.36,0,0]],"queijaria":[[0,0,0,0],[0.28,0.16,0,0],[0.28,0.16,0,0]],"composteira":[[0,0,0,0],[0,0,0,0],[0.02,0.02,0,0]],"galpao":[[0,0,0,0],[0.38,0.21,0,0.02],[0.38,0.21,0,0.16]],"piquenique":[[0,0,0,0]],"fonte":[[0,0,0,0]],"lago":[[0.35,0.35,0.35,0.35]]},EJ=null;
@@ -8355,6 +8383,107 @@ var WSCD={
  ['pao','pao broa pao_batata pao_alho pao_queijo'],['bolo','bolo bolo_cenoura bolo_banana bolo_chocolate bolo_mel bolo_real bolo_caipira'],['torta','torta torta_maca torta_limao quiche'],['sal','sanduiche sopa pizza pizza_marguerita pastel_queijo omelete_dourada hamburguer cachorro_quente'],
  ['doce','brigadeiro goiabada cocada biscoito_aveia biscoito_gengibre pao_mel doce_petalas'],['gel','geleia geleia_amora geleia_uva geleia_pomar'],['beb','suco cafe_leite cha_camomila cha_mel'],
  ['q','queijo queijo_mel queijo_bufala'],['m','manteiga manteiga_mel manteiga_jersey'],['rec','adubo_simples adubo_rico adubo_dourado adubo_magico']].forEach(function(c){c[1].split(' ').forEach(function(id){WSCM[id]=c[0]})});
+/* ===== Lago da fazenda, peixes no estoque e Peixaria (pesca, etapas 2 e 3) ===== */
+var PD={busy:0};
+function pondT(sp){return {lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]||1800}
+function pondApply(d,fi){d.fi=(fi||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}})}
+function pondOf(){return S.deco.filter(function(d){return d.id==='lago'})[0]}
+function pondReadyN(d){var n=0,now=Date.now();(d.fi||[]).forEach(function(f){if((now-f.t)/1000>=pondT(f.s)-.5)n++});return n}
+function pondReady(d){return !!SV.on&&pondReadyN(d)>0}
+function fMsg(t){try{if(PZ.on){pzMsg(t);return}}catch(e){}say(t)}
+function pondCollect(d,cb){
+  if(PD.busy||!pondReady(d))return;PD.busy=1;
+  SV.act('fm_pond_collect',{p_x:d.x,p_y:d.y},function(j){
+    PD.busy=0;pondApply(d,j.fi);
+    try{var o=fp(d),s=w2s(d.x+o.w/2,1.1,d.y+o.h/2);floatText('+'+j.gxp+' XP',s.x,s.y,'#cfff9a');itemFly('<span style="font-size:24px">🥚</span>',s.x,s.y)}catch(e){}
+    try{sfx('harvest');buzz([12,30,12])}catch(e){}
+    say(j.hg?'Coletou '+j.cnt+' ova'+(j.cnt>1?'s':'')+' para o galpão: +'+j.gxp+' XP.':'Coletou '+j.cnt+' ova'+(j.cnt>1?'s':'')+': +'+NF(j.gn)+' Koins, +'+j.gxp+' XP.');
+    if(j.lvUp){try{levelFx(level().l)}catch(e){}}
+    if(cb)cb();
+  },function(){PD.busy=0});
+}
+/* guardar peixes do balde no galpão */
+function fshStore(ids,cb){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.act('fm_fish_store',{p_u:ids},function(j){
+    FSH.busy=0;fshApply({d:j.d});try{sfx('plant')}catch(e){}
+    fMsg('Guardou '+j.stored+' peixe'+(j.stored>1?'s':'')+' no galpão.');try{fshBtn()}catch(e){}
+    if(cb)cb();
+  },function(){FSH.busy=0});
+}
+function fshStoreBind(cb){
+  document.querySelectorAll('#mb button[data-sto]').forEach(function(b){b.onclick=function(){fshStore([+b.getAttribute('data-sto')],cb)}});
+  var sa=document.querySelector('#mb button[data-stoall]');if(sa)sa.onclick=function(){fshStore(null,cb)};
+}
+/* janela do lago */
+function pondDialog(d){
+  d=d||pondOf();if(!d)return;
+  if(!SV.on){say('O lago de peixes precisa da sua conta online.');return}
+  if(FSH.d)pondShow(d);else fshLoad(function(){pondShow(d)});
+}
+function pondShow(d,keep){
+  var fi=d.fi||[],now=Date.now(),b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),full=fi.length>=10,rd=pondReadyN(d);
+  var h='<div class="pdl"><div class="pfh">🐟 Lago da fazenda · '+fi.length+'/10 peixes</div>'
+   +'<div class="pdn">Cada peixe solta uma ova de tempos em tempos. As ovas vão para o galpão e viram caviar e outros pratos na Peixaria.</div><div class="pdg">';
+  for(var i=0;i<10;i++){
+    var f=fi[i];
+    if(!f){h+='<div class="pds free"><b>+</b><small>Livre</small></div>';continue}
+    var sp=FSH.sp[f.s]||{n:'Peixe'},T=pondT(f.s),left=(f.t+T*1000-now)/1000,pc=Math.max(0,Math.min(100,100-left/T*100));
+    h+='<div class="pds'+(left<=0?' ok':'')+'">'+fishSvg(f.s,52)+'<b>'+esc(sp.n)+'</b><small class="pdt" data-e="'+(f.t+T*1000)+'">'+(left<=0?'🥚 Pronta!':'⏱️ '+fmtDur(left))+'</small><i style="width:'+(left<=0?100:pc)+'%"></i><button data-take="'+i+'">Retirar</button></div>';
+  }
+  h+='</div><div class="fnav"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button></div>';
+  h+='<div class="pfh pfc">🪣 Seu balde · '+b.length+'/'+FSH.cap+'</div>';
+  if(b.length)h+='<div class="fbl">'+b.map(function(f){return fshFishRow(f,false,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join('')+'</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
+  else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
+  h+='</div>';
+  var mb=document.getElementById('mb'),sc=keep&&mb?mb.scrollTop:0;
+  showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('q');m.classList.add('w');mb=document.getElementById('mb');mb.scrollTop=sc;
+  var again=function(){pondShow(d,true)};
+  document.querySelectorAll('#mb button[data-put]').forEach(function(x){x.onclick=function(){
+    if(FSH.busy)return;FSH.busy=1;
+    SV.call('fm_pond_put',{p_x:d.x,p_y:d.y,p_u:+x.getAttribute('data-put')}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}pondApply(d,j.fi);fshApply({d:j.d});try{sfx('plant')}catch(e){}again()});
+  }});
+  document.querySelectorAll('#mb button[data-take]').forEach(function(x){x.onclick=function(){
+    if(FSH.busy)return;FSH.busy=1;
+    SV.call('fm_pond_take',{p_x:d.x,p_y:d.y,p_i:+x.getAttribute('data-take')}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}pondApply(d,j.fi);fshApply({d:j.d});again()});
+  }});
+  var pc=document.querySelector('#mb button[data-pc]');if(pc)pc.onclick=function(){pondCollect(d,again)};
+  fshStoreBind(again);
+  var my=MID;clearInterval(infoT);
+  infoT=setInterval(function(){
+    var m2=document.getElementById('modal');if(m2.hidden||my!==MID){clearInterval(infoT);return}
+    if(pondReadyN(d)!==rd){pondShow(d,true);return}
+    document.querySelectorAll('#mb .pdt').forEach(function(el){var left=(+el.getAttribute('data-e')-Date.now())/1000;if(left>0)el.textContent='⏱️ '+fmtDur(left)});
+  },1000);
+}
+/* ---------- catálogo: peixes, ovas e pratos da Peixaria ---------- */
+(function(){
+  var FS=[['lambari','Lambari','🐟',6,18],['acara','Acará','🐠',14,42],['tilapia','Tilápia','🐟',38,115],['bagre','Bagre','🐡',65,195],['carpa','Carpa','🎏',110,330],
+    ['traira','Traíra','🐟',180,540],['pacu','Pacu','🐠',270,810],['tucunare','Tucunaré','🐡',420,1260],['dourado','Dourado','🐠',800,2400],['pirarucu','Pirarucu','🦈',2500,7500]];
+  FS.forEach(function(f){
+    PROD['peixe_'+f[0]]={n:f[1],e:f[2],sell:f[3],b:'pesca'};
+    PROD['ova_'+f[0]]={n:'Ovas de '+f[1].toLowerCase(),e:'🥚',sell:f[4],b:'lago'};
+  });
+  var R=[['lambari_frito','Lambari frito','🍤',160,90,{'p:peixe_lambari':4,'p:farinha':1},'pr'],
+    ['sopa_peixe','Sopa de peixe','🍲',420,150,{'p:peixe_acara':2,'c:batata':2,'c:tomate':1},'pr'],
+    ['file_tilapia','Filé de tilápia','🍽️',420,180,{'p:peixe_tilapia':1,'p:farinha':2},'pr'],
+    ['bolinho_bagre','Bolinho de bagre','🧆',520,210,{'p:peixe_bagre':2,'c:batata':2,'p:farinha':1},'pr'],
+    ['sushi','Sushi','🍣',900,240,{'p:peixe_tilapia':2,'c:arroz':2},'pr'],
+    ['pate_ovas','Patê de ovas','🫙',1500,150,{'p:ova_acara':2,'p:manteiga':1},'ov'],
+    ['pao_caviar','Pão com caviar','🥪',1600,200,{'p:ova_tilapia':2,'p:pao':1},'ov'],
+    ['traira_limao','Traíra ao limão','🍛',1400,270,{'p:peixe_traira':1,'p:farinha_trigo':1,'c:limao':1},'pr'],
+    ['pacu_alho','Pacu ao alho','🥙',2200,330,{'p:peixe_pacu':1,'c:alho':2,'p:manteiga':1},'pr'],
+    ['moqueca','Moqueca','🥘',2600,300,{'p:peixe_carpa':1,'c:tomate':2,'p:oleo':1},'pr'],
+    ['festim_pescador','Festim do pescador','🍱',3500,540,{'p:peixe_carpa':1,'p:peixe_traira':1,'p:peixe_tucunare':1,'p:pao':1},'pr'],
+    ['tucunare_banana','Tucunaré com banana','🌮',3800,360,{'p:peixe_tucunare':1,'c:banana':2,'p:oleo':1},'pr'],
+    ['dourado_grelhado','Dourado grelhado','🍢',4800,420,{'p:peixe_dourado':1,'c:limao':2,'p:manteiga':1},'pr'],
+    ['pirarucu_defumado','Pirarucu defumado','🥩',9000,600,{'p:peixe_pirarucu':1,'c:alho':2,'p:oleo':1},'pr'],
+    ['caviar_dourado','Caviar de dourado','⚫',9500,480,{'p:ova_dourado':2,'p:pao':1},'ov'],
+    ['caviar_pirarucu','Caviar de pirarucu','👑',26000,900,{'p:ova_pirarucu':2,'p:pao':1},'ov']];
+  R.forEach(function(r){PROD[r[0]]={n:r[1],e:r[2],sell:r[3],b:'peixaria'};REC.push({id:r[0],b:'peixaria',n:1,in:r[5],t:r[4]});WSCM[r[0]]=r[6]});
+  WSCD.peixaria=[['all','📋 Todas'],['pr','🍽️ Pratos'],['ov','🥚 Ovas e caviar']];
+})();
+
 function wsBody(d){
   var cats=WSCD[d.id]||[['all','📋 Todas']],cur=WSCAT[d.id],inv=S.inv||{},full=d.jobs.length>=wsMax(d),recs=REC.filter(function(r){return r.b===d.id}),side='';
   if(!cats.some(function(c){return c[0]===cur}))cur=cats[0][0];WSCAT[d.id]=cur;
@@ -8405,6 +8534,7 @@ function bubbleTex(em){
   if(em==='zzz'){x.font='800 22px "Baloo 2",sans-serif';x.lineWidth=4;x.strokeStyle='#fff6df';x.fillStyle='#5b7bd5';x.strokeText('Zzz',32,32);x.fillText('Zzz',32,32);return t}
   var u=null;try{u=em.indexOf('c:')===0?vxIconURL(em.slice(2)):ICO[em.replace(/️/g,'')]}catch(e){u=null}
   if(u){var im=new Image();im.onload=function(){var r=Math.min(46/im.width,46/im.height);var w=im.width*r,h=im.height*r;x.drawImage(im,32-w/2,29-h/2,w,h);t.needsUpdate=true};im.src=u}
+  else if(em.indexOf('c:')!==0){x.font='34px sans-serif';x.fillStyle='#000';x.fillText(em,32,31)}
   return t;
 }
 var ZZC={t:0,m:{}};
@@ -8418,7 +8548,7 @@ function wsIdle(d){
 function wsStep(ts,dt){
   MILLBL.forEach(function(b){b.rotation.z+=dt*(.5+RAIN.int*.8)});
   RDX=0;S.deco.forEach(function(d){if(decoReady(d))RDX++});S.animals.forEach(function(a){if(animalReady(a))RDX++});
-  var act=[];S.deco.forEach(function(d){if(WS[d.id]){var j=(d.jobs||[]).filter(jobDone)[0];if(j)act.push({d:d,e:PROD[recOf(j.r).id].e,h:2.7});else if(wsIdle(d))act.push({d:d,e:'zzz',h:2.6,z:1})}else if(d.id==='colmeia'&&hiveReady(d))act.push({d:d,e:'🍯',h:1.5})});
+  var act=[];S.deco.forEach(function(d){if(WS[d.id]){var j=(d.jobs||[]).filter(jobDone)[0];if(j)act.push({d:d,e:PROD[recOf(j.r).id].e,h:2.7});else if(wsIdle(d))act.push({d:d,e:'zzz',h:2.6,z:1})}else if(d.id==='colmeia'&&hiveReady(d))act.push({d:d,e:'🍯',h:1.5});else if(d.id==='lago'&&pondReady(d))act.push({d:d,e:'🥚',h:1.2})});
   HIVEB.forEach(function(o,i){var rd=o.d&&hiveReady(o.d);o.g.rotation.y+=dt*(rd?4:1.3);o.g.position.y=.62+.05*Math.sin(ts/(rd?120:260)+i)});
   while(WSB.length<act.length){var s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));s.scale.set(.55,.62,1);s.renderOrder=20;scene.add(s);WSB.push(s)}
   WSB.forEach(function(s,i){
@@ -9188,7 +9318,7 @@ function decoDialog(d){
   if(WS[d.id]){if(collectJobs(d))return;quickMenu(d,{open:true,oi:'🍳',ol:'Produzir',openFn:wsDialog,up:true,rotate:true,store:true,sell:!(d.jobs||[]).length});return}
   if(BLD[d.id]){bldTap(d);return}
   if(d.id==='banco'){var sn=SIT&&SIT.d===d;quickMenu(d,{open:true,oi:sn?'🧍':'🪑',ol:sn?'Levantar':'Sentar',openFn:sn?standUp:sitOnBench,rotate:true,store:true,sell:true});return}
-  if(d.id==='lago'){quickMenu(d,{});return}
+  if(d.id==='lago'){if(SV.on&&pondReady(d)){pondCollect(d);return}quickMenu(d,SV.on?{open:true,oi:'🐟',ol:'Peixes',openFn:pondDialog}:{});return}
   quickMenu(d,{rotate:true,store:true,sell:true});
 }
 var PTH=[250,500,1000,2000];
@@ -9512,13 +9642,13 @@ function encPages(){
   var an=[];Object.keys(ANIMALS).forEach(function(id){var A=ANIMALS[id];an.push({k:'n:'+id,n:A.n,h:function(){return pvimg(id,'<span style="font-size:28px">'+A.e+'</span>',36)}})});
   Object.keys(ANIMALS).forEach(function(id){var A=ANIMALS[id];an.push({k:'a:'+id,n:A.pn,h:em(A.prod)})});
   P.push({id:'animais',t:'Animais e produtos',e:'🐔',note:'Tenha o animal e colete o que ele produz.',list:an});
-  var BN=[['moinho','Moinho','⚙️'],['padaria','Padaria','🥖'],['queijaria','Queijaria','🧀'],['composteira','Composteira','♻️'],['apiario','Apiário','🐝']];
+  var BN=[['moinho','Moinho','⚙️'],['padaria','Padaria','🥖'],['queijaria','Queijaria','🧀'],['composteira','Composteira','♻️'],['peixaria','Peixaria','🐟'],['lago','Ovas do lago','🥚'],['pesca','Peixes guardados','🐠'],['apiario','Apiário','🐝']];
   BN.forEach(function(b){
     var L=Object.keys(PROD).filter(function(k){return PROD[k].b===b[0]});if(!L.length)return;
     P.push({id:'p_'+b[0],t:b[1],e:b[2],note:'Produza ou colete para registrar.',list:L.map(function(k){return{k:'p:'+k,n:PROD[k].n,h:em(PROD[k].e)}})});
   });
   var dl=function(ids){return ids.filter(function(k){return DECO[k]}).map(function(k){return{k:'d:'+k,n:DECO[k].n,h:function(){return pvimg(k,'<span style="font-size:28px">'+DECO[k].e+'</span>',36)}}})};
-  P.push({id:'construcoes',t:'Construções',e:'🏭',note:'Construa para registrar.',list:dl(['galpao','moinho','padaria','queijaria','composteira','colmeia','galinheiro','chiqueiro','celeiro'])});
+  P.push({id:'construcoes',t:'Construções',e:'🏭',note:'Construa para registrar.',list:dl(['galpao','moinho','padaria','queijaria','composteira','peixaria','colmeia','galinheiro','chiqueiro','celeiro'])});
   P.push({id:'casas',t:'Casas',e:'🏡',note:'Coloque na fazenda para registrar.',list:dl(['casa','casacampo','casagrande'])});
   P.push({id:'decor',t:'Decorações',e:'🌼',note:'Coloque na fazenda para registrar.',list:dl(CAT.mobilia)});
   P.push({id:'roupas',t:'Guarda-roupa',e:'👕',note:'Compre ou ganhe a peça para registrar.',list:ITEMS.filter(function(i){return i.g==='u'||i.g===g}).map(function(i){return{k:'w:'+i.id,n:i.n,h:function(){return vxItemIcon(i,g,'height:100%;width:auto;max-width:100%')}}})});
@@ -9590,6 +9720,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
  {v:105,d:'03/12/2026',t:['Praça (em teste): novo botão 🏛️ no topo leva a uma praça com fonte, bancos e jardim onde aparecem os outros jogadores que estiverem lá, cada um com o próprio visual. Dá para andar, sentar nos bancos, mandar emotes e mensagens curtas']},
  {v:104,d:'02/12/2026',t:['Banco: toque nele e escolha Sentar. O personagem anda até o banco, senta e balança as pernas; tocar no chão faz ele levantar','Clientes dos pedidos agora procuram um banco livre da fazenda, sentam e esperam a entrega (um cliente por banco); ao entregar o pedido eles levantam e saem como antes']},
  {v:103,d:'02/12/2026',t:['Últimas telas antigas refeitas no novo padrão, sem Fechar nem Cancelar: evoluir construção, remover canteiro com planta, remover árvore, sacos de adubo, escolha do personagem, boas-vindas e a tela de recompensa']},
@@ -9761,7 +9892,7 @@ var HELPT=[
  }},
  {id:'workshops',ic:'⚙️',t:'Oficinas e receitas',f:function(){
   var h='<p>As oficinas transformam o estoque em produtos que valem muito mais. Você precisa de um galpão.</p><table class="htbl"><tr><th>Oficina</th><th>Nível</th><th>Receitas</th></tr>';
-  ['moinho','padaria','queijaria','composteira'].forEach(function(k){h+='<tr><td>'+pvimg(k,DECO[k].e,26)+' '+DECO[k].n+'</td><td>'+hLv(k)+'</td><td>'+REC.filter(function(r){return r.b===k}).length+'</td></tr>'});
+  ['moinho','padaria','queijaria','composteira','peixaria'].forEach(function(k){h+='<tr><td>'+pvimg(k,DECO[k].e,26)+' '+DECO[k].n+'</td><td>'+hLv(k)+'</td><td>'+REC.filter(function(r){return r.b===k}).length+'</td></tr>'});
   return h+'</table>'+hFlow(['🌽','⚙️','🌾','🥖','🍞'])
   +hUl(['Toque na oficina e em <b>Produzir</b>. Escolha a receita: os ingredientes saem do estoque.','Cada oficina faz '+wsMax({})+' coisas ao mesmo tempo (as vagas).','Quando um item fica pronto aparece um balão: toque na oficina para coletar para o galpão e ganhar XP.','Uma oficina parada que já tem ingredientes para alguma receita mostra um balão <b>Zzz</b>: é o aviso de que dá para produzir.','As receitas que você consegue fazer agora aparecem primeiro.','Produtos podem virar ingredientes de outras receitas (a farinha vira pão, por exemplo).','Você pode ter mais de uma oficina do mesmo tipo, conforme o nível.']);
  }},
@@ -10996,9 +11127,9 @@ function shopUI(){
       var b=BLD[k],o=DECO[k],al=bldAllowed(k),have=bldCount(k),nxt=b.lims.filter(function(t){return t>L})[0];
       card({n:o.n,e:pvimg(k,o.e),lock:al<1?b.lims[0]:0,lines:[o.w+'×'+o.h+' · cabe '+b.cap[0]+' (até '+b.cap[b.cap.length-1]+')','Abriga: '+b.houses,'Rende +'+Math.round((b.mult[0]-1)*100)+'%','Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:'')],pg:{lv:b.lims[0],pst:['Abriga: '+b.houses+' · vagas e rendimento','Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:'')],chips:['📐 '+o.w+'×'+o.h,'👥 '+b.cap[0]+(b.cap.length>1?'–'+b.cap[b.cap.length-1]:''),'📈 +'+Math.round((b.mult[0]-1)*100)+'%']},price:o.cost,off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick(k,o.n)}});
     });
-    ['moinho','padaria','queijaria','composteira'].forEach(function(k){
+    ['moinho','padaria','queijaria','composteira','peixaria'].forEach(function(k){
       var o=DECO[k],have=wsHave(k),al=wsAllowed(k),nxt=WSLIM[k].filter(function(l){return l>L})[0],first=!(S.hx&&S.hx[k]);
-      card({n:o.n,e:pvimg(k,o.e),lock:al<1?WSLIM[k][0]:0,lines:[o.w+'×'+o.h+' · '+(k==='moinho'?'grãos viram farinhas, óleos, açúcar e mais':k==='padaria'?'pães, bolos, tortas, doces, pizzas e mais':k==='composteira'?'adubos e fertilizantes para as plantas':'queijo e manteiga'),'Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:' · máximo'),first?'⭐ +'+Math.round(o.cost*.4)+' XP (1ª compra)':'Marco já conquistado','Vender por: '+Math.floor(o.cost/2)],pg:{lv:WSLIM[k][0],pst:[(k==='moinho'?'Grãos viram farinhas, óleos, açúcar e mais':k==='padaria'?'Pães, bolos, tortas, doces, pizzas e mais':k==='composteira'?'Adubos e fertilizantes para as plantas':'Queijo e manteiga'),'Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:' · máximo')],chips:['📐 '+o.w+'×'+o.h,first?'⭐ '+NF(Math.round(o.cost*.4)):'⭐ ✔','🪙 '+NF(Math.floor(o.cost/2))]},price:wsCost(k),off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick(k,o.n)}});
+      card({n:o.n,e:pvimg(k,o.e),lock:al<1?WSLIM[k][0]:0,lines:[o.w+'×'+o.h+' · '+(k==='moinho'?'grãos viram farinhas, óleos, açúcar e mais':k==='padaria'?'pães, bolos, tortas, doces, pizzas e mais':k==='composteira'?'adubos e fertilizantes para as plantas':k==='peixaria'?'peixes e ovas viram pratos, sushi e caviar':'queijo e manteiga'),'Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:' · máximo'),first?'⭐ +'+Math.round(o.cost*.4)+' XP (1ª compra)':'Marco já conquistado','Vender por: '+Math.floor(o.cost/2)],pg:{lv:WSLIM[k][0],pst:[(k==='moinho'?'Grãos viram farinhas, óleos, açúcar e mais':k==='padaria'?'Pães, bolos, tortas, doces, pizzas e mais':k==='composteira'?'Adubos e fertilizantes para as plantas':k==='peixaria'?'Peixes e ovas viram pratos, sushi e caviar':'Queijo e manteiga'),'Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:' · máximo')],chips:['📐 '+o.w+'×'+o.h,first?'⭐ '+NF(Math.round(o.cost*.4)):'⭐ ✔','🪙 '+NF(Math.floor(o.cost/2))]},price:wsCost(k),off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick(k,o.n)}});
     });
     (function(){var o=DECO.colmeia,have=wsHave('colmeia'),al=hiveAllowed(),nxt=HLIM.filter(function(l){return l>L})[0];
       card({n:o.n,e:pvimg('colmeia',o.e),lock:al<1?HLIM[0]:0,lines:['1×1 · mel a cada '+fmtDur(HIVET),'🐝 Poliniza num raio de 3 quadrados','Plantas crescem 10% mais rápido e podem render extra','Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:' · máximo'),'Vender por: '+Math.floor(o.cost/2)],pg:{lv:HLIM[0],pst:['🐝 Poliniza num raio de 3 quadrados · plantas +10% mais rápidas','Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:' · máximo')],chips:['🍯 Mel a cada '+fmtDur(HIVET),'📐 1×1','🪙 '+NF(Math.floor(o.cost/2))]},price:hiveCost(),off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick('colmeia',o.n)}});
@@ -12406,7 +12537,7 @@ function pzClima(on){
 /* ===================== PESCA: Lagoa, peixes, minigame, balde, varas e missões ===================== */
 var LW=30,LH=24;
 var FSH={st:'idle',d:null,sp:{},spl:[],rd:[],cat:[],prog:{},lvl:1,cap:50,now:0,skew:0,pend:null,fish:null,g:null,rod:null,line:null,bob:null,rip:null,sh:null,hold:0,busy:0,msgT:0,ld:0};
-var FERR={norod:'Converse com o Mestre Zeca para ganhar a sua vara!',full:'Seu balde está cheio! Venda peixes ao Mestre Zeca.',fast:'O peixe se soltou…',lvl:'Seu nível de pesca ainda não chega para isso.',coins:'Você não tem Koins suficientes.',have:'Você já tem esta vara.',empty:'Não há peixes para vender.',wait:'O Mestre Zeca está pensando… volte mais tarde.',notcur:'Esta missão ainda não está disponível.',already:'Esta missão já foi aceita.',incomplete:'A missão ainda não está completa.',nopend:'A pescaria já terminou.'};
+var FERR={norod:'Converse com o Mestre Zeca para ganhar a sua vara!',full:'Seu balde está cheio! Venda peixes ao Mestre Zeca.',fast:'O peixe se soltou…',lvl:'Seu nível de pesca ainda não chega para isso.',coins:'Você não tem Koins suficientes.',have:'Você já tem esta vara.',empty:'Não há peixes para vender.',wait:'O Mestre Zeca está pensando… volte mais tarde.',notcur:'Esta missão ainda não está disponível.',already:'Esta missão já foi aceita.',incomplete:'A missão ainda não está completa.',nopend:'A pescaria já terminou.',nogal:'Você precisa de um galpão na fazenda para guardar peixes.'};
 var LGNPC={zeca:{nm:'Mestre Zeca',e:'🎣',role:'Pescador da lagoa',g:'m',hr:{},eq:{camisa:'camisa_manga_laranja',calca:'calca_cargo_verde',chapeu:'chapeu_pescador',calcado:'botina_marrom'},x:12.5,y:15.6,yaw:Math.PI*.82,hi:'A lagoa está cheia de peixe hoje!'}};
 /* ---------- mapa da lagoa ---------- */
 function lgWater(x,y){var cx=x+.5,cy=y+.5,e=Math.pow((cx-15)/13.6,2)+Math.pow((cy-7.2)/5.9,2)+.07*Math.sin(x*.9+1)+.06*Math.cos(y*1.7);return e<1}
@@ -12890,9 +13021,9 @@ function fshUse(id){
   if(FSH.busy)return;FSH.busy=1;
   SV.call('fm_fish_equip',{p_rod:id}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}fshApply({d:j.d});fshShop()});
 }
-function fshFishRow(f,sell){
+function fshFishRow(f,sell,xb){
   var s=FSH.sp[f.s]||{n:'Peixe'};
-  return '<div class="frr ffr"><div class="fa ff">'+fishSvg(f.s,44)+'</div><div class="fi"><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="mqp">🪙 '+NF(f.v)+'</span>'+(sell?'<button data-sell="'+f.u+'">Vender</button>':'')+'</div>';
+  return '<div class="frr ffr"><div class="fa ff">'+fishSvg(f.s,44)+'</div><div class="fi"><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="mqp">🪙 '+NF(f.v)+'</span>'+(sell?'<button data-sell="'+f.u+'">Vender</button>':'')+(xb||'')+'</div>';
 }
 function fshSell(){
   var N=LGNPC.zeca,d=FSH.d||{},b=(d.bucket||[]).slice().sort(function(x,y){return y.v-x.v}),tot=b.reduce(function(s,f){return s+f.v},0),h=fshHead(N)+'<div class="pfh">🐟 Seus peixes</div>';
@@ -12908,8 +13039,8 @@ function fshDoSell(ids){
 function fshBucket(){
   var d=FSH.d,go=function(){
     var b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),h='<div class="pfh">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
-    h+=b.length?'<div class="fbl">'+b.map(function(f){return fshFishRow(f,false)}).join('')+'</div><div class="frempty">Venda os peixes com o Mestre Zeca.</div>':'<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
-    showModal('',h,[]);document.getElementById('modal').classList.add('q');
+    h+=b.length?'<div class="fbl">'+b.map(function(f){return fshFishRow(f,false,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'</div><div class="frempty">Venda ao Mestre Zeca (o preço depende do tamanho) ou guarde no galpão para usar nas receitas da Peixaria.</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>':'<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
+    showModal('',h,[]);document.getElementById('modal').classList.add('q');fshStoreBind(function(){fshBucket()});
   };
   if(d)go();else fshLoad(go);
 }
