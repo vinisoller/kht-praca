@@ -1201,7 +1201,51 @@ body.inplaza #pzc{display:flex}body.inplaza #pzc.min{display:none}
 body.inplaza #pzcb.show{display:block}
 #pzcb em{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px}
 #pzout{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:7;height:42px;padding:0 14px;border-radius:13px;border:3px solid #a8641a;background:var(--btn);color:#fff;font:800 16px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.inplaza #pzout{display:block}
+/* ===== Pesca ===== */
+#lgbar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:7;height:40px;padding:0 12px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px}
+body.inlagoa #lgbar{display:flex}#lgbar em{font-style:normal;background:rgba(0,0,0,.28);border-radius:8px;padding:1px 7px}
+#lgbtn{order:7}
+#fsh{position:fixed;right:max(16px,7vw);top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;user-select:none;-webkit-user-select:none}
+#fsh[hidden]{display:none}
+#fsh .fshrow{display:flex;gap:7px;height:min(48vh,310px)}
+#fsh .fcol{width:20px;background:rgba(40,24,10,.72);border:3px solid #3b2616;border-radius:10px;position:relative;overflow:hidden}
+#fsh .fcol i{position:absolute;left:0;right:0;bottom:0;display:block;height:0}
+#fsh .fcol u{position:absolute;left:0;right:0;top:2px;text-align:center;text-decoration:none;font-size:12px;z-index:1}
+#fsht{background:#59d36b}#fsht.warm{background:#f0a23a}#fsht.hot{background:#e0432e}
+#fshp{background:linear-gradient(#a8f06a,#59d36b)}
+#fshtrack{width:58px;border:3px solid #3b2616;border-radius:12px;position:relative;background:linear-gradient(#8fe0ee,#2a78b0);overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#fshbar{position:absolute;left:3px;right:3px;bottom:0;background:rgba(120,230,90,.55);border:2px solid #3f9a2a;border-radius:8px}
+#fshbar.on{background:rgba(130,255,95,.88)}
+#fshfish{position:absolute;left:50%;transform:translateX(-50%);width:52px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#fshname{display:none}
+#fshwarn{background:rgba(40,24,10,.85);color:#fff;border-radius:12px;padding:4px 12px;font:800 14px "Baloo 2",sans-serif;white-space:nowrap}
+#fshwarn.warn{background:#f0a23a;color:#3b2616}#fshwarn.pull{background:#e0432e;color:#fff}
+body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
+.fbite{font-size:34px;line-height:1;font-weight:900;color:#e0432e;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:fbt .35s ease-in-out infinite alternate}
+@keyframes fbt{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.2)}}
+.fpop{display:flex;flex-direction:column;align-items:center;background:#fff6df;border:3px solid #5a3a1a;border-radius:14px;padding:4px 10px 6px;min-width:96px;animation:fpp 4.6s ease-out forwards;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.fpop b{font:800 14px "Baloo 2",sans-serif;color:#3b2a14;line-height:1.1}.fpop small{font:700 12px "Baloo 2",sans-serif;color:#6a4a22;line-height:1.1}.fpop em{font:800 12px "Baloo 2",sans-serif;font-style:normal;color:#2f8a1c;margin-top:1px}
+@keyframes fpp{0%{opacity:0;transform:translateY(24px) scale(.4)}10%{opacity:1;transform:translateY(-6px) scale(1.18)}18%{transform:translateY(0) scale(1)}84%{opacity:1;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-34px)}}
+.fsvg{display:block}
+.fnav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.fnav .act{flex:1 1 auto}
+.fbl{max-height:46vh;overflow:auto;padding-right:2px}
+.ffr .ff{border-radius:12px;width:54px;height:40px;background:#e6f6fb;border-color:#9fd3e2}
+.ffr .fa svg{width:100%;height:auto}
+.frod .frh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.frod .fre{font-size:30px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#e9dcc0;border:3px solid #b99a62}
+.frod .fre.t1{background:#d6f0ff;border-color:#7ab8dc}.frod .fre.t2{background:#e9e0ff;border-color:#9a86d8}.frod .fre.t3{background:#fff0c2;border-color:#e0a21c}
+.frod small{opacity:.8;font-size:12px;display:block;line-height:1.2}
+.fpf .fpl{display:grid;place-items:center;background:linear-gradient(#bfe9f5,#6fb8d8)}
+.ftro{display:flex;align-items:center;gap:12px;background:#fff6df;border:3px solid #e3cf9f;border-radius:14px;padding:8px 12px;color:#3b2a14;margin-bottom:8px}
+.ftro .ftf{background:linear-gradient(#e6f6fb,#bfe3f0);border:3px solid #e0a21c;border-radius:14px;padding:6px 10px;box-shadow:0 0 0 3px #fff0c2 inset}
+.ftro b{display:block;font:800 20px "Baloo 2",sans-serif;line-height:1.1}.ftro span{display:block;font:700 15px "Baloo 2",sans-serif}.ftro small{font:800 14px "Baloo 2",sans-serif;color:#8a6a1c}
+.fbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:6px}
+.fbc{display:flex;flex-direction:column;align-items:center;background:#fff6df;border:3px solid #e3cf9f;border-radius:12px;padding:6px 4px;color:#3b2a14;text-align:center}
+.fbc b{font:800 13px "Baloo 2",sans-serif;line-height:1.1}.fbc small{font:700 11px "Baloo 2",sans-serif;opacity:.8}
+.fbc.lk svg{filter:brightness(0) opacity(.35)}
+#pzout:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 #pztop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 30px);left:50%;transform:translateX(-50%);z-index:6;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:3px 14px;font-weight:800;font-size:15px;pointer-events:none;white-space:nowrap}
 #pzl{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .pzn{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1 "Baloo 2",sans-serif;color:#fff;background:rgba(40,24,10,.74);border-radius:9px;padding:3px 8px;will-change:transform}
@@ -1487,6 +1531,7 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
       <button class="camb" id="achbtn" aria-label="Conquistas" title="Conquistas">🏆<em id="abadge" hidden></em></button>
       <button class="camb" id="frbtn" hidden aria-label="Amigos" title="Amigos">👥<em id="frbadge" hidden></em></button>
       <button class="camb" id="plzbtn" aria-label="Praça: encontrar outros jogadores" title="Praça (jogadores online)">🏛️</button>
+      <button class="camb" id="lgbtn" aria-label="Lagoa: pescar com outros jogadores" title="Lagoa (pesca)">🎣</button>
       <button class="camb" id="mkbtn" aria-label="Mercado: comprar e vender com outros jogadores" title="Mercado"><img class="mki" alt="" src="data:image/png;base64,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"><em id="mkbadge" hidden></em></button>
     </div>
   </div>
@@ -1500,6 +1545,8 @@ body.inplaza #pzout{display:block}#pzout:active{transform:translateY(2px);box-sh
   </div>
   <button id="pzcb" type="button" aria-label="Abrir o chat">💬<em id="pzcn" hidden>0</em></button>
   <button id="pzout" type="button" aria-label="Voltar para a fazenda">🚪 Sair</button>
+  <button id="lgbar" type="button" aria-label="Balde de peixes">🪣 Balde <em>0/50</em></button>
+  <div id="fsh" hidden><div class="fshrow"><div class="fcol" title="Tensão da linha"><i id="fsht"></i><u>🧵</u></div><div id="fshtrack"><div id="fshbar"></div><div id="fshfish"></div></div><div class="fcol" title="Progresso"><i id="fshp"></i><u>🐟</u></div></div><div id="fshwarn"></div><div id="fshname"></div></div>
   <div id="pzcard"></div>
   <div id="vsbar"></div>
   <div id="vsnm"></div>
@@ -10350,9 +10397,9 @@ function favPick(i){
 }
 function SUBLAB(k,l){var t=k==='all'||k==='todos'?'📋 ':k==='gen'?'⭐ ':k==='arv'?'🌳 ':(SUBIC[k]?cicon(SUBIC[k],18)+' ':'');return t+l.replace(/\s*🌳$/,'').replace(/^📋\s*|^⭐\s*/,'')}
 function openStats(tab){
-  PTAB=tab==='c'?'c':(tab==='i'?'i':(tab==='e'?'e':'p'));
+  PTAB=tab==='c'?'c':(tab==='i'?'i':(tab==='e'?'e':(tab==='f'?'f':'p')));
   var lv=level(),st=S.st,pend=pendCount(),h='';
-  h+='<div class="tabs mt4"><button class="tab'+(PTAB==='p'?' on':'')+'" data-t="p"><span>👤</span>Perfil</button><button class="tab'+(PTAB==='c'?' on':'')+'" data-t="c"><span>🏆</span>Conquistas'+(pend?'<em>'+pend+'</em>':'')+'</button><button class="tab'+(PTAB==='i'?' on':'')+'" data-t="i"><span>🏅</span>Insígnias</button><button class="tab'+(PTAB==='e'?' on':'')+'" data-t="e"><span>📖</span>Coleção'+(encPend()?'<em>'+encPend()+'</em>':'')+'</button></div>';
+  h+='<div class="tabs mt4"><button class="tab'+(PTAB==='p'?' on':'')+'" data-t="p"><span>👤</span>Perfil</button><button class="tab'+(PTAB==='c'?' on':'')+'" data-t="c"><span>🏆</span>Conquistas'+(pend?'<em>'+pend+'</em>':'')+'</button><button class="tab'+(PTAB==='i'?' on':'')+'" data-t="i"><span>🏅</span>Insígnias</button><button class="tab'+(PTAB==='e'?' on':'')+'" data-t="e"><span>📖</span>Coleção'+(encPend()?'<em>'+encPend()+'</em>':'')+'</button><button class="tab'+(PTAB==='f'?' on':'')+'" data-t="f"><span>🎣</span>Pesca</button></div>';
   if(PTAB==='p'){
     var img='';try{img=S.g?'<img src="'+snapX(S.g,S.eq,2,0,pHR())+'" alt="" style="'+snapSt()+'">':''}catch(e){}
     var xpp=Math.min(100,lv.cur/lv.max*100);
@@ -10367,6 +10414,8 @@ function openStats(tab){
       else h+='<button class="fvs emp" data-fi="'+fi+'"><span>＋</span><small>Escolher</small></button>';
     }
     h+='</div>';
+  }else if(PTAB==='f'){
+    h+=fshProfileHtml();
   }else if(PTAB==='e'){
     h+=encHTML();
   }else if(PTAB==='i'){
@@ -10416,6 +10465,7 @@ function openStats(tab){
   document.querySelectorAll('#mb button[data-a]').forEach(function(b){b.onclick=function(){if(SV.on){SV.claimAch(b.getAttribute('data-a'));return}claimAch(b.getAttribute('data-a'));openStats('c')}});
   var ca=document.getElementById('claimall');if(ca)ca.onclick=function(){if(SV.on){SV.claimAch(null,1);return}achList().forEach(function(a){while(claimAch(a.k));});openStats('c')};
   if(PTAB==='e')encBind();
+  if(PTAB==='f'&&!FSH.d&&SV.on)fshLoad(function(j){if(j&&PTAB==='f'&&!document.getElementById('modal').hidden)openStats('f')});
 }
 function treeDialog(tx,ty){
   showInfo(ic2({ic:'<span>🌳</span>',name:'Árvore',tags:['Remover'],cols:1,tiles:[{e:'🪙',l:'Custo para remover',v:NF(TREE_COST),s:S.coins<TREE_COST?'<span style="color:#c0392b">faltam '+NF(TREE_COST-S.coins)+'</span>':''}]}),[
@@ -11706,6 +11756,7 @@ var PW=34,PH=26,PZE=['👋','😀','❤️','👍','😂','🎉','😮','🌻'],
 Object.assign(PZ,{g:null,solid:null,benches:[],av:{},hid:[],path:null,wsit:null,sent:{},tSend:0,fr:0,dirty:false,mode:'none',moving:false,me:null,old:null,sub:null,lastTx:0});
 function pzMsg(t){var m=document.getElementById('msg');m.textContent=t;m.className='show';clearTimeout(pzMT);pzMT=setTimeout(function(){m.className=''},4200)}
 function pzTile(x,y){
+  if(PZ.area==='lagoa')return lgTile(x,y);
   var cx=x+.5,cy=y+.5;
   if(Math.hypot(cx-PW/2,cy-PH/2)<=5.3)return 1;                         /* praça central */
   if(Math.hypot(cx-4,cy-13)<=3.3||Math.hypot(cx-31,cy-13)<=3.3)return 1; /* chafariz e coreto */
@@ -11725,6 +11776,7 @@ function pzGroundCanvas(){
     }else if(t===2){
       c2.fillStyle=a?(dark?'#7c6540':'#d6b680'):(dark?'#755f3a':'#cfae77');c2.fillRect(X,Y,16,16);
       for(k=0;k<5;k++){c2.fillStyle=k%2?(dark?'#8d7449':'#e2c694'):(dark?'#5f4d2e':'#b8955c');c2.fillRect(X+((h>>(k*4))&15),Y+((h>>(k*3+2))&15),1,1+(k%2))}
+    }else if(t>=3){lgDraw(c2,x,y,t,X,Y,h,a)
     }else{
       c2.fillStyle=a?(dark?'#3d7a2b':'#7cc04a'):(dark?'#377326':'#74b843');c2.fillRect(X,Y,16,16);
       var v=((h>>3)&7)-3;if(v){c2.fillStyle=v>0?'rgba(255,255,230,'+(.04*v)+')':'rgba(20,60,10,'+(-.05*v)+')';c2.fillRect(X,Y,16,16)}
@@ -11958,17 +12010,18 @@ function pzSyncPeers(){
   var seen={};
   MPT.peers.forEach(function(pe){
     var p=pe.p;if(pe.me||!p||p.pz!==1)return;
+    if((p.ar==='lagoa'?'lagoa':'praca')!==PZ.area)return;
     var x=pzNum(p.x,0,PW),y=pzNum(p.y,0,PH);if(x===null||y===null)return;
     var a=PZ.av[pe.id],fresh=!a;if(fresh){a=PZ.av[pe.id]=pzNewAv(pe.id);a.ek=p.em&&typeof p.em==='object'?p.em.k:null;a.sk=p.sy&&typeof p.sy==='object'?p.sy.k:null}seen[pe.id]=1;
     a.tx=x;a.ty=y;if(!a.init){a.x=x;a.y=y;a.init=1}
     a.fr=(typeof p.fr==='string'&&/^KHT-[A-Z2-9]{5}$/.test(p.fr))?p.fr:'';a.lv=(+p.lv>0)?Math.round(+p.lv):0;
-    var nm=pzClean(p.n,14)||'Visitante';if(nm!==a.n){a.n=nm;a.el.firstChild.textContent=nm}if(fresh)pzLog('sys',null,nm+' entrou na praça');
-    pzRig(a,p);
+    var nm=pzClean(p.n,14)||'Visitante';if(nm!==a.n){a.n=nm;a.el.firstChild.textContent=nm}if(fresh)pzLog('sys',null,nm+(PZ.area==='lagoa'?' chegou à lagoa':' entrou na praça'));
+    pzRig(a,p);fshPeer(a,p);
     a.sit=(typeof p.s==='number'&&p.s>=0&&p.s<PZ.benches.length)?(p.s|0):-1;
     var em=p.em;if(em&&typeof em==='object'&&em.k!==a.ek){a.ek=em.k;if(PZE.indexOf(em.e)>-1)pzShowEmote(a,em.e)}
     var sy=p.sy;if(sy&&typeof sy==='object'&&sy.k!==a.sk){a.sk=sy.k;var st0=pzClean(sy.t,100);pzShowBubble(a,st0);if(st0)pzLog('msg',a.n||nm,st0)}
   });
-  Object.keys(PZ.av).forEach(function(id){if(!seen[id]){var a0=PZ.av[id];pzLog('sys',null,((a0&&a0.n)||'Visitante')+' saiu da praça');pzRemoveAv(id)}});
+  Object.keys(PZ.av).forEach(function(id){if(!seen[id]){var a0=PZ.av[id];pzLog('sys',null,((a0&&a0.n)||'Visitante')+(PZ.area==='lagoa'?' saiu da lagoa':' saiu da praça'));pzRemoveAv(id)}});
 }
 function pzAvFrame(a,ts,dt){
   var R=a.R;if(!R)return;
@@ -12090,6 +12143,7 @@ function mqMark(npc){
 }
 function mqReady(){var n=0;if(!MQ.d)return 0;Object.keys(MQNPC).forEach(function(k){mqEntries(k).forEach(function(e){if(e.st==='ready')n++})});return n}
 function mqMarks(){
+  if(PZ.area==='lagoa')return;
   Object.keys(PZ.npc||{}).forEach(function(id){
     var a=PZ.npc[id],r=mqMark(id),mk=a.mk;
     if(!r){if(mk){mk.remove();a.mk=null}return}
@@ -12160,6 +12214,7 @@ function mqRw(r){
 }
 function pzNpcBench(i,id){var f=false;Object.keys(PZ.npc||{}).forEach(function(k){var o=PZ.npc[k];if(k!==id&&o.ai&&o.ai.bi===i&&(o.ai.m==='walk'||o.ai.m==='sit'))f=true});return f}
 function pzNpcAi(a,id,dt){
+  if(PZ.area==='lagoa'){a.tx=a.x;a.ty=a.y;return}
   var ai=a.ai||(a.ai={m:'idle',t:1+Math.random()*3,path:null,bi:-1}),md=document.getElementById('modal');
   if(PZ.talk===id&&md&&!md.hidden){a.tx=a.x;a.ty=a.y;return}
   if(ai.m==='idle'){
@@ -12193,13 +12248,14 @@ function pzNpcAi(a,id,dt){
 PZ.npc={};
 function pzNpcInit(){
   pzNpcFree();
-  Object.keys(MQNPC).forEach(function(id){
-    var N=MQNPC[id],a=pzNewAv('npc:'+id);a.x=a.tx=N.x;a.y=a.ty=N.y;a.init=1;a.yaw=a.yt=N.yaw||0;a.n=N.nm;
+  var NPCS=PZ.area==='lagoa'?LGNPC:MQNPC;
+  Object.keys(NPCS).forEach(function(id){
+    var N=NPCS[id],a=pzNewAv('npc:'+id);a.x=a.tx=N.x;a.y=a.ty=N.y;a.init=1;a.yaw=a.yt=N.yaw||0;a.n=N.nm;
     a.el.classList.add('npc');a.el.firstChild.textContent=N.e+' '+N.nm;
     pzRig(a,{g:N.g,hr:N.hr,eq:N.eq});
     PZ.npc[id]=a;
   });
-  mqMarks();mqLoad();
+  if(PZ.area==='lagoa'){fshLoad(function(){fshMarks()})}else{mqMarks();mqLoad()}
 }
 function pzNpcFree(){
   Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];try{pzFree(a)}catch(e){}if(a.el&&a.el.parentNode)a.el.parentNode.removeChild(a.el);});
@@ -12256,8 +12312,10 @@ function openQuestsV1(){
 
 function pzTap(e){
   pzCardClose();
+  if(PZ.area==='lagoa'&&FSH.st!=='idle'){fshTap();return}
+  FSH.pend=null;
   var ni=null,nd=44;Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];if(!a||!a.R)return;var s2=w2s(a.x,Math.max(.9,(a.h||1.9)*.5),a.y),d2=Math.hypot(e.clientX-s2.x,e.clientY-s2.y);if(d2<nd){nd=d2;ni=id}});
-  if(ni){mqTalk(ni);return}
+  if(ni){if(PZ.area==='lagoa')fshTalk(ni);else mqTalk(ni);return}
   var ai=null,ad=34;Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];if(!a||!a.R)return;var s=w2s(a.x,Math.max(.9,(a.h||1.9)*.5),a.y),d=Math.hypot(e.clientX-s.x,e.clientY-s.y);if(d<ad){ad=d;ai=a}});
   if(ai){pzCard(ai);return}
   var r=renderer.domElement.getBoundingClientRect(),bi=-1,bd=38;
@@ -12266,6 +12324,7 @@ function pzTap(e){
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
   if(!ray.ray.intersectPlane(plane,pt))return;
   var fx=pt.x,fy=pt.z;if(fx<0||fy<0||fx>=PW||fy>=PH)return;
+  if(PZ.area==='lagoa'&&pzTile(Math.floor(fx),Math.floor(fy))===3){fshWater(fx,fy);return}
   if(SIT)pzStand();
   PZ.wsit=null;
   var p=pzPath(S.px,S.py,fx,fy);
@@ -12275,14 +12334,14 @@ function pzLocal(ts,dt){
   var sx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),sy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
   var sp=3.2*dt,vx=0,vz=0,fx=0,fz=0,moving=false;
   if(sx||sy){
-    PZ.path=null;PZ.wsit=null;if(SIT)pzStand();
+    PZ.path=null;PZ.wsit=null;FSH.pend=null;if(SIT)pzStand();
     vx=sx+sy;vz=sy-sx;var m=Math.hypot(vx,vz);vx/=m;vz/=m;
     var dA=camAng-Math.PI/4,c0=Math.cos(dA),s0=Math.sin(dA),rx=vx*c0-vz*s0,rz=vx*s0+vz*c0;vx=rx;vz=rz;fx=vx;fz=vz;moving=true;
   }else if(PZ.path&&PZ.path.length){
     var wp=PZ.path[0],dx=wp.x-S.px,dz=wp.y-S.py,d=Math.hypot(dx,dz);
     if(d<=sp||d<1e-6){
       S.px=wp.x;S.py=wp.y;PZ.path.shift();
-      if(!PZ.path.length){PZ.path=null;if(PZ.wsit){var b=PZ.wsit;PZ.wsit=null;pzSit(b)}}
+      if(!PZ.path.length){PZ.path=null;if(PZ.wsit){var b=PZ.wsit;PZ.wsit=null;pzSit(b)}else if(FSH.pend){var fp0=FSH.pend;FSH.pend=null;fshWater(fp0.x,fp0.y)}}
     }else{vx=dx/d;vz=dz/d;fx=vx;fz=vz;moving=true}
   }
   if(SIT){var sq=sitPos(),su=vxSm((performance.now()-SIT.t0)/380);S.px=SIT.fx+(sq.x-SIT.fx)*su;S.py=SIT.fy+(sq.y-SIT.fy)*su;moving=false;vx=0;vz=0}
@@ -12299,7 +12358,7 @@ function pzLocal(ts,dt){
 }
 
 /* ---- envio (só o que mudou) ---- */
-function pzIdent(){return {pz:1,v:1,fr:(window.KHT&&KHT.code)||undefined,n:pzClean(S.fn||'Visitante',14)||'Visitante',g:S.g==='m'?'m':'f',hr:pHR(),eq:S.eq||{},lv:level().l}}
+function pzIdent(){return {pz:1,ar:PZ.area==='lagoa'?'lagoa':'praca',v:1,fr:(window.KHT&&KHT.code)||undefined,n:pzClean(S.fn||'Visitante',14)||'Visitante',g:S.g==='m'?'m':'f',hr:pHR(),eq:S.eq||{},lv:level().l}}
 function pzSend(ts){
   if(ts<PZ.tSend)return;PZ.tSend=ts+110;
   var cur={x:Math.round(S.px*50)/50,y:Math.round(S.py*50)/50,s:SIT?PZ.benches.indexOf(SIT.d):-1},patch={},ch=false;
@@ -12315,7 +12374,8 @@ function pzSay(t){
   var now=performance.now();if(now<PZ.lastTx){pzLog('sys',null,'Calma! Espere um instante para falar de novo.');return false}PZ.lastTx=now+700;
   pzShowBubble(PZ.me||FM.me,t);mpPres({sy:{t:t,k:Date.now()}});pzLog('me','Você',t);return true;
 }
-function pzCount(){
+function pzCount(){pzCount0();var el0=document.getElementById('pzcnt');if(el0&&PZ.area==='lagoa')el0.textContent=el0.textContent.replace('🏛️ Praça','🎣 Lagoa')}
+function pzCount0(){
   var el=document.getElementById('pzcnt');if(!el)return;
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length;
   el.textContent=PZ.mode==='conn'||(MPT.mode==='ws'&&MPT.state==='conn')?'🏛️ Praça · conectando…':(MPT.state==='full'?'🏛️ Praça cheia · só você':(PZ.mode==='none'?'🏛️ Praça · sem conexão (só você)':(n?'🏛️ Praça · '+(n+1)+' jogadores':'🏛️ Praça · você está sozinho(a)')));
@@ -12343,8 +12403,548 @@ function pzClima(on){
     }
   }catch(e){}
 }
-function pzEnter(){
+/* ===================== PESCA: Lagoa, peixes, minigame, balde, varas e missões ===================== */
+var LW=30,LH=24;
+var FSH={st:'idle',d:null,sp:{},spl:[],rd:[],cat:[],prog:{},lvl:1,cap:50,now:0,skew:0,pend:null,fish:null,g:null,rod:null,line:null,bob:null,rip:null,sh:null,hold:0,busy:0,msgT:0,ld:0};
+var FERR={norod:'Converse com o Mestre Zeca para ganhar a sua vara!',full:'Seu balde está cheio! Venda peixes ao Mestre Zeca.',fast:'O peixe se soltou…',lvl:'Seu nível de pesca ainda não chega para isso.',coins:'Você não tem Koins suficientes.',have:'Você já tem esta vara.',empty:'Não há peixes para vender.',wait:'O Mestre Zeca está pensando… volte mais tarde.',notcur:'Esta missão ainda não está disponível.',already:'Esta missão já foi aceita.',incomplete:'A missão ainda não está completa.',nopend:'A pescaria já terminou.'};
+var LGNPC={zeca:{nm:'Mestre Zeca',e:'🎣',role:'Pescador da lagoa',g:'m',hr:{},eq:{camisa:'camisa_manga_laranja',calca:'calca_cargo_verde',chapeu:'chapeu_pescador',calcado:'botina_marrom'},x:12.5,y:15.6,yaw:Math.PI*.82,hi:'A lagoa está cheia de peixe hoje!'}};
+/* ---------- mapa da lagoa ---------- */
+function lgWater(x,y){var cx=x+.5,cy=y+.5,e=Math.pow((cx-15)/13.6,2)+Math.pow((cy-7.2)/5.9,2)+.07*Math.sin(x*.9+1)+.06*Math.cos(y*1.7);return e<1}
+function lgPier(x,y){return(x===14||x===15)&&y>=6&&y<=13}
+function lgTile(x,y){
+  if(lgPier(x,y))return 5;
+  if(lgWater(x,y))return 3;
+  var i,j;for(i=-1;i<=1;i++)for(j=-1;j<=1;j++)if(lgWater(x+i,y+j)&&!lgPier(x+i,y+j))return 4;
+  if((x===14||x===15)&&y>=14)return 2;
+  if(y>=15&&y<=16&&x>=9&&x<=15)return 2;
+  return 0;
+}
+function lgDepth(x,y){
+  var d=1;
+  for(;d<=3;d++){var i,j,hit=false;for(i=-d;i<=d&&!hit;i++)for(j=-d;j<=d;j++)if(!lgWater(x+i,y+j)&&!lgPier(x+i,y+j)){hit=true;break}if(hit)break}
+  return Math.min(1,(d-1)/2.6);
+}
+function lgDraw(c2,x,y,t,X,Y,h,a){
+  var k;
+  if(t===3){
+    var dp=lgDepth(x,y),r=Math.round(111+(42-111)*dp),g=Math.round(208+(120-208)*dp),b=Math.round(220+(176-220)*dp);
+    if(dark){r=Math.round(r*.55);g=Math.round(g*.55);b=Math.round(b*.62)}
+    c2.fillStyle='rgb('+r+','+g+','+b+')';c2.fillRect(X,Y,16,16);
+    c2.fillStyle=dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.22)';
+    for(k=0;k<3;k++)c2.fillRect(X+((h>>(k*4))&11)+1,Y+((h>>(k*3+2))&13)+1,3+(k%2),1);
+  }else if(t===4){
+    c2.fillStyle=a?(dark?'#8a7f5a':'#ecdcab'):(dark?'#847a56':'#e4d39e');c2.fillRect(X,Y,16,16);
+    for(k=0;k<5;k++){c2.fillStyle=k%2?(dark?'#6e6546':'#cdb97c'):(dark?'#9a8f68':'#f4e8c1');c2.fillRect(X+((h>>(k*4))&15),Y+((h>>(k*3+2))&15),1,1)}
+  }else{
+    c2.fillStyle=dark?'#7a5a32':'#b98a4e';c2.fillRect(X,Y,16,16);
+    c2.fillStyle=dark?'#5a4122':'#8a6230';c2.fillRect(X,Y+7,16,1);c2.fillRect(X,Y+15,16,1);
+    c2.fillStyle=dark?'#8d6a3a':'#cfa060';c2.fillRect(X,Y,16,1);c2.fillRect(X,Y+8,16,1);
+    c2.fillStyle=dark?'#3f2e18':'#6a4a22';c2.fillRect(X+1,Y+3,1,1);c2.fillRect(X+14,Y+3,1,1);c2.fillRect(X+1,Y+11,1,1);c2.fillRect(X+14,Y+11,1,1);
+  }
+}
+function lgPut(id,x,y,r){
+  var o=fp({id:id,x:x,y:y,r:r||0});
+  for(var i=0;i<o.w;i++)for(var j=0;j<o.h;j++){var tx=x+i,ty=y+j;if(tx<0||ty<0||tx>=PW||ty>=PH||PZ.solid[ty*PW+tx]||pzTile(tx,ty)===3||pzTile(tx,ty)===5)return null}
+  return pzPut(id,x,y,r);
+}
+function lgShimmer(seed){
+  var cv=document.createElement('canvas');cv.width=LW*16;cv.height=LH*16;var c=cv.getContext('2d'),x,y,k;
+  for(y=0;y<LH;y++)for(x=0;x<LW;x++){
+    if(pzTile(x,y)!==3)continue;var h=thash(x*5+seed,y*11+seed*3);
+    c.fillStyle='rgba(255,255,255,.55)';
+    for(k=0;k<2;k++){var px=(h>>(k*5))&7,py=(h>>(k*4+3))&11;c.fillRect(x*16+px+2,y*16+py+1,5+(k*2),1);c.fillRect(x*16+px+5,y*16+py+2,3,1)}
+  }
+  var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;
+}
+function lgBuild(){
+  var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];
+  var tx=new THREE.CanvasTexture(pzGroundCanvas());tx.magFilter=THREE.NearestFilter;
+  var gr=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshLambertMaterial({map:tx}));
+  gr.rotation.x=-Math.PI/2;gr.position.set(PW/2,0,PH/2);gr.receiveShadow=true;gr.renderOrder=-10;gr.material.depthWrite=false;g.add(gr);
+  var bd=mesh(new THREE.BoxGeometry(PW+.4,.3,PH+.4),0x8a5a33,PW/2,-.16,PH/2);bd.renderOrder=-11;bd.material.depthWrite=false;g.add(bd);
+  FSH.sh=[0,1].map(function(i){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:lgShimmer(i*7+3),transparent:true,opacity:.3,depthWrite:false}));
+    m.rotation.x=-Math.PI/2;m.position.set(PW/2,.012+i*.002,PH/2);m.renderOrder=-9;g.add(m);return m;
+  });
+  var x,y;
+  for(y=0;y<PH;y++)for(x=0;x<PW;x++){var t=pzTile(x,y);if(t===3)PZ.solid[y*PW+x]=1}
+  var T=['arvore','pinheiro','cerejeira','arvore','pinheiro'];
+  pzStruct('barraca',7,13,0);
+  [['barril',10,17],['caixotes',6,16],['feno',5,18],['aboboras',11,19]].forEach(function(p){lgPut(p[0],p[1],p[2],0)});
+  [['lampiao',13,13],['lampiao',16,13],['lampiao',13,19],['lampiao',16,19]].forEach(function(p){lgPut(p[0],p[1],p[2],0)});
+  [[19,14,2],[22,16,2],[9,20,2]].forEach(function(b){var d=lgPut('banco',b[0],b[1],b[2]);if(d)PZ.benches.push(d)});
+  lgPut('piquenique',22,19,0);lgPut('poco',25,15,0);
+  [['lavanda',3,13],['lavanda',4,13],['margarida',26,14],['margarida',27,14],['tulipas',20,20],['rosas',24,19],['girassol',3,19],['flores',27,18],['lavanda',18,17],['margarida',12,21],['flores',20,12],['lavanda',9,11],['margarida',21,13]].forEach(function(p){lgPutF(p[0],p[1],p[2])});
+  for(x=0;x<PW;x++){lgPut(T[thash(x,1)%5],x,0,0);if(x<13||x>16)lgPut(T[thash(x,2)%5],x,PH-1,0)}
+  for(y=1;y<PH-1;y++){if(pzTile(0,y)!==3)lgPut(T[thash(3,y)%5],0,y,0);if(pzTile(PW-1,y)!==3)lgPut(T[thash(5,y)%5],PW-1,y,0)}
+  [[2,15],[3,21],[27,21],[26,16],[1,17],[5,10],[24,11],[28,10],[7,22],[22,22],[10,14],[18,22],[2,11],[28,16],[4,8]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
+  FSH.g=new THREE.Group();g.add(FSH.g);fshGfxInit();
+}
+function lgPutF(id,x,y,r){var t=pzTile(x,y);if(t!==0)return null;return lgPut(id,x,y,r)}
+/* ---------- gráficos da pesca (vara, linha, boia) ---------- */
+function fshGfxInit(){
+  var G=FSH.g;
+  FSH.rod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.04,1.7,6),new THREE.MeshLambertMaterial({color:0x8a5a2b}));FSH.rod.visible=false;G.add(FSH.rod);
+  FSH.line=fshLine();FSH.bob=fshBob();FSH.rip=new THREE.Mesh(new THREE.RingGeometry(.14,.19,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));
+  FSH.rip.rotation.x=-Math.PI/2;FSH.rip.visible=false;G.add(FSH.rip);G.add(FSH.line);G.add(FSH.bob);FSH.line.visible=FSH.bob.visible=false;
+}
+function fshLine(){
+  var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3));
+  var l=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));l.frustumCulled=false;return l;
+}
+function fshBob(){
+  var g=new THREE.Group();
+  var a=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8,0,6.2832,0,1.5708),new THREE.MeshLambertMaterial({color:0xe84a3a}));
+  var b=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8,0,6.2832,1.5708,1.5708),new THREE.MeshLambertMaterial({color:0xffffff}));
+  g.add(a);g.add(b);return g;
+}
+function fshSetLine(line,ax,ay,az,bx,by,bz,sag){
+  var p=line.geometry.attributes.position.array,i;
+  for(i=0;i<=16;i++){var t=i/16,s=Math.sin(t*Math.PI)*sag;p[i*3]=ax+(bx-ax)*t;p[i*3+1]=ay+(by-ay)*t-s;p[i*3+2]=az+(bz-az)*t}
+  line.geometry.attributes.position.needsUpdate=true;
+}
+function fshFrame(ts,dt){
+  var F=FSH,now=performance.now();
+  if(F.sh){F.sh[0].material.opacity=.22+.2*Math.sin(ts/800);F.sh[1].material.opacity=.22+.2*Math.sin(ts/800+3.1416)}
+  if(!F.rod)return;
+  var on=F.st!=='idle';
+  F.rod.visible=on;F.line.visible=F.bob.visible=on;F.rip.visible=false;
+  if(on){
+    var yaw=VX.yaw,fx=Math.sin(yaw),fz=Math.cos(yaw),hx=S.px+fx*.42,hy=.95,hz=S.py+fz*.42,th=.95;
+    if(F.st==='cast'){var u=Math.min(1,(now-F.t0)/550);th=1.9-1.0*Math.sin(u*Math.PI*.5)}
+    else if(F.st==='reel'){th=.95+.12*Math.sin(now/90)*(F.T||0)}
+    else if(F.st==='bite'){th=.95+.1*Math.sin(now/55)}
+    var cs=Math.cos(th),sn=Math.sin(th),dx=fx*cs,dy=sn,dz=fz*cs,L=1.7;
+    F.rod.position.set(hx+dx*L/2,hy+dy*L/2,hz+dz*L/2);
+    F.rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,dy,dz));
+    var tx=hx+dx*L,ty=hy+dy*L,tz=hz+dz*L,bx=F.tx,bz=F.ty,by=.03,sag=.25;
+    if(F.st==='cast'){var u2=Math.min(1,(now-F.t0)/550);bx=tx+(F.tx-tx)*u2;bz=tz+(F.ty-tz)*u2;by=ty+(.03-ty)*u2+Math.sin(u2*Math.PI)*1.6;sag=.05}
+    else if(F.st==='wait'){by=.03+Math.sin(now/600)*.015;F.rip.visible=true;fshRipple(bx,bz,now,1500,.5)}
+    else if(F.st==='bite'){by=.03-.07*Math.abs(Math.sin(now/70));F.rip.visible=true;fshRipple(bx,bz,now,500,1)}
+    else if(F.st==='reel'){var k=(F.p||0)*.55;bx=F.tx+(S.px-F.tx)*k+Math.sin(now/140)*.12*(F.T||0);bz=F.ty+(S.py-F.ty)*k;by=.03;sag=.1*(1-(F.T||0));F.rip.visible=true;fshRipple(bx,bz,now,350,1.2)}
+    F.bob.position.set(bx,by,bz);fshSetLine(F.line,tx,ty,tz,bx,by+.1,bz,sag);
+    F.line.material.color.setHex(F.st==='reel'&&F.T>.7?0xff7766:0xffffff);
+  }
+  /* linhas dos outros jogadores */
+  Object.keys(PZ.av).forEach(function(id){
+    var a=PZ.av[id],f=a.fs;
+    if(!f||f.s<1){if(a.fsO){a.fsO.line.visible=a.fsO.bob.visible=false}return}
+    if(!a.fsO){a.fsO={line:fshLine(),bob:fshBob()};F.g.add(a.fsO.line);F.g.add(a.fsO.bob)}
+    var o=a.fsO,by2=.03+(f.s===2?-.06*Math.abs(Math.sin(now/70)):Math.sin(now/600)*.015);
+    o.line.visible=o.bob.visible=true;o.bob.position.set(f.x,by2,f.y);
+    fshSetLine(o.line,a.x,1.15,a.y,f.x,by2+.1,f.y,.3);
+  });
+  fshBubble();
+}
+function fshRipple(x,z,now,per,sc){var u=(now%per)/per;FSH.rip.position.set(x,.035,z);FSH.rip.scale.setScalar((.6+u*1.6)*sc);FSH.rip.material.opacity=.6*(1-u)}
+function fshPeer(a,p){var f=p.fs;a.fs=(f&&typeof f==='object'&&+f.s>0)?{x:+f.x||0,y:+f.y||0,s:+f.s|0}:null}
+function fshPres(){
+  var F=FSH,s=F.st==='cast'||F.st==='wait'?1:(F.st==='bite'||F.st==='reel'?2:0);
+  mpPres({fs:{x:Math.round(F.tx*10)/10,y:Math.round(F.ty*10)/10,s:s}});
+}
+/* ---------- peixes: ícones, textos e medidas ---------- */
+function fmtCm(l){return (Math.round(l*10)/10).toFixed(1).replace('.',',')+' cm'}
+function fmtKg(w){return w<1?Math.round(w*1000)+' g':(Math.round(w*100)/100).toFixed(2).replace('.',',')+' kg'}
+var FSHP={lambari:[.9,.28,'s'],acara:[.78,.44,''],tilapia:[.85,.4,''],bagre:[.95,.3,'w'],carpa:[.9,.42,'c'],traira:[1,.26,'t'],pacu:[.78,.46,''],tucunare:[.92,.34,'o'],dourado:[.9,.4,'c'],pirarucu:[1,.28,'p']};
+function fishSvg(id,w){
+  var s=FSH.sp[id]||{c1:'#9fb0b8',c2:'#e0788a'},P=FSHP[id]||[.85,.38,''],rx=26*P[0],ry=22*P[1],cx=30,cy=20;
+  var h='<svg class="fsvg" viewBox="0 0 64 40" width="'+w+'" height="'+Math.round(w*.625)+'" aria-hidden="true">';
+  h+='<path d="M'+(cx-rx+2)+' '+cy+' L6 '+(cy-9)+' L6 '+(cy+9)+' Z" fill="'+s.c2+'" stroke="#2b1c10" stroke-width="1.6" stroke-linejoin="round"/>';
+  h+='<path d="M'+(cx-6)+' '+(cy-ry+1)+' Q'+cx+' '+(cy-ry-8)+' '+(cx+8)+' '+(cy-ry+2)+' Z" fill="'+s.c2+'" stroke="#2b1c10" stroke-width="1.4" stroke-linejoin="round"/>';
+  h+='<ellipse cx="'+(cx+6)+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+s.c1+'" stroke="#2b1c10" stroke-width="1.8"/>';
+  h+='<path d="M'+(cx-rx+14)+' '+(cy+ry*.35)+' Q'+(cx+6)+' '+(cy+ry+.2)+' '+(cx+rx-6)+' '+(cy+ry*.3)+' Q'+(cx+6)+' '+(cy+ry*.55)+' '+(cx-rx+14)+' '+(cy+ry*.35)+'Z" fill="rgba(255,255,255,.45)"/>';
+  if(P[2]==='s')h+='<path d="M'+(cx-rx+10)+' '+cy+' L'+(cx+rx-2)+' '+cy+'" stroke="'+s.c2+'" stroke-width="2.4" stroke-linecap="round"/>';
+  if(P[2]==='t')h+='<path d="M'+(cx-rx+8)+' '+(cy-2)+' L'+(cx+rx-4)+' '+(cy-2)+'M'+(cx-rx+10)+' '+(cy+3)+' L'+(cx+rx-6)+' '+(cy+3)+'" stroke="'+s.c2+'" stroke-width="2.2" stroke-linecap="round"/>';
+  if(P[2]==='w')h+='<path d="M'+(cx+rx+4)+' '+(cy+2)+' l7 -3 M'+(cx+rx+4)+' '+(cy+4)+' l7 4" stroke="#2b1c10" stroke-width="1.5" stroke-linecap="round"/>';
+  if(P[2]==='c'){for(var i=0;i<3;i++)for(var j=0;j<2;j++)h+='<path d="M'+(cx-6+i*8)+' '+(cy-5+j*7)+' q3 3 0 6" stroke="rgba(0,0,0,.25)" stroke-width="1.2" fill="none"/>'}
+  if(P[2]==='o')h+='<circle cx="'+(cx-rx+8)+'" cy="'+cy+'" r="3.6" fill="#f2c94c" stroke="#2b1c10" stroke-width="1.2"/><circle cx="'+(cx-rx+8)+'" cy="'+cy+'" r="1.6" fill="#2b1c10"/>';
+  if(P[2]==='p')h+='<path d="M'+(cx-4)+' '+(cy-ry+2)+' l4 8 l4 -8 l4 8 l4 -8" stroke="'+s.c2+'" stroke-width="2.4" fill="none" stroke-linejoin="round"/>';
+  h+='<circle cx="'+(cx+rx-2)+'" cy="'+(cy-ry*.2)+'" r="2.6" fill="#fff" stroke="#2b1c10" stroke-width="1.1"/><circle cx="'+(cx+rx-1.4)+'" cy="'+(cy-ry*.2)+'" r="1.2" fill="#2b1c10"/></svg>';
+  return h;
+}
+function fishSvg2(b,w){var o=FSH.sp[b.s];if(!o)FSH.sp[b.s]={id:b.s,c1:b.c1,c2:b.c2};var r=fishSvg(b.s,w);if(!o)delete FSH.sp[b.s];return r}
+function fshName(id){return (FSH.sp[id]&&FSH.sp[id].n)||id}
+/* ---------- estado no servidor ---------- */
+function fshApply(j){
+  if(!j)return;
+  var F=FSH;
+  if(j.sp){F.spl=j.sp;F.sp={};j.sp.forEach(function(s){F.sp[s.id]=s})}
+  if(j.rd)F.rd=j.rd;if(j.cat)F.cat=j.cat;if(j.cap)F.cap=j.cap;
+  if(j.d){F.d=j.d;F.lvl=fshLvl(+j.d.xp||0)}
+  if(j.lvl)F.lvl=j.lvl;
+  if(j.prog)F.prog=j.prog;
+  if(j.now)F.skew=j.now-Date.now();
+  try{fshMarks();fshBtn()}catch(e){}
+}
+function fshNeed(l){return Math.round(40*Math.pow(l,1.5))}
+function fshLvl(xp){var l=1;while(l<60&&xp>=fshNeed(l)){xp-=fshNeed(l);l++}return l}
+function fshLvInfo(){var xp=+((FSH.d&&FSH.d.xp)||0),l=1;while(l<60&&xp>=fshNeed(l)){xp-=fshNeed(l);l++}return{l:l,cur:xp,max:l>=60?1:fshNeed(l)}}
+function fshLoad(cb){
+  if(!SV.on){if(cb)cb(null);return}
+  SV.call('fm_fish_state',{}).then(function(j){
+    if(j&&j.ok){fshApply(j);if(cb)cb(j)}else{if(j&&j.err!=='net')SV.err(j);if(cb)cb(null)}
+  });
+}
+function fshNow(){return Date.now()+(FSH.skew||0)}
+/* ---------- minigame ---------- */
+function fshWater(fx,fy){
+  var F=FSH;F.pend=null;
+  if(!SV.on){pzMsg('A pesca precisa da sua conta online.');return}
+  if(F.st!=='idle')return;
+  if(!F.d){fshLoad(function(j){if(j)fshWater(fx,fy)});return}
+  if(!F.d.tut){pzMsg(FERR.norod);return}
+  if((F.d.bucket||[]).length>=F.cap){pzMsg(FERR.full);return}
+  if(SIT)pzStand();
+  var d=Math.hypot(fx-S.px,fy-S.py);
+  if(d>6.6||d<1.1){
+    var best=null,bd=1e9,x,y;
+    for(y=Math.floor(fy)-7;y<=Math.floor(fy)+7;y++)for(x=Math.floor(fx)-7;x<=Math.floor(fx)+7;x++){
+      if(pzSolid(x+.5,y+.5))continue;var dd=Math.hypot(x+.5-fx,y+.5-fy);if(dd<2.2||dd>5.4)continue;
+      var dp=Math.hypot(x+.5-S.px,y+.5-S.py);if(dp<bd){bd=dp;best=[x+.5,y+.5]}
+    }
+    if(!best){pzMsg('Chegue mais perto da água.');return}
+    var p=pzPath(S.px,S.py,best[0],best[1]);if(!p&&bd>.4){pzMsg('Não dá para chegar até lá.');return}
+    if(p){PZ.path=p;PZ.wsit=null;F.pend={x:fx,y:fy};return}
+  }
+  fshCast(fx,fy);
+}
+function fshCast(fx,fy){
+  var F=FSH;F.cid=(F.cid||0)+1;var cid=F.cid;F.st='cast';F.tx=fx;F.ty=fy;F.t0=performance.now();F.fish=null;F.T=0;F.p=0;F.wait=2200+Math.random()*4300;PZ.path=null;
+  VX.yt=Math.atan2(fx-S.px,fy-S.py);
+  fshPres();
+  SV.call('fm_fish_cast',{}).then(function(j){
+    if(F.st==='idle'||F.cid!==cid)return;
+    if(!j||!j.ok){fshEnd();if(j&&j.err&&j.err!=='net')pzMsg(FERR[j.err]||'Não deu para lançar agora.');return}
+    F.fish=j;
+  });
+}
+function fshEnd(){
+  var F=FSH;F.st='idle';F.hold=0;F.fish=null;document.getElementById('fsh').hidden=true;document.body.classList.remove('fishing');
+  fshBiteMark(0);fshPres();
+}
+function fshBiteMark(on){
+  var el=PZ.me&&PZ.me.el;if(!el)return;var st=el.querySelector('.pzs'),m=st.querySelector('.fbite');
+  if(!on){if(m)m.remove();return}
+  if(!m){m=document.createElement('div');m.className='fbite';m.textContent='❗';st.insertBefore(m,st.firstChild)}
+}
+function fshHook(){
+  var F=FSH;if(F.st!=='bite')return;
+  F.st='reel';fshBiteMark(0);fshReelInit();fshPres();
+}
+function fshTap(){
+  var F=FSH;
+  if(F.st==='bite'){fshHook();return}
+  if(F.st==='cast'||F.st==='wait'){fshEnd();pzMsg('Você recolheu a linha.');return}
+}
+var fshTimer=0;
+function fshStep(ts,dt){
+  var F=FSH,now=performance.now();
+  if(F.st==='cast'&&now-F.t0>=550){F.st='wait';F.t1=now}
+  else if(F.st==='wait'&&now-F.t1>=F.wait&&F.fish){F.st='bite';F.tb=now;fshBiteMark(1);try{sfx('claim')}catch(e){}fshPres()}
+  else if(F.st==='bite'&&now-F.tb>1150){fshEnd();pzMsg('O peixe escapou… seja mais rápido!')}
+  else if(F.st==='reel')fshReel(dt,now);
+  if(F.st==='cast'||F.st==='wait'||F.st==='bite'){
+    if(now-F.t0>450&&(PZ.moving||(PZ.path&&PZ.path.length)))fshEnd()
+  }
+}
+function fshReelInit(){
+  var F=FSH,f=F.fish,df=f.df||.3,bar=f.bar||0;
+  F.bs=Math.max(.16,Math.min(.55,.26*(1+bar)*(1.12-.35*df)));F.pos=.3;F.vel=0;F.fp=.6;F.ft=.6;F.tn=0;F.p=.3;F.T=0;F.maxT=0;F.pull={m:'idle',t:performance.now()+1800+Math.random()*1600};
+  F.t0r=performance.now();F.hold=0;
+  var el=document.getElementById('fsh');el.hidden=false;document.body.classList.add('fishing');
+  document.getElementById('fshfish').innerHTML=fishSvg(f.s,52);
+  document.getElementById('fshname').textContent='Algo grande mordeu a isca!';
+  fshDraw();
+}
+function fshReel(dt,now){
+  var F=FSH,f=F.fish,df=f.df||.3,bt=f.bt||'c',ten=f.ten||0;
+  F.vel+=(F.hold?2.7:-2.3)*dt;F.vel=Math.max(-1.6,Math.min(1.6,F.vel));F.pos+=F.vel*dt;
+  var lo=F.bs/2,hi=1-F.bs/2;
+  if(F.pos<lo){F.pos=lo;F.vel=F.vel<-.5?-F.vel*.3:0}else if(F.pos>hi){F.pos=hi;F.vel=0}
+  /* peixe */
+  if(now>=F.tn){
+    var jump=(bt==='a'&&Math.random()<.35)?1:(.22+.5*df),span=bt==='n'?.55:1;
+    F.ft=Math.max(.06,Math.min(.94,F.fp+(Math.random()*2-1)*jump*span));
+    F.tn=now+(bt==='c'?900+Math.random()*1100:(bt==='n'?420+Math.random()*600:650+Math.random()*750))*(1-.4*df);
+  }
+  var k=1.5+3*df+(bt==='n'?1.4:0);F.fp+=(F.ft-F.fp)*(1-Math.exp(-dt*k));
+  var ov=Math.abs(F.fp-F.pos)<F.bs/2+.02;F.ov=ov;
+  F.p+=(ov?.27*(1.1-.4*df):-(.10+.14*df))*dt;F.p=Math.min(1,F.p);
+  /* puxões do peixe e tensão da linha */
+  var P=F.pull;
+  if(P.m==='idle'&&now>=P.t){P.m='warn';P.t=now+650}
+  else if(P.m==='warn'&&now>=P.t){P.m='pull';P.t=now+900+Math.random()*700}
+  else if(P.m==='pull'&&now>=P.t){P.m='idle';P.t=now+(3000+Math.random()*2400)*(1-.35*df)*(bt==='a'?.72:1)}
+  if(P.m==='pull'){F.T+=F.hold?(.75+.85*df)*(1-ten)*dt:-.25*dt}else F.T-=.35*dt;
+  F.T=Math.max(0,F.T);F.maxT=Math.max(F.maxT,F.T);
+  fshDraw();
+  if(F.p>=1)fshFinish(true);
+  else if(F.p<=0)fshFinish(false,'O peixe escapou!');
+  else if(F.T>=1)fshFinish(false,'A linha arrebentou!');
+}
+function fshDraw(){
+  var F=FSH,$=function(i){return document.getElementById(i)};
+  $('fshbar').style.bottom=((F.pos-F.bs/2)*100)+'%';$('fshbar').style.height=(F.bs*100)+'%';
+  $('fshfish').style.bottom=(F.fp*100-6)+'%';
+  $('fshp').style.height=(Math.max(0,F.p)*100)+'%';
+  $('fsht').style.height=(Math.min(1,F.T)*100)+'%';
+  $('fsht').className=F.T>.7?'hot':(F.T>.4?'warm':'');
+  $('fshbar').className=F.ov?'on':'';
+  var w=$('fshwarn');w.className=F.pull.m==='warn'?'warn':(F.pull.m==='pull'?'pull':'');
+  w.textContent=F.pull.m==='warn'?'⚠ O peixe vai puxar!':(F.pull.m==='pull'?'🛑 SOLTE!':(F.hold?'Segurando…':'Segure para subir a barra'));
+}
+function fshFinish(ok,msg){
+  var F=FSH,perf=F.maxT<.6,f=F.fish;
+  F.st='res';document.getElementById('fsh').hidden=true;document.body.classList.remove('fishing');fshPres();
+  if(!ok){
+    SV.call('fm_fish_land',{p_ok:false}).then(function(){});
+    pzMsg(msg||'O peixe escapou!');try{sfx('err')}catch(e){}
+    F.st='idle';F.fish=null;fshPres();return;
+  }
+  SV.call('fm_fish_land',{p_ok:true,p_perf:perf}).then(function(j){
+    F.st='idle';F.fish=null;fshPres();
+    if(!j||!j.ok){pzMsg(FERR[j&&j.err]||'O peixe se soltou…');return}
+    fshApply({d:j.d,prog:j.prog,lvl:j.lvl});
+    fshPop(j.fish,j.xp,perf);
+    try{sfx(j.lvUp?'level':'claim')}catch(e){}
+    var sp=F.sp[j.fish.s]||{n:'Peixe'};
+    pzLog('sys',null,'🎣 Você pescou: '+sp.n+' · '+fmtCm(j.fish.l)+' · '+fmtKg(j.fish.w)+' · +'+j.xp+' XP de pesca'+(perf?' (pescaria perfeita!)':'')+(j.newBest?' · novo recorde!':''));
+    if(j.lvUp)setTimeout(function(){pzMsg('🎣 Nível de pesca '+j.lvl+'! Novas espécies e varas podem estar disponíveis.')},900);
+    fshBtn();
+  });
+}
+function fshPop(f,xp,perf){
+  var el=PZ.me&&PZ.me.el;if(!el)return;var st=el.querySelector('.pzs'),d=document.createElement('div');d.className='fpop';
+  d.innerHTML=fishSvg(f.s,70)+'<b>'+esc(fshName(f.s))+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small><em>+'+xp+' XP'+(perf?' ⭐':'')+'</em>';
+  st.insertBefore(d,st.firstChild);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4600);
+}
+function fshBubble(){}
+/* entrada: segurar para subir a barra, tocar para fisgar */
+(function(){
+  function onDown(e){
+    var F=FSH;if(!PZ.on||PZ.area!=='lagoa')return;
+    if(F.st==='bite'||F.st==='reel'){
+      var t=e.target;if(t&&t.closest&&t.closest('#modal,#pzc,#pzcb,#pzout,#lgbar'))return;
+      if(F.st==='bite')fshHook();else F.hold=1;
+      e.stopPropagation();e.preventDefault();
+    }
+  }
+  function onUp(){FSH.hold=0}
+  document.addEventListener('pointerdown',onDown,true);document.addEventListener('pointerup',onUp,true);document.addEventListener('pointercancel',onUp,true);
+  document.addEventListener('keydown',function(e){
+    if(!PZ.on||PZ.area!=='lagoa')return;var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+    if(e.code==='Space'||e.key===' '){
+      if(FSH.st==='bite'){fshHook();e.preventDefault()}else if(FSH.st==='reel'){FSH.hold=1;e.preventDefault()}
+    }
+  },true);
+  document.addEventListener('keyup',function(e){if(e.code==='Space'||e.key===' ')FSH.hold=0},true);
+})();
+/* ---------- NPC pescador: marcas, falas e diálogos ---------- */
+function fshEntries(){
+  var F=FSH,d=F.d||{},q=d.q||{},out=[],done=q.done||{},act=q.act||{},dec=q.dec||{},now=fshNow(),i,m,st;
+  function stateOf(m,locked){
+    if(act[m.id]){var pr=(F.prog||{})[m.id]||0;return pr>=m.tg?'ready':'act'}
+    if((dec[m.id]||0)>now)return 'wait';
+    return locked?'lock':'offer';
+  }
+  for(i=0;i<(F.cat||[]).length;i++){m=F.cat[i];if(done[m.id])continue;out.push({m:m,st:stateOf(m,F.lvl<m.l),daily:false});break}
+  (q.dl||[]).forEach(function(m){out.push({m:m,st:(q.dd||{})[m.id]?'done':stateOf(m,false),daily:true})});
+  return out;
+}
+function fshMark(npc){
+  var F=FSH;if(!F.d)return null;
+  if(!F.d.tut)return 'q';
+  var es=fshEntries(),r=null;
+  es.forEach(function(e){if(e.st==='ready')r='ok'});
+  if(!r)es.forEach(function(e){if(e.st==='offer')r='q'});
+  if(!r)es.forEach(function(e){if(e.st==='act')r='act'});
+  return r;
+}
+function fshMarks(){
+  if(PZ.area!=='lagoa')return;
+  Object.keys(PZ.npc||{}).forEach(function(id){
+    var a=PZ.npc[id],r=fshMark(id),mk=a.mk;
+    if(!r){if(mk){mk.remove();a.mk=null}return}
+    if(!mk){mk=a.mk=document.createElement('div');a.el.appendChild(mk)}
+    mk.className='pzm'+(r==='ok'?' ok':r==='act'?' act':'');mk.textContent=r==='ok'?'OK':r==='act'?'!':'?';
+  });
+}
+var FQS={
+ f1:['Primeira linha','Ora, um novato na lagoa! Pegue a vara e traga três peixes, qualquer um serve. É assim que se aprende a esperar.'],
+ f2:['Lambaris para a isca','Preciso de lambaris para usar de isca. Quatro deles resolvem: são pequenos, mas espertos!'],
+ f3:['Tilápia para o jantar','Minha neta adora tilápia frita. Pesque três e eu garanto o tempero.'],
+ f4:['Variedade é tudo','A lagoa tem mais do que parece. Pesque três espécies diferentes e me mostre que sabe observar.'],
+ f5:['O bigodudo','Bagres ficam no fundo, de mau humor. Fisgue três e aprenda a ter paciência.'],
+ f6:['Peixe de respeito','Chega de peixe miúdo! Quero ver um peixe de pelo menos 1 kg na sua vara.'],
+ f7:['Carpas da lagoa','Carpas são teimosas e fortes. Pesque três e você já pode se chamar de pescador.'],
+ f8:['Fera de dentes','A traíra é brava e luta até o fim. Traga três para mim, e cuidado com a linha!'],
+ f9:['Gigante da lagoa','Dizem que tem peixe de 5 kg ou mais por aqui. Prove que o boato é verdadeiro.'],
+ f10:['Pacus gordos','Pacu é prato de festa! Pesque quatro e eu preparo uma moqueca para a vila inteira.'],
+ f11:['Rei da lagoa','Tucunaré pula e briga como ninguém. Quatro deles, e o título de rei é seu.'],
+ f12:['A lenda dourada','Meu avô contava de um dourado de 12 kg que ninguém fisgou. Só um mestre conseguiria… será você?']
+};
+function fqObj(m){
+  if(m.m==='n')return 'Pescar '+m.tg+' peixes';
+  if(m.m==='spn')return 'Pescar '+m.tg+' espécies diferentes';
+  if(m.m==='w')return 'Pescar um peixe de pelo menos '+m.tg+' kg';
+  if(m.m.indexOf('sp:')===0)return 'Pescar '+m.tg+'× '+fshName(m.m.slice(3));
+  return 'Cumprir o objetivo';
+}
+function fqTitle(e){return e.daily?'Pesca do dia':(FQS[e.m.id]||['Missão'])[0]}
+function fqStory(e){return e.daily?'Hoje a lagoa está generosa. Consegue me ajudar com esta pescaria?':(FQS[e.m.id]||['',''])[1]}
+function fqRw(r){
+  var a=['<span class="mqp">🪙 '+NF(r.c||0)+'</span>'];if(r.xp)a.push('<span class="mqp">⭐ '+NF(r.xp)+'</span>');if(r.fx)a.push('<span class="mqp">🎣 '+NF(r.fx)+'</span>');
+  return '<div class="mqrw"><small>RECOMPENSA</small>'+a.join('')+'</div>';
+}
+function fshTalk(npc){
+  var N=LGNPC[npc];if(!N)return;PZ.talk=npc;
+  if(!SV.on){say('A pesca precisa da sua conta online.');return}
+  fshLoad(function(j){if(!j){say('Não foi possível falar com '+N.nm+' agora.');return}fshDialog()});
+}
+function fshShow(h){showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('q');m.classList.add('w')}
+function fshHead(N){
+  var li=fshLvInfo();
+  return '<div class="mqh"><div class="mqe">'+N.e+'</div><div><b>'+esc(N.nm)+'</b><small>'+esc(N.role)+' · 🎣 Nível de pesca '+li.l+'</small></div></div>';
+}
+var FTUT=[
+ ['Bem-vindo à lagoa!','Eu sou o Mestre Zeca e pesco aqui desde antes de você nascer. A lagoa é de todos, e todo mundo que chega sem vara sai com uma. Vem, deixa eu te ensinar.'],
+ ['Lançar a linha','Toque na água para lançar. Depois é só esperar a boia: quando um ❗ aparecer sobre a sua cabeça, toque (ou aperte espaço) rápido para fisgar!'],
+ ['Segure e acompanhe','Segure o toque (ou o espaço) para a barra verde subir, solte para ela descer. Mantenha o peixe dentro da barra até encher o medidor. Quando o peixe puxar (⚠), solte! A tensão da linha não pode estourar.'],
+ ['Peixe de verdade','Cada peixe tem um tamanho e um peso próprios, e quanto maior, mais vale. Com o nível de pesca você encontra peixes melhores. E aqui está a sua primeira vara!']
+];
+function fshDialog(){
+  var N=LGNPC.zeca,F=FSH,d=F.d||{},h=fshHead(N);
+  if(!d.tut){fshTutorial(0);return}
+  var es=fshEntries();
+  es.forEach(function(e){
+    var m=e.m,btn='';
+    h+='<div class="mqc"><h4>'+esc(fqTitle(e))+'</h4>';
+    if(e.st==='offer'||e.st==='wait'||e.st==='lock')h+='<p>'+esc(fqStory(e))+'</p>';
+    h+='<div class="mqo"><span>🎯 '+esc(fqObj(m))+'</span></div>'+fqRw(m.r);
+    if(e.st==='offer')btn='<button class="act" data-fqa="'+m.id+'">Aceitar</button><button class="act" style="background:#9a6a3c!important;border-color:#5a3a1a!important;box-shadow:0 3px 0 #5a3a1a!important" data-fqd="'+m.id+'">Recusar</button>';
+    else if(e.st==='act'){var pr=Math.min(m.tg,(F.prog||{})[m.id]||0);btn='<div class="ohint2">Em andamento · '+(m.m==='w'?fmtKg(pr):pr)+'/'+m.tg+(m.m==='w'?' kg':'')+'</div>'}
+    else if(e.st==='ready')btn='<button class="act obt" data-fqe="'+m.id+'">Receber recompensa</button>';
+    else if(e.st==='wait'){var mn=Math.max(1,Math.ceil((((F.d.q||{}).dec||{})[m.id]-fshNow())/60000));btn='<div class="ohint2">Pensando… volte em '+mn+' min</div>'}
+    else if(e.st==='lock')btn='<div class="ohint2">🔒 Nível de pesca '+m.l+'</div>';
+    else if(e.st==='done')btn='<div class="ap">✅ Concluída hoje</div>';
+    h+='<div class="mqb">'+btn+'</div></div>';
+  });
+  if(!es.length)h+='<div class="mqc"><p>'+esc(N.hi)+' Mas, por enquanto, não tenho nada para você.</p></div>';
+  var nb=(d.bucket||[]).length;
+  h+='<div class="fnav"><button class="act" data-fn="shop">🛒 Varas</button><button class="act" data-fn="sell">🐟 Vender peixes ('+nb+')</button><button class="act" data-fn="tut">📖 Como pescar</button></div>';
+  fshShow(h);fshBind();
+}
+function fshTutorial(i){
+  var N=LGNPC.zeca,t=FTUT[i],last=i===FTUT.length-1,h=fshHead(N);
+  h+='<div class="mqc"><h4>'+esc(t[0])+'</h4><p>'+esc(t[1])+'</p><div class="mqb">'+(last?(FSH.d&&FSH.d.tut?'<button class="act" data-fn="menu">Entendi</button>':'<button class="act obt" data-fn="start">🎣 Pegar minha vara</button>'):'<button class="act" data-ft="'+(i+1)+'">Próximo</button>')+'</div></div>';
+  fshShow(h);fshBind();
+}
+function fshBind(){
+  var q=function(s,f){document.querySelectorAll('#mb '+s).forEach(f)};
+  q('button[data-ft]',function(b){b.onclick=function(){fshTutorial(+b.getAttribute('data-ft'))}});
+  q('button[data-fqa]',function(b){b.onclick=function(){fshQDo('fm_fq_accept',b.getAttribute('data-fqa'))}});
+  q('button[data-fqd]',function(b){b.onclick=function(){fshQDo('fm_fq_decline',b.getAttribute('data-fqd'))}});
+  q('button[data-fqe]',function(b){b.onclick=function(){fshClaim(b.getAttribute('data-fqe'))}});
+  q('button[data-fn]',function(b){b.onclick=function(){
+    var k=b.getAttribute('data-fn');
+    if(k==='shop')fshShop();else if(k==='sell')fshSell();else if(k==='tut')fshTutorial(0);else if(k==='menu')fshDialog();
+    else if(k==='start'){if(FSH.busy)return;FSH.busy=1;SV.call('fm_fish_start',{}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}fshApply({d:j.d});try{sfx('plant')}catch(e){}pzMsg('🎣 Você ganhou a Vara de Bambu!');fshDialog()})}
+    else if(k==='sellall')fshDoSell(null);
+  }});
+  q('button[data-sell]',function(b){b.onclick=function(){fshDoSell([+b.getAttribute('data-sell')])}});
+  q('button[data-buy]',function(b){b.onclick=function(){fshBuy(b.getAttribute('data-buy'))}});
+  q('button[data-use]',function(b){b.onclick=function(){fshUse(b.getAttribute('data-use'))}});
+}
+function fshQDo(fn,id){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.call(fn,{p_id:id}).then(function(j){FSH.busy=0;if(!j||!j.ok){pzMsg(FERR[j&&j.err]||'Não deu certo agora.');fshLoad(function(){fshDialog()});return}fshApply(j);try{sfx('plant')}catch(e){}fshDialog()});
+}
+function fshClaim(id){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.act('fm_fq_claim',{p_id:id},function(j){
+    FSH.busy=0;fshApply({d:j.d,prog:j.prog,lvl:j.lvl});
+    try{SV.rewFx(j.rw,j.lvUp)}catch(e){}
+    var rw={c:j.rw.c,xp:j.rw.xp};
+    showRew('Missão concluída!'+(j.flUp?' · Nível de pesca '+j.lvl+'!':''),rw,function(){fshDialog()});
+  },function(){FSH.busy=0});
+}
+function fshRodHtml(r,own,eq,lv){
+  var tier={bambu:0,fibra:1,carbono:2,mestre:3}[r.id]||0;
+  var h='<div class="mqc frod"><div class="frh"><span class="fre t'+tier+'">🎣</span><div><h4>'+esc(r.n)+'</h4><small>Barra +'+Math.round(r.bar*100)+'% · Resistência +'+Math.round(r.ten*100)+'% · Sorte +'+r.luck+(r.size?' · Peixes maiores':'')+'</small></div></div><div class="mqb">';
+  if(eq)h+='<div class="ap">✅ Em uso</div>';
+  else if(own)h+='<button class="act" data-use="'+r.id+'">Usar</button>';
+  else if(lv<r.lv)h+='<div class="ohint2">🔒 Nível de pesca '+r.lv+'</div>';
+  else h+='<button class="act obt" data-buy="'+r.id+'">Comprar · 🪙 '+NF(r.cost)+'</button>';
+  return h+'</div></div>';
+}
+function fshShop(){
+  var N=LGNPC.zeca,F=FSH,d=F.d||{},h=fshHead(N)+'<div class="pfh">🛒 Varas de pesca</div>';
+  (F.rd||[]).forEach(function(r){var own=(d.rods||[]).indexOf(r.id)>-1;h+=fshRodHtml(r,own,d.rod===r.id,F.lvl)});
+  h+='<div class="fnav"><button class="act" data-fn="menu">← Voltar</button></div>';fshShow(h);fshBind();
+}
+function fshBuy(id){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.act('fm_fish_buy',{p_rod:id},function(j){FSH.busy=0;fshApply({d:j.d});try{sfx('plant')}catch(e){}pzMsg('Vara comprada e equipada!');fshShop()},function(j){FSH.busy=0;if(j&&j.err)pzMsg(FERR[j.err]||'Não deu certo agora.')});
+}
+function fshUse(id){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.call('fm_fish_equip',{p_rod:id}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}fshApply({d:j.d});fshShop()});
+}
+function fshFishRow(f,sell){
+  var s=FSH.sp[f.s]||{n:'Peixe'};
+  return '<div class="frr ffr"><div class="fa ff">'+fishSvg(f.s,44)+'</div><div class="fi"><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="mqp">🪙 '+NF(f.v)+'</span>'+(sell?'<button data-sell="'+f.u+'">Vender</button>':'')+'</div>';
+}
+function fshSell(){
+  var N=LGNPC.zeca,d=FSH.d||{},b=(d.bucket||[]).slice().sort(function(x,y){return y.v-x.v}),tot=b.reduce(function(s,f){return s+f.v},0),h=fshHead(N)+'<div class="pfh">🐟 Seus peixes</div>';
+  if(!b.length)h+='<div class="mqc"><p>Seu balde está vazio. Lance a linha na água!</p></div>';
+  else{h+='<div class="fbl">'+b.map(function(f){return fshFishRow(f,true)}).join('')+'</div><div class="fnav"><button class="act obt" data-fn="sellall">Vender tudo · 🪙 '+NF(tot)+'</button></div>'}
+  h+='<div class="fnav"><button class="act" data-fn="menu">← Voltar</button></div>';fshShow(h);fshBind();
+}
+function fshDoSell(ids){
+  if(FSH.busy)return;FSH.busy=1;
+  SV.act('fm_fish_sell',{p_u:ids},function(j){FSH.busy=0;fshApply({d:j.d});try{sfx('sell')}catch(e){}pzMsg('Vendido! +'+NF(j.got)+' Koins');fshBtn();fshSell()},function(){FSH.busy=0});
+}
+/* balde (somente ver) */
+function fshBucket(){
+  var d=FSH.d,go=function(){
+    var b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),h='<div class="pfh">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
+    h+=b.length?'<div class="fbl">'+b.map(function(f){return fshFishRow(f,false)}).join('')+'</div><div class="frempty">Venda os peixes com o Mestre Zeca.</div>':'<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
+    showModal('',h,[]);document.getElementById('modal').classList.add('q');
+  };
+  if(d)go();else fshLoad(go);
+}
+function fshBtn(){var b=document.getElementById('lgbar');if(!b)return;var n=((FSH.d||{}).bucket||[]).length;b.querySelector('em').textContent=n+'/'+FSH.cap}
+/* ---------- perfil: aba Pesca ---------- */
+function fshProfileHtml(){
+  var F=FSH,d=F.d;
+  if(!SV.on)return '<div class="mqc"><p>A pesca precisa da sua conta online.</p></div>';
+  if(!d)return '<div class="frempty">Carregando…</div>';
+  var li=fshLvInfo(),pc=li.l>=60?100:Math.min(100,li.cur/li.max*100),b=d.best,h='';
+  h+='<div class="pf2 fpf"><div class="p2av"><div class="p2pl fpl">'+fishSvg((b&&b.s)||'tilapia',74)+'</div><em>Nível '+li.l+'</em></div><div class="p2in"><div class="p2n">Nível de pesca</div><div class="p2c"><span>'+esc(((F.rd||[]).filter(function(r){return r.id===d.rod})[0]||{n:'Sem vara'}).n)+'</span></div><div class="p2x"><div class="p2b"><i style="width:'+pc+'%"></i><span>'+(li.l>=60?'Nível máximo':NF(li.cur)+' / '+NF(li.max)+' XP')+'</span></div></div></div></div>';
+  h+='<div class="stg">'+[['🐟','Peixes pescados',NF(d.n||0)],['⚖️','Peso total',fmtKg(+d.kg||0)],['📖','Espécies',Object.keys(d.cnt||{}).length+' de '+(F.spl.length||10)]].map(function(c){return '<div class="stc"><i>'+c[0]+'</i><span>'+c[1]+'</span><b>'+c[2]+'</b></div>'}).join('')+'</div>';
+  h+='<div class="pfh pfc">🏆 Troféu: maior peixe</div>';
+  if(b){var s=F.sp[b.s]||{n:'Peixe'};h+='<div class="ftro"><div class="ftf">'+fishSvg(b.s,120)+'</div><div><b>'+esc(s.n)+'</b><span>'+fmtCm(b.l)+' · '+fmtKg(b.w)+'</span><small>🪙 '+NF(b.v)+'</small></div></div>'}
+  else h+='<div class="frempty">Pesque seu primeiro peixe para ganhar um troféu!</div>';
+  h+='<div class="pfh pfc">📖 Livro de peixes</div><div class="fbk">';
+  (F.spl||[]).forEach(function(s){
+    var n=(d.cnt||{})[s.id]||0,r=(d.rec||{})[s.id];
+    h+='<div class="fbc'+(n?'':' lk')+'">'+fishSvg(s.id,56)+'<b>'+(n?esc(s.n):'???')+'</b><small>'+(n?'×'+n+' · '+fmtKg(r.w):'Nível '+s.lv)+'</small></div>';
+  });
+  return h+'</div>';
+}
+
+var PZA_INIT=(PZ.A={});
+function pzArea(area){
+  PZ.area=area;var A=PZ.A[area];
+  if(!A){
+    PW=area==='lagoa'?LW:34;PH=area==='lagoa'?LH:26;PZ.g=null;PZ.solid=null;PZ.benches=[];PZ.lamps=[];PZ.an=[];
+    if(area==='lagoa')lgBuild();else pzBuild();
+    PZ.A[area]={g:PZ.g,solid:PZ.solid,benches:PZ.benches,W:PW,H:PH,lamps:PZ.lamps,an:PZ.an};
+  }else{PZ.g=A.g;PZ.solid=A.solid;PZ.benches=A.benches;PW=A.W;PH=A.H;PZ.lamps=A.lamps;PZ.an=A.an}
+}
+function pzEnter(area){
   if(PZ.on)return;
+  area=area==='lagoa'?'lagoa':'praca';
   try{fmStop()}catch(e){}
   if(!S.g){pzMsg('Escolha seu personagem primeiro.');return}
   try{hideQM();closeMenu();if(mode)setMode(null);setSeed(null);document.getElementById('shop').hidden=true;var md=document.getElementById('modal');if(md)md.hidden=true}catch(e){}
@@ -12352,13 +12952,14 @@ function pzEnter(){
   HA=false;PA=false;target=null;pending=null;ppath=null;ppathFor=null;
   PZ.fx=S.px;PZ.fy=S.py;
   PZ.old={W:W,H:H,cx:camF.x,cz:camF.z,Z:Z,Zt:Zt,ta:tgtAng,ph:panHold,sp:sun.position.clone(),st:sun.target.position.clone(),sc:[sc.left,sc.right,sc.top,sc.bottom]};
-  W=PW;H=PH;pzBuild();PZ.g.visible=true;
+  pzArea(area);W=PW;H=PH;PZ.g.visible=true;
   sun.position.set(PW/2+6,14,PH/2+3);sun.target.position.set(PW/2,0,PH/2);sc.left=-21;sc.right=21;sc.top=21;sc.bottom=-21;sc.updateProjectionMatrix();
   S.px=PW/2+(Math.random()-.5)*2;S.py=PH-2.4;PGY=0;VX.lx=null;PZ.path=null;PZ.wsit=null;PZ.sent={};
   camF.x=S.px;camF.z=S.py;panHold=false;RECENTER=true;Zt=.55;
-  PZ.on=true;document.body.classList.add('inplaza');
+  PZ.on=true;document.body.classList.add('inplaza');document.body.classList.toggle('inlagoa',area==='lagoa');FSH.st='idle';FSH.pend=null;
   PZ.me={el:pzNewEl(true),bub:null,bubUntil:0,h2:0};PZ.me.el.firstChild.textContent=pzClean(S.fn||'Você',14)||'Você';
-  pzNpcInit();pzHideFarm();pzClima(true);PZ.mode='conn';pzCount();pzChatApply();pzChatRender();pzLog('sys',null,'Você entrou na praça. Digite /ajuda para ver os gestos.');
+  pzNpcInit();pzHideFarm();pzClima(true);PZ.mode='conn';pzCount();pzChatApply();pzChatRender();pzLog('sys',null,area==='lagoa'?'Você chegou à lagoa. Fale com o Mestre Zeca e toque na água para pescar.':'Você entrou na praça. Digite /ajuda para ver os gestos.');
+  MPT.room=area==='lagoa'?'lagoa':'praca';
   mpPres(pzIdent());
   mpOpen(function(m){
     PZ.mode=m;if(!PZ.on)return;
@@ -12369,7 +12970,8 @@ function pzEnter(){
 }
 function pzLeave(){
   if(!PZ.on)return;
-  SIT=null;PZ.on=false;document.body.classList.remove('inplaza');try{pzNpcFree()}catch(e){}pzClima(false);try{document.getElementById('pzin').blur()}catch(e){}
+  try{if(PZ.area==='lagoa'&&FSH.rod){FSH.st='idle';FSH.pend=null;FSH.rod.visible=FSH.line.visible=FSH.bob.visible=false;document.getElementById('fsh').hidden=true;document.body.classList.remove('fishing')}}catch(e){}
+  SIT=null;PZ.on=false;document.body.classList.remove('inplaza');document.body.classList.remove('inlagoa');try{pzNpcFree()}catch(e){}pzClima(false);try{document.getElementById('pzin').blur()}catch(e){}
   mpPres({pz:0});mpClose();
   var i=MPT.subs.indexOf(PZ.sub);if(i>-1)MPT.subs.splice(i,1);PZ.sub=null;
   Object.keys(PZ.av).forEach(pzRemoveAv);
@@ -12388,6 +12990,7 @@ function plazaFrame(ts){
   if(PZ.dirty){PZ.dirty=false;pzSyncPeers()}
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];a.t+=dt;pzAvFrame(a,ts,dt)});
   Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});
+  if(PZ.area==='lagoa'){try{fshStep(ts,dt);fshFrame(ts,dt)}catch(e){reportErr(e)}}
   try{windStep(ts,dt)}catch(e){}
   try{pzFx(ts)}catch(e){}
   camStep(dt,PZ.moving);
@@ -12426,7 +13029,9 @@ function pzLog(k,n,t){
   if(PZCH.min&&k==='msg'){PZCH.un++;pzChatBadge()}
 }
 (function(){
-  document.getElementById('plzbtn').onclick=function(e){e.stopPropagation();pzEnter()};
+  document.getElementById('plzbtn').onclick=function(e){e.stopPropagation();pzEnter('praca')};
+  document.getElementById('lgbtn').onclick=function(e){e.stopPropagation();if(!SV.on){say('A pesca precisa da sua conta online.');return}pzEnter('lagoa')};
+  document.getElementById('lgbar').onclick=function(e){e.stopPropagation();fshBucket()};
   document.getElementById('pzout').onclick=function(e){e.stopPropagation();pzLeave()};
   var c=document.getElementById('pzc'),inp=document.getElementById('pzin'),f=document.getElementById('pzf');
   document.getElementById('pzcmin').onclick=function(){PZCH.min=true;try{inp.blur()}catch(e){}pzChatApply();pzChatSave()};
@@ -12681,6 +13286,11 @@ function pfView(o){
     var fav=(Array.isArray(j.fav)?j.fav:[]).slice(0,5),fh='';
     fav.forEach(function(k){var e=E.filter(function(z){return z.a.k===k})[0];if(e){var t=e.r-1;fh+='<div class="fvs" style="cursor:default">'+badgeH(t,e.a.ic,52,false)+'<small>'+esc(e.a.names[t])+'</small></div>'}});
     h+='<div class="pfh pfc">⭐ Insígnias em destaque</div>'+(fh?'<div class="fvg">'+fh+'</div>':'<div class="frempty">Nenhuma insígnia em destaque.</div>');
+    if(j.fish){var fi=j.fish,bs=fi.best;
+      h+='<div class="pfh pfc">🎣 Pesca · nível '+fi.lvl+'</div>';
+      if(bs)h+='<div class="ftro"><div class="ftf">'+fishSvg2(bs,110)+'</div><div><b>'+esc(bs.n)+'</b><span>'+fmtCm(bs.l)+' · '+fmtKg(bs.w)+'</span><small>🏆 Maior peixe · '+NF(fi.n)+' pescados</small></div></div>';
+      else h+='<div class="frempty">'+NF(fi.n)+' peixes pescados.</div>';
+    }
     var btns=[];if(back)btns.push({t:'Voltar',f:function(){frOpen('l')}});
     showModal('',h,btns);document.getElementById('modal').classList.add('w');
   });

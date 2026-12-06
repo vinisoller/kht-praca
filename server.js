@@ -5,7 +5,7 @@ const http = require('http');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8787;
-const MAX_ROOM = +process.env.MAX_ROOM || 40;     // jogadores por praça
+const MAX_ROOM = +process.env.MAX_ROOM || 40;     // jogadores por praça ou lagoa
 const MAX_FARM = +process.env.MAX_FARM || 8;      // jogadores numa fazenda (dono + visitas)
 const MAX_MSG = 4096;                               // bytes por mensagem
 const TICK_MS = 100;                                // envio agrupado (10x por segundo)
@@ -42,6 +42,11 @@ function sanitize(p) {
   if ('fm' in p) o.fm = p.fm === 1 ? 1 : 0;   /* presença dentro de uma fazenda (dono ou visita) */
   if ('ow' in p) o.ow = p.ow === 1 ? 1 : 0;   /* é o dono da fazenda */
   if ('v' in p) o.v = 1;
+  if ('ar' in p) o.ar = p.ar === 'lagoa' ? 'lagoa' : 'praca';   /* em que área o jogador está */
+  if (p.fs && typeof p.fs === 'object') {   /* linha de pesca: onde está a boia (s: 0 nada, 1 esperando, 2 fisgado) */
+    const fx = num(p.fs.x, 0, 100), fy = num(p.fs.y, 0, 100), fsv = num(p.fs.s, 0, 3);
+    if (fx !== null && fy !== null && fsv !== null) o.fs = { x: Math.round(fx * 10) / 10, y: Math.round(fy * 10) / 10, s: Math.round(fsv) };
+  }
   if ('n' in p) o.n = clean(p.n, 14).replace(BAD_RE, '***') || 'Visitante';
   if ('g' in p) o.g = p.g === 'm' ? 'm' : 'f';
   if ('rv' in p) { const r = num(p.rv, 0, 2000000000); if (r !== null) o.rv = Math.round(r); }   /* contador de "o dono salvou a fazenda" */
@@ -79,10 +84,10 @@ wss.on('connection', (ws) => {
     let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'hello' && !ws.room) {
-      /* 'praca' ou 'f-<id do dono>' (fazenda de um jogador) */
-      const name = /^(praca|f-[0-9a-f-]{36})$/.test(m.room) ? m.room : 'praca';
+      /* 'praca', 'lagoa' ou 'f-<id do dono>' (fazenda de um jogador) */
+      const name = /^(praca|lagoa|f-[0-9a-f-]{36})$/.test(m.room) ? m.room : 'praca';
       const r = room(name);
-      if (r.clients.size >= (name === 'praca' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
+      if (r.clients.size >= (name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
       ws.room = name; r.clients.add(ws);
       Object.assign(ws.pres, sanitize(m.p));
       const snap = {};
