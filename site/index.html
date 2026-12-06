@@ -1588,6 +1588,19 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
   #mkgrid .mkpg{margin-top:auto;padding-top:6px}
   #mkroot .mkbody>.mkpg{margin-top:auto;padding-top:6px}
 }
+
+/* ===== Janelas padronizadas (680×500 escaladas, como as missões de pesca) e setas no lugar da barra de rolagem ===== */
+#modal.gw:not(.fzw):not(.mkw):not(.m2) .mbox{position:absolute;left:50%;top:50%;width:var(--gww,680px);height:var(--gwh,500px);max-width:none;max-height:none;overflow:hidden!important;transform:translate(-50%,-50%) scale(var(--gws,1));transform-origin:center center;display:flex;flex-direction:column;padding:12px!important;box-sizing:border-box}
+#modal.gw:not(.fzw):not(.mkw):not(.m2) .mbox::after{display:none!important}
+#modal.gw:not(.fzw):not(.mkw):not(.m2) .mhead{flex:none}
+#modal.gw:not(.fzw):not(.mkw):not(.m2) #mb{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
+#modal.gw:not(.fzw):not(.mkw):not(.m2) #mbtns{flex:none}
+#modal #mb,#shop #items,#menu #seeds,#shop .shs,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf,.sah{scrollbar-width:none!important}
+#modal #mb::-webkit-scrollbar,#shop #items::-webkit-scrollbar,#menu #seeds::-webkit-scrollbar,#shop .shs::-webkit-scrollbar,#pzlog::-webkit-scrollbar,.fzlist::-webkit-scrollbar,.fbl::-webkit-scrollbar,#mkroot .mkbody::-webkit-scrollbar,.mkl2>#mkdet::-webkit-scrollbar,.mkfil::-webkit-scrollbar,.mknf::-webkit-scrollbar,.sah::-webkit-scrollbar{display:none!important}
+.sa-pad{padding-right:34px!important;box-sizing:border-box}
+.sar{position:fixed;z-index:7;width:28px;height:34px;border-radius:11px;border:3px solid #2e1b0e;background:linear-gradient(#b27a45,#95602f);color:#fbf4e1;font:800 15px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 2px 0 #2e1b0e;padding:0;line-height:1;display:none;touch-action:manipulation}
+.sar.mo{z-index:10}
+.sar[disabled]{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -9823,7 +9836,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
- {v:109,d:'06/12/2026',t:['Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
+ {v:110,d:'06/12/2026',t:['Janelas padronizadas: todos os menus agora têm o mesmo tamanho das missões de pesca (ajustado à tela) e, no lugar da barra de rolagem, aparecem setinhas ao lado para subir e descer.','Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
  {v:108,d:'06/12/2026',t:['Peixaria renovada: agora ela tem 3 níveis visuais em blocos (banca, casinha e mercado com roda d\'água), com toldo listrado, lanternas que brilham à noite, fumaça nas chaminés, bandeira ao vento, peixe pendurado, brilho no gelo e até um peixe pulando do barril. As animações seguem a opção Construções animadas.']},
  {v:107,d:'05/12/2026',t:['Lago de pesca ganhou 3 níveis: o lago cresce a cada melhoria (5×4, 6×5, 7×6), guarda 10, 20 e 30 peixes e fica mais bonito, com cachoeiras, cais, telhado e lanterna. Melhorar custa 6.500 Koins (nível 16) e 14.300 Koins (nível 24).','Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
@@ -10546,8 +10559,45 @@ function showModal(title,html,btns){
   var bx=document.getElementById('mbtns');bx.innerHTML='';
   var prim=false;btns.forEach(function(b){var el=document.createElement('button'),k='';if(b.f){k='act';if(/^(vender|remover|apagar|resetar|excluir|descartar|soltar tudo)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' dng';else if(prim||/^(cancelar|fechar|voltar|n[aã]o)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' sec';else prim=true}else k='link';el.className=k;el.textContent=b.t;el.onclick=function(){m.hidden=true;if(b.f)b.f()};bx.appendChild(el)});
   MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.onclick=function(e){if(e.target===m)m.hidden=true};
-  m.hidden=false;
+  m.classList.add('gw');m.hidden=false;Promise.resolve().then(gwFit);
 }
+/* ===== janelas padronizadas + setas de rolagem ===== */
+function gwFit(){
+  var m=document.getElementById('modal'),bx=m&&m.querySelector('.mbox');
+  if(!bx||m.hidden||!m.classList.contains('gw')||m.classList.contains('fzw')||m.classList.contains('mkw')||m.classList.contains('m2'))return;
+  var dw=680,dh=500,W=Math.max(300,Math.min(dw,innerWidth-16)),sc=Math.min(1.5,(innerHeight-16)/dh,(innerWidth-16)/W);
+  bx.style.setProperty('--gww',W+'px');bx.style.setProperty('--gwh',dh+'px');bx.style.setProperty('--gws',Math.max(.4,sc).toFixed(3));
+}
+var SAS='#modal #mb,#shop #items,#menu #seeds,#shop .shs,#pzlog,.fzlist,.fbl,#mkroot .mkbody,.mkl2>#mkdet,.mkfil,.mknf',SAM=new Map();
+function saStep(el,c){var v=c==='su'||c==='sd',k=v?el.clientHeight:el.clientWidth,d=(c==='su'||c==='sl'?-1:1)*Math.max(40,k*.85);try{el.scrollBy({top:v?d:0,left:v?0:d,behavior:'smooth'})}catch(e){if(v)el.scrollTop+=d;else el.scrollLeft+=d}}
+function saMake(el){
+  var o={el:el,b:{}},host=document.querySelector('main')||document.body,mo=!!el.closest('#modal');
+  [['su','▲','Subir'],['sd','▼','Descer'],['sl','◀','Para a esquerda'],['sr','▶','Para a direita']].forEach(function(a){
+    var x=document.createElement('button');x.type='button';x.className='sar '+a[0]+(mo?' mo':'');x.textContent=a[1];x.setAttribute('aria-label',a[2]);
+    x.onmousedown=function(e){e.preventDefault()};x.onclick=function(e){e.stopPropagation();saStep(el,a[0])};host.appendChild(x);o.b[a[0]]=x});
+  return o;
+}
+function saPlace(o,vo,ho){
+  var el=o.el,r=el.getBoundingClientRect(),b=o.b,rs=function(x,on){x.style.display=on?'block':'none'};
+  if(vo===undefined){vo=el.scrollHeight>el.clientHeight+2;ho=el.scrollWidth>el.clientWidth+2}
+  rs(b.su,vo);rs(b.sd,vo);rs(b.sl,ho);rs(b.sr,ho);
+  if(vo){b.su.style.left=b.sd.style.left=(r.right-31)+'px';b.su.style.top=(r.top+(el.id==='mb'?46:2))+'px';b.sd.style.top=(r.bottom-36)+'px';b.su.disabled=el.scrollTop<=1;b.sd.disabled=el.scrollTop+el.clientHeight>=el.scrollHeight-1}
+  if(ho){b.sl.style.left=(r.left+2)+'px';b.sr.style.left=(r.right-30)+'px';b.sl.style.top=b.sr.style.top=(r.top+r.height/2-17)+'px';b.sl.disabled=el.scrollLeft<=1;b.sr.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-1}
+}
+function saTick(){
+  var els=document.querySelectorAll(SAS),seen=new Set(),i;
+  for(i=0;i<els.length;i++){
+    var el=els[i],o=SAM.get(el),vis=el.getClientRects().length>0&&!el.closest('[hidden]'),vo=false,ho=false;seen.add(el);
+    if(vis){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
+    el.classList.toggle('sa-pad',vo);
+    if(!o){if(!vo&&!ho)continue;o=saMake(el);SAM.set(el,o)}
+    saPlace(o,vo,ho);
+  }
+  SAM.forEach(function(o,el){if(!seen.has(el)||!el.isConnected){for(var k in o.b)o.b[k].remove();SAM.delete(el)}});
+}
+setInterval(saTick,200);
+document.addEventListener('scroll',function(e){var o=SAM.get(e.target);if(o)saPlace(o)},true);
+addEventListener('resize',function(){gwFit();saTick()});
 function fmtTime(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return h?h+'h '+m+'min':(m?m+'min '+c+'s':c+'s')}
 var TIERS=[{n:'Bronze',b1:'#f0b27a',b2:'#a8642a',bc:'#7a431a'},{n:'Prata',b1:'#f7f9fb',b2:'#a9b3bd',bc:'#6f7983'},{n:'Ouro',b1:'#ffe27a',b2:'#e0a516',bc:'#9a6a08'},{n:'Diamante',b1:'#e0f8ff',b2:'#4cc3f0',bc:'#1b7fb0'},{n:'Rubi',b1:'#ffb3c1',b2:'#d62839',bc:'#8a1220'}];
 var ACHL=null,PTAB='p',AF='all',ACHB=null;
