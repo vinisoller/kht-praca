@@ -1242,9 +1242,9 @@ body.inplaza #pzout{display:block}
 .fzw .frod{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fzw .frod .frh{margin:0;flex:1;min-width:0}
 .fzw .frod .mqb{flex:none}
-.fzw .pdg{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4px;flex:none}
-.fzw .pds{min-height:92px;padding:4px 3px 6px}
-.fzw .pds.free{min-height:92px}
+.fzw .pdg{grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:0;flex:none}
+.fzw .pds{min-height:84px;padding:3px 3px 5px}
+.fzw .pds.free{min-height:84px}
 .fzw .pds svg{max-height:32px;width:auto}
 .fzw .pdl{display:flex;flex-direction:column;min-height:0;height:100%}
 .fzw .pdl .pfh{align-self:center;flex:none}
@@ -1295,6 +1295,8 @@ body.inlagoa #pztop{display:none!important}
 .fzcb{display:flex;gap:4px;margin-top:2px}
 .fzcb button{font:800 11px "Baloo 2",sans-serif;border:0;border-radius:8px;background:#5cb82e;color:#fff;padding:3px 7px;cursor:pointer;box-shadow:0 2px 0 #3d8a1c}
 .fzcb button[disabled]{background:#9aa58f;box-shadow:0 2px 0 #707a68;cursor:default}
+.fzc.lkc{padding:3px 3px 4px;gap:0}.fzc.lkc .fzci{height:24px;display:flex;align-items:center;justify-content:center}.fzc.lkc .fzcp{margin-top:1px}
+.fzc.lkc .fzcb{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;margin-top:3px}.fzc.lkc .fzcb button{min-width:0;padding:3px 0;font-size:11px;white-space:nowrap}
 @media (max-width:560px){.fzcb{flex-direction:column;width:100%}.fzcb button{padding:3px 1px;font-size:10px}.fzcp{padding:0 3px;font-size:10.5px}.fzc{padding:4px 2px 5px}.fzc b{font-size:11px}.fzc small{font-size:9.5px}.fzm1 h4{font-size:14px!important}.fzm2{flex-wrap:wrap}}
 
 /* ===== Pesca ===== */
@@ -1328,6 +1330,7 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .fbl{max-height:46vh;overflow:auto;padding-right:2px}
 .ffr .ff{border-radius:12px;width:54px;height:40px;background:#e6f6fb;border-color:#9fd3e2}
 .ffr .fa svg{width:100%;height:auto}
+.ffr .fa .fvx{margin:auto}.ffr .ff{overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0!important;box-sizing:border-box}
 .frod .frh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
 .frod .fre{font-size:30px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#e9dcc0;border:3px solid #b99a62}
 .frod .fre.t1{background:#d6f0ff;border-color:#7ab8dc}.frod .fre.t2{background:#e9e0ff;border-color:#9a86d8}.frod .fre.t3{background:#fff0c2;border-color:#e0a21c}
@@ -9935,6 +9938,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:114,d:'06/12/2026',t:['Lago de pesca: o balde agora cabe inteiro na janela, com os botões Soltar e Guardar dentro de cada card. Mestre Zeca: o peixe na lista de venda ficou centralizado no quadro.']},
  {v:113,d:'06/12/2026',t:['Peixes novos: os 10 peixes agora são em voxel, no estilo do jogo (Lambari, Acará, Tilápia, Bagre, Carpa, Traíra, Pacu, Tucunaré, Dourado e Pirarucu). Eles aparecem no Livro de peixes, no balde, nas missões e no perfil de pesca, e nadam (animados) na luta, no resultado da pesca, no perfil e no troféu.']},
  {v:112,d:'06/12/2026',t:['Perfil > Pesca: removidas as setas laterais; a tela continua rolando normalmente.']},
  {v:111,d:'06/12/2026',t:['Loja padronizada: todas as abas (inclusive Roupas) agora abrem na mesma janela, com os cartões completos (o botão fica dentro do cartão) e a troca de página por setas no mesmo estilo dos outros menus. Os cartões de roupas ganharam o mesmo visual das outras abas. Na Coleção as setas laterais não aparecem mais ao rolar.']},
@@ -13346,7 +13350,7 @@ function fshUse(id){
 }
 function fshFishRow(f,sell,xb){
   var s=FSH.sp[f.s]||{n:'Peixe'};
-  return '<div class="frr ffr"><div class="fa ff">'+fishSvg(f.s,44)+'</div><div class="fi"><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="mqp">🪙 '+NF(f.v)+'</span>'+(sell?'<button data-sell="'+f.u+'">Vender</button>':'')+(xb||'')+'</div>';
+  return '<div class="frr ffr"><div class="fa ff">'+fishSvg(f.s,38)+'</div><div class="fi"><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="mqp">🪙 '+NF(f.v)+'</span>'+(sell?'<button data-sell="'+f.u+'">Vender</button>':'')+(xb||'')+'</div>';
 }
 function fshSell(){
   var N=LGNPC.zeca,d=FSH.d||{},b=(d.bucket||[]).slice().sort(function(x,y){return y.v-x.v}),tot=b.reduce(function(s,f){return s+f.v},0),h=fshHead(N)+'<div class="pfh">🐟 Seus peixes</div>';
@@ -13399,9 +13403,9 @@ function fzFlank(key,pg,inner){
 function fzBindPg(redraw){
   document.querySelectorAll('#mb button[data-fzp]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-fzk');FZ.pg[k]=(FZ.pg[k]||0)+(+b.getAttribute('data-fzp'));redraw()}});
 }
-function fzFishCard(f,xb){
+function fzFishCard(f,xb,lk){
   var s=FSH.sp[f.s]||{n:'Peixe'};
-  return '<div class="fzc"><div class="fzci">'+fishSvg(f.s,44)+'</div><b>'+esc(s.n)+'</b><small>'+fmtCm(f.l)+'</small><small>'+fmtKg(f.w)+'</small><span class="fzcp">🪙 '+NF(f.v)+'</span><div class="fzcb">'+(xb||'')+'</div></div>';
+  return '<div class="fzc'+(lk?' lkc':'')+'"><div class="fzci">'+fishSvg(f.s,lk?38:44)+'</div><b>'+esc(s.n)+'</b>'+(lk?'<small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small>':'<small>'+fmtCm(f.l)+'</small><small>'+fmtKg(f.w)+'</small>')+'<span class="fzcp">🪙 '+NF(f.v)+'</span><div class="fzcb">'+(xb||'')+'</div></div>';
 }
 function fzFish(){return ((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v})}
 
@@ -13505,7 +13509,7 @@ function pondShow(d){
   h+='<div class="pfh">🪣 Seu balde · '+b.length+'/'+FSH.cap+'</div>';
   if(b.length){
     var pg=fzPg('pb',b.length,10);
-    h+=fzFlank('pb',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join('')+'</div>')+'<div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
+    h+=fzFlank('pb',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>',1)}).join('')+'</div>')+'<div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
   }else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
   h+='</div>';
   fzShow(h,700,innerWidth<560?820:730,1);
