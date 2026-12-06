@@ -508,11 +508,7 @@ img.pvi{vertical-align:middle;image-rendering:auto}
 /* --- moldura das janelas --- */
 .mbox,#shop{border:6px solid var(--wd)!important;box-shadow:inset 0 0 0 2px rgba(255,220,150,.45),inset 0 3px 0 rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.5)!important}
 .mbox{position:relative}
-.mbox::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
- background:radial-gradient(circle,#f0d48a 0 2px,#5a3a1a 2.5px 4px,transparent 4.5px) 4px 4px/12px 12px no-repeat,
- radial-gradient(circle,#f0d48a 0 2px,#5a3a1a 2.5px 4px,transparent 4.5px) right 4px top 4px/12px 12px no-repeat,
- radial-gradient(circle,#f0d48a 0 2px,#5a3a1a 2.5px 4px,transparent 4.5px) left 4px bottom 4px/12px 12px no-repeat,
- radial-gradient(circle,#f0d48a 0 2px,#5a3a1a 2.5px 4px,transparent 4.5px) right 4px bottom 4px/12px 12px no-repeat}
+.mbox::after{content:none}
 .mbox{padding:14px 12px 12px!important}
 #mb{background:none!important;padding:0!important;border-radius:0!important}
 #mx,#shopclose{background:linear-gradient(#fffaea,#f1dba5)!important;border:3px solid var(--wd)!important;box-shadow:inset 0 0 0 2px var(--wg),0 2px 0 #3b2510!important;color:var(--ink2)!important}
@@ -9827,6 +9823,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:109,d:'06/12/2026',t:['Visual: removidos os pregos (bolinhas) dos cantos das janelas e menus.']},
  {v:108,d:'06/12/2026',t:['Peixaria renovada: agora ela tem 3 níveis visuais em blocos (banca, casinha e mercado com roda d\'água), com toldo listrado, lanternas que brilham à noite, fumaça nas chaminés, bandeira ao vento, peixe pendurado, brilho no gelo e até um peixe pulando do barril. As animações seguem a opção Construções animadas.']},
  {v:107,d:'05/12/2026',t:['Lago de pesca ganhou 3 níveis: o lago cresce a cada melhoria (5×4, 6×5, 7×6), guarda 10, 20 e 30 peixes e fica mais bonito, com cachoeiras, cais, telhado e lanterna. Melhorar custa 6.500 Koins (nível 16) e 14.300 Koins (nível 24).','Mini-game de pesca: as lutas ficaram mais longas e cada peixe luta do seu jeito: o lambari é nervoso, o bagre é pesado, a traíra dá arrancadas e todos se cansam de vez em quando.','Corrigido: o nível da conta não volta mais ao 1 ao pescar. A janela do Lago de pesca ajusta a altura ao conteúdo e os cards do balde nunca ficam cortados.','Pesca: o Mestre Zeca agora tem abas (Missões, Varas e Peixes), com setas para passar as páginas e janelas de tamanho fixo em qualquer tela','Balde sem barra de rolagem, com setas para passar as páginas','Lagoa: o contador de jogadores (ex.: 2/40) fica embaixo, à direita','Mini game da pesca: a barra não muda mais de tamanho','Lago de pesca virou uma construção (nível 10, 5×4) com visual próprio; o laguinho inicial voltou a ser só decoração','Missões do Mestre Zeca: 3 por página. Balde: 10 peixes por página, 5 por linha','Cartão do jogador: só Perfil e Pesca. Conquistas, Insígnias e Coleção ficam no botão 🏆']},
  {v:106,d:'05/12/2026',t:['Pesca: nova lagoa online (botão 🎣 no topo) com o Mestre Zeca, que entrega a primeira vara, ensina e passa missões. Mini game de pesca com barra e tensão da linha, 10 peixes com tamanho e peso reais, nível de pesca, 3 varas à venda, balde, troféu do maior peixe e aba Pesca no perfil','Lago da fazenda: toque nele para soltar até 10 peixes do balde; cada peixe solta ovas de tempos em tempos. Dá para guardar os peixes no galpão e vendê-los no Mercado','Peixaria (nível 14): nova oficina com 16 receitas de pratos de peixe, sushi e caviar']},
