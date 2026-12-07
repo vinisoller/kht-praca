@@ -1777,6 +1777,9 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .fvu{position:absolute;top:3px;right:3px;background:#f5a623;color:#3b2a14;border-radius:999px;font-style:normal;font-size:9.5px;font-weight:800;padding:0 6px}
 .fpe{background:#f3e6c8;border:2px dashed #c9a66b;border-radius:12px;padding:20px;text-align:center;color:#3b2a14}
 #modal.pn #mbtns{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.frc2 b{white-space:nowrap;font-size:20px;letter-spacing:1px}
+.frc2 .srst,.frad .srst{flex:none;width:auto;white-space:nowrap;padding:6px 14px}
+.frad input.nm{flex:1 1 auto;width:auto;min-width:0;height:auto}
 
 #modal.fzw.pn #mb{overflow-x:hidden;overflow-y:auto}
 /* lago de pesca (v268) */
@@ -14807,10 +14810,10 @@ function frRender(){
   var frH=300,TB=[['l','Amigos'],['p','Pedidos'+(inN?' ('+inN+')':'')],['a','Adicionar']];
   h+='<div class="frh"><div class="fri">👥</div><b>Amigos</b><div class="tabs stabs">'+TB.map(function(t){return '<button class="tab'+(FR.tab===t[0]?' on':'')+'" data-ft="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   if(FR.tab==='a'){
-    frH=300;
+    frH=310;
     h+='<div class="frg"><div class="frp2"><div class="frt">Seu código de amigo</div><div class="frc2"><b>'+esc(FR.code||'…')+'</b><button class="srst" id="frcopy">Copiar</button></div><small>Passe este código para quem você quer como amigo.</small></div>'
      +'<div class="frp2"><div class="frt">Adicionar por código</div><div class="frad"><input class="nm" id="frin" maxlength="10" placeholder="KHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="srst" id="frsend">Enviar pedido</button></div><small>O pedido aparece para a pessoa na aba Pedidos.</small><div id="frmsg"></div></div></div>'
-     +'<div class="frtip">ℹ️ Dica: na <b>Praça</b>, toque em um jogador para adicionar como amigo.</div>';
+     ;
   }else if(FR.tab==='p'){
     var ins=FR.list.filter(function(f){return f.st==='in'});
     frH=ins.length?190+ins.length*66:358;
