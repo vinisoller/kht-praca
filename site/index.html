@@ -1777,6 +1777,23 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .fvu{position:absolute;top:3px;right:3px;background:#f5a623;color:#3b2a14;border-radius:999px;font-style:normal;font-size:9.5px;font-weight:800;padding:0 6px}
 .fpe{background:#f3e6c8;border:2px dashed #c9a66b;border-radius:12px;padding:20px;text-align:center;color:#3b2a14}
 #modal.pn #mbtns{display:flex;gap:10px;justify-content:center;margin-top:10px}
+
+.edt{background:#6e4626;border:2px solid #4a2c14;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.edr{display:flex;align-items:center;gap:12px;color:#fff3c4}
+.edr #ebk{background:#fdf3dc!important;color:#3b2a14!important;border:2px solid #e8d4a2!important;box-shadow:none!important;width:auto;flex:none;padding:5px 12px;font-size:13px;margin:0}
+.edr b{font-size:20px;font-weight:800;flex:none}
+.edi{width:46px;height:46px;border-radius:50%;background:#fdf3dc;border:3px solid #e8d4a2;display:grid;place-items:center;font-size:24px;flex:none}
+.ebb{flex:1;height:12px;border-radius:7px;background:#4a2c14;overflow:hidden}.ebb i{display:block;height:100%;background:#f5a623}
+.ebt{font-size:12px;font-weight:800;color:#ffe9b0;white-space:nowrap}
+.edr2{display:flex;align-items:center;gap:8px;margin-top:8px;background:#4f3019;border-radius:10px;padding:6px 10px;flex-wrap:wrap}
+.edl{font-size:12px;font-weight:800;color:#fff3c4}
+.ech{background:#fdf3dc;color:#3b2a14;border-radius:999px;font-size:12px;font-weight:800;padding:2px 10px}
+.edk{margin-left:auto;color:#ffe9b0;font-weight:800;font-size:13px}
+.edr2 #epc{margin-left:auto;width:auto;padding:4px 14px;font-size:13px;min-height:0}
+#modal.pn #mb .eg7{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#modal.pn #mb .eg7 .ec{flex-direction:column;justify-content:center;min-height:68px;padding:6px 2px;position:relative;font-weight:800;text-align:center}
+#modal.pn #mb .eg7 .ec.lk{background:#f3e6c8!important;border:2px dashed #c9a66b!important}
+#modal.pn #mb .eg7 .ec .ev{position:absolute;top:2px;right:5px;color:#3fb24f;text-decoration:none;font-size:12px}
 .frc2 b{white-space:nowrap;font-size:20px;letter-spacing:1px}
 .frc2 .srst,.frad .srst{flex:none;width:auto;white-space:nowrap;padding:6px 14px}
 .frad input.nm{flex:1 1 auto;width:auto;min-width:0;height:auto}
@@ -10177,6 +10194,7 @@ function encPend(){
   var P=encPages(),T=encTotals(P),n=0;P.forEach(function(p){if(p.done&&!p.claimed)n++});
   ENCMS.forEach(function(m){if(T.pct>=m[0]&&!(S.enc&&S.enc.ms&&S.enc.ms[m[0]]))n++});return n;
 }
+function encDetH(){var pg=encPages().filter(function(p){return p.id===EPG})[0],n=pg?pg.list.length:21,r;if(pg&&pg.id==='animais'){var n1=pg.list.filter(function(x){return x.k.indexOf('n:')===0}).length;r=Math.ceil(n1/7)+Math.ceil((n-n1)/7);return Math.min(780,330+r*76)}r=Math.ceil(n/7);return Math.min(780,262+r*76)}
 function encHTML(){
   colSync();var P=encPages(),T=encTotals(P),h='<div class="enc2">';S.enc=S.enc||{pg:{},ms:{}};
   var pg=EPG&&P.filter(function(p){return p.id===EPG})[0];
@@ -10186,11 +10204,10 @@ function encHTML(){
     if(rw.xp)tl.push({e:'⭐',l:'XP',v:NF(rw.xp)});
     (rw.items||[]).forEach(function(it){var Q=PROD[it[0].slice(2)];tl.push({e:Q.e,l:Q.n,v:'×'+it[1]})});
     ACHB=[pg.have/pg.list.length,pg.have+' / '+pg.list.length+' registrados',pg.done&&!pg.claimed];
-    h+='<div class="ehd"><button class="act" id="ebk">‹ Coleção</button>';
-    h+=ic2({ic:'<span>'+pg.e+'</span>',name:pg.t,tags:[pg.have+'/'+pg.list.length,Math.floor(pg.have/pg.list.length*100)+'%'].concat(pg.claimed?['✅ Resgatada']:[]),bar:1,cols:Math.min(4,tl.length)||1,tiles:tl,
-      extra:pg.claimed?'<div class="ic2s">✅ Recompensa da página já resgatada</div>':'<button class="act ic2sell" id="epc"'+(pg.done?'':' disabled')+'>'+(pg.done?'🎁 Resgatar recompensa':'🔒 Complete a página para resgatar')+'</button>'});
-    h+='</div>';
-    function grid(L){var g='<div class="eg eg4">';L.forEach(function(x){var ok=colHas(x.k);g+='<div class="ec'+(ok?'':' lk')+'"><div class="ei">'+x.h()+'</div>'+(ok?'<span>'+esc(x.n)+'</span>':'<span>???</span>')+(ok?'<u class="ev">✓</u>':'')+'</div>'});return g+'</div>'}
+    var pc=Math.round(pg.have/pg.list.length*100),chips=tl.map(function(x){return '<span class="ech">'+x.e+' '+(x.l==='Koins'?x.v:x.l==='XP'?x.v+' XP':x.l+' '+x.v)+'</span>'}).join('');
+    h+='<div class="edt"><div class="edr"><button class="act" id="ebk">‹ Coleção</button><span class="edi">'+pg.e+'</span><b>'+pg.t+'</b><div class="ebb"><i style="width:'+pc+'%"></i></div><span class="ebt">'+pg.have+' / '+pg.list.length+' registrados</span></div>'
+     +'<div class="edr2"><span class="edl">Ao completar:</span>'+chips+(pg.claimed?'<span class="edk">✅ Resgatada</span>':'<button class="act" id="epc"'+(pg.done?'':' disabled')+'>'+(pg.done?'🎁 Resgatar':'🔒 Resgatar')+'</button>')+'</div></div>';
+    function grid(L){var g='<div class="eg eg7">';L.forEach(function(x){var ok=colHas(x.k);g+='<div class="ec'+(ok?'':' lk')+'"><div class="ei">'+x.h()+'</div>'+(ok?'<span>'+esc(x.n)+'</span>':'<span>???</span>')+(ok?'<u class="ev">✓</u>':'')+'</div>'});return g+'</div>'}
     if(pg.id==='animais'){
       var A1=pg.list.filter(function(x){return x.k.indexOf('n:')===0}),A2=pg.list.filter(function(x){return x.k.indexOf('a:')===0});
       var c1=A1.filter(function(x){return colHas(x.k)}).length,c2=A2.filter(function(x){return colHas(x.k)}).length;
@@ -11188,7 +11205,7 @@ function openStats(tab){
     h+='</div></div></div>';
   }
   achTipHide();showModal('',h,[]);if(ACHB){ic2Bar(ACHB[0],ACHB[1],ACHB[2]);ACHB=null}
-  var m=document.getElementById('modal');m.classList.add('w');if(PTAB==='c'||PTAB==='i')m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x'+(PTAB==='p'?504:PTAB==='f'?540:PTAB==='e'?(EPG?470:880):736))
+  var m=document.getElementById('modal');m.classList.add('w');if(PTAB==='c'||PTAB==='i')m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x'+(PTAB==='p'?504:PTAB==='f'?540:PTAB==='e'?(EPG?encDetH():880):736))
   document.querySelectorAll('#mb .tab[data-t]').forEach(function(b){b.onclick=function(){openStats(b.getAttribute('data-t'))}});
   document.querySelectorAll('#mb .tab[data-f]').forEach(function(b){b.onclick=function(){AF=b.getAttribute('data-f');openStats('c')}});
   document.querySelectorAll('#mb .tab[data-ac]').forEach(function(b){b.onclick=function(){AC=b.getAttribute('data-ac');openStats('c')}});
