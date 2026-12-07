@@ -8929,7 +8929,7 @@ function wsBind(d){
 function wsDialog(d,keep){
   d.jobs=d.jobs||[];var O=DECO[d.id],doneN=d.jobs.filter(jobDone).length,full=d.jobs.length>=wsMax(d),mb=document.getElementById('mb'),sc=keep?mb.scrollTop:0;
   var h2='<div class="wsd"><div class="wsh"><div class="wsi">'+pvimg(d.id,O.e,38)+'</div><b>'+O.n+'</b></div><div id="wsSlots">'+wsSlotsHTML(d)+'</div><div id="wsB">'+wsBody(d)+'</div></div>';
-  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x572');mb.scrollTop=sc;
+  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x676');mb.scrollTop=sc;
   wsBind(d);
   var sl=document.getElementById('wsSlots');if(sl)sl.onclick=function(e){var t=e.target.closest&&e.target.closest('.t.ok');if(t){if(SV.on){collectJobs(d,function(){wsDialog(d,true)})}else{collectJobs(d);wsDialog(d,true)}}};
   var my=MID;clearInterval(infoT);
@@ -9941,7 +9941,7 @@ function openDaily(after){
   else h+='<div class="dnote">✅ Check-in de hoje feito! Volte amanhã para o dia '+Math.min(dn+1,dim)+(dn>=dim?' (o próximo mês começa com novo calendário)':'')+'.</div>';
   h+='<div class="ckinfo">Os prêmios melhoram a cada semana do mês. Nos dias 7, 14, 21 e 28 você ganha uma <b>roupa</b>. Dias perdidos não podem ser resgatados depois.</div>';
   h+='<div class="ckleg"><span><i class="g"></i>Resgatado</span><span><i class="l"></i>Perdido</span><span><i class="n"></i>A resgatar</span><span><i class="c"></i>Dia de roupa</span></div></div></div>';
-  showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','880x424');bindQT();
+  showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','880x472');bindQT();
   document.querySelectorAll('#mb .ckc').forEach(function(b){b.onclick=function(){CKSEL=+b.getAttribute('data-d');openDaily()}});
   var a=document.getElementById('dgo');if(a)a.onclick=function(){claimDaily()};
 }
@@ -10922,6 +10922,7 @@ function saMake(el){
 function saCalc(el){
   var vo=false,ho=false;
   if(el.getClientRects().length>0&&!el.closest('[hidden]')){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
+  if(el.id==='mb'&&el.closest('#modal.pn')){vo=false;ho=false}
   if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf'))){vo=false;ho=false}
   return [vo,ho];
 }
@@ -11094,7 +11095,7 @@ function openStats(tab){
     h+='</div></div></div>';
   }
   achTipHide();showModal('',h,[]);if(ACHB){ic2Bar(ACHB[0],ACHB[1],ACHB[2]);ACHB=null}
-  var m=document.getElementById('modal');m.classList.add('w');if(PTAB==='c'||PTAB==='i')m.classList.add('ww');if(PTAB==='p'||PTAB==='f'){m.classList.add('pn');m.setAttribute('data-gw','880x'+(PTAB==='p'?488:520))}
+  var m=document.getElementById('modal');m.classList.add('w');if(PTAB==='c'||PTAB==='i')m.classList.add('ww');if(PTAB==='p'||PTAB==='f'){m.classList.add('pn');m.setAttribute('data-gw','880x'+(PTAB==='p'?504:540))}
   document.querySelectorAll('#mb .tab[data-t]').forEach(function(b){b.onclick=function(){openStats(b.getAttribute('data-t'))}});
   document.querySelectorAll('#mb .tab[data-f]').forEach(function(b){b.onclick=function(){AF=b.getAttribute('data-f');openStats('c')}});
   document.querySelectorAll('#mb .tab[data-ac]').forEach(function(b){b.onclick=function(){AC=b.getAttribute('data-ac');openStats('c')}});
