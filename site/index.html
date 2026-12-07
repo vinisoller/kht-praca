@@ -2518,7 +2518,7 @@ var SV={on:!!(window.KHT&&KHT.on&&KHT.fm&&KHT.fm.on&&!VISIT),q:Promise.resolve()
 SV.uuid=function(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})};
 SV.T=function(t){return t?KHT.fm.T(t):t};
 SV.later=function(){var n=Date.now();if(n-SV.lt>4000){SV.lt=n;say('Esta parte do jogo ainda está sendo levada para o servidor. Em breve!')}return false};
-SV.ERR={wait:'Volte daqui a pouco: você recusou essa missão agora há pouco.',notcur:'Essa missão da história ainda não está disponível.',stale:'As missões do dia mudaram. Fale com o NPC de novo.',nogal:'Você precisa do galpão para entregar itens.',notact:'Aceite a missão primeiro.',nomq:'Missão não encontrada.',coins:'Koins insuficientes.',lvl:'Seu nível ainda não permite isso.',busy:'Este canteiro já está ocupado.',crop:'Planta inválida.',noplot:'Canteiro não encontrado.',notready:'Ainda não está pronto.',empty:'Não há nada plantado aqui.',item:'Item inválido.',none:'Você não tem esse item.',nobld:'Construção não encontrada.',recipe:'Receita inválida.',full:'Todas as vagas estão ocupadas.',ingredients:'Faltam ingredientes no estoque.',fert:'Adubo inválido.',already:'Esta planta já foi adubada neste ciclo.',ready:'Esta planta já está pronta.',noplant:'Toque numa planta que esteja crescendo.',noanimal:'Animal não encontrado.',incomplete:'O pedido ainda está incompleto.',limit:'Limite de hoje atingido.',done:'Já entregue nesta semana.',noorder:'Pedido indisponível.',idx:'Pedido inválido.',net:'Sem conexão com o servidor. Tente de novo.',auth:'Sua sessão expirou. Entre de novo.'};
+SV.ERR={wait:'Volte daqui a pouco: você recusou essa missão agora há pouco.',notcur:'Essa missão da história ainda não está disponível.',stale:'As missões do dia mudaram. Fale com o NPC de novo.',nogal:'Você precisa do galpão para entregar itens.',notact:'Aceite a missão primeiro.',nomq:'Missão não encontrada.',coins:'Koins insuficientes.',lvl:'Seu nível ainda não permite isso.',busy:'Este canteiro já está ocupado.',crop:'Planta inválida.',noplot:'Canteiro não encontrado.',notready:'Ainda não está pronto.',empty:'Não há nada plantado aqui.',item:'Item inválido.',none:'Você não tem esse item.',nobld:'Construção não encontrada.',recipe:'Receita inválida.',full:'Todos os espaços estão ocupados.',ingredients:'Faltam ingredientes no estoque.',fert:'Adubo inválido.',already:'Esta planta já foi adubada neste ciclo.',ready:'Esta planta já está pronta.',noplant:'Toque numa planta que esteja crescendo.',noanimal:'Animal não encontrado.',incomplete:'O pedido ainda está incompleto.',limit:'Limite de hoje atingido.',done:'Já entregue nesta semana.',noorder:'Pedido indisponível.',idx:'Pedido inválido.',net:'Sem conexão com o servidor. Tente de novo.',auth:'Sua sessão expirou. Entre de novo.'};
 SV.ERR.rate='Muitas ações em pouco tempo. Espere alguns segundos.';
 SV.fatal=function(m){if(SV.dead)return;SV.dead=true;try{KHT.block=true}catch(e){}say(m);setTimeout(function(){location.reload()},2500)};
 SV.err=function(j){
@@ -3069,7 +3069,7 @@ SV.jobs=function(d,cb){
 };
 SV.produce=function(d,rid,quiet){
   var r=recOf(rid);d.jobs=d.jobs||[];
-  if(d.jobs.length>=wsMax(d)){say('Todas as vagas estão ocupadas.');return}
+  if(d.jobs.length>=wsMax(d)){say('Todos os espaços estão ocupados.');return}
   if(!recCan(r)){say('Faltam ingredientes no estoque.');return}
   var key='p'+d.x+','+d.y+rid;if(SV.bz[key])return;SV.bz[key]=1;
   SV.call('fm_produce',{p_req:SV.uuid(),p_x:d.x,p_y:d.y,p_rid:rid}).then(function(j){
@@ -8291,7 +8291,7 @@ function bldDialog(d){
   var lst=ids.map(function(id,i){var A=ANIMALS[id];return '<div class="ic2a"><span class="ai">'+pvimg(id,A.e,30)+'</span><b>'+A.n+' ×'+gs[id]+'</b><button data-r="'+i+'">Soltar</button><button class="dg" data-s="'+i+'">Vender +'+NF(Math.floor(A.cost/2))+'</button></div>'}).join('');
   var html=ic2({ic:pvimg(d.id,o.e,56),name:o.n,tags:['Nível '+lv+' de '+b.cap.length,'🐾 Abriga '+b.houses],bar:an.length?1:0,cols:3,tiles:[{e:'🐾',l:'Animais',v:an.length+'/'+cap},{e:'📈',l:'Rendimento',v:'+'+Math.round((b.mult[lv-1]-1)*100)+'%'},{e:'⏳',l:'Próximo produto',v:'<span id="ic2nx">—</span>'}],extra:lst});
   var btns=[];
-  if(lv<b.cap.length)btns.push({t:'⬆️ Evoluir: cabe '+b.cap[lv]+' · '+NF(b.upCost[lv-1])+' 🪙 · nível '+b.upLvl[lv-1],f:function(){upgradeBld(d)}});
+  if(lv<b.cap.length)btns.push({t:'⬆️ Evoluir: cabem '+b.cap[lv]+' '+b.houses+' · '+NF(b.upCost[lv-1])+' 🪙 · nível '+b.upLvl[lv-1],f:function(){upgradeBld(d)}});
   btns.push({t:'↻ Girar',f:function(){rotateObj(d);if(!SV.on)bldDialog(d)}});
   btns.push({t:'✋ Mover',f:function(){startMove(d)}});
   if(storable(d))btns.push({t:'📦 Guardar no galpão',f:function(){storeItem(d)}});
@@ -8548,7 +8548,7 @@ function recCan(r){var inv=S.inv||{};for(var k in r.in)if((inv[k]||0)<r.in[k])re
 function produce(d,rid,quiet){
   if(SV.on)return SV.produce(d,rid,quiet);
   var r=recOf(rid);d.jobs=d.jobs||[];
-  if(d.jobs.length>=wsMax(d)){say('Todas as vagas estão ocupadas.');return}
+  if(d.jobs.length>=wsMax(d)){say('Todos os espaços estão ocupados.');return}
   if(!recCan(r)){say('Faltam ingredientes no estoque.');return}
   for(var k in r.in)S.inv[k]-=r.in[k];
   d.jobs.push({r:rid,t:Date.now()});d.last=rid;save();sfx('plant');buzz(12);
@@ -9938,6 +9938,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:115,d:'06/12/2026',t:['Construções de animais: o texto da loja e do botão Evoluir agora diz exatamente quem cabe (ex.: chiqueiro "cabem 4 porcos", celeiro "vacas e ovelhas")']},
  {v:114,d:'06/12/2026',t:['Lago de pesca: o balde agora cabe inteiro na janela, com os botões Soltar e Guardar dentro de cada card. Mestre Zeca: o peixe na lista de venda ficou centralizado no quadro.']},
  {v:113,d:'06/12/2026',t:['Peixes novos: os 10 peixes agora são em voxel, no estilo do jogo (Lambari, Acará, Tilápia, Bagre, Carpa, Traíra, Pacu, Tucunaré, Dourado e Pirarucu). Eles aparecem no Livro de peixes, no balde, nas missões e no perfil de pesca, e nadam (animados) na luta, no resultado da pesca, no perfil e no troféu.']},
  {v:112,d:'06/12/2026',t:['Perfil > Pesca: removidas as setas laterais; a tela continua rolando normalmente.']},
@@ -10108,7 +10109,7 @@ var HELPT=[
   Object.keys(ANIMALS).forEach(function(k){var a=ANIMALS[k];h+='<tr><td>'+pvimg(k,a.e,26)+' '+a.n+'</td><td>'+a.prod+' '+a.pn+'</td><td>'+fmtDur(a.time)+'</td><td>'+a.lvl+'</td></tr>'});
   h+='</table><p><b>Moradias:</b> os animais podem viver soltos, mas rendem mais dentro da construção certa.</p><table class="htbl"><tr><th>Construção</th><th>Abriga</th><th>Cabem</th><th>Rende</th></tr>';
   Object.keys(BLD).forEach(function(k){var b=BLD[k];h+='<tr><td>'+pvimg(k,DECO[k].e,26)+' '+DECO[k].n+'</td><td>'+b.houses+'</td><td>'+b.cap.join('/')+'</td><td>+'+b.mult.map(function(m){return Math.round((m-1)*100)}).join('/')+'%</td></tr>'});
-  return h+'</table>'+hNote('Toque numa construção para ver quem mora nela e melhorar o nível (mais vagas e mais rendimento). A aparência muda a cada nível: o galinheiro, o chiqueiro e o celeiro ganham telhado, cercas, silo e outros detalhes. Na loja, os cartões de animais e construções mostram uma prévia de como o modelo fica no mapa.');
+  return h+'</table>'+hNote('Toque numa construção para ver quem mora nela e melhorar o nível (cabem mais animais e rende mais). A aparência muda a cada nível: o galinheiro, o chiqueiro e o celeiro ganham telhado, cercas, silo e outros detalhes. Na loja, os cartões de animais e construções mostram uma prévia de como o modelo fica no mapa.');
  }},
  {id:'barn',ic:'📦',t:'Galpão e estoque',f:function(){
   return '<p>O <b>Galpão</b> (nível '+hLv('galpao')+') guarda tudo o que você colhe e coleta.</p>'
@@ -10119,7 +10120,7 @@ var HELPT=[
   var h='<p>As oficinas transformam o estoque em produtos que valem muito mais. Você precisa de um galpão.</p><table class="htbl"><tr><th>Oficina</th><th>Nível</th><th>Receitas</th></tr>';
   ['moinho','padaria','queijaria','composteira','peixaria'].forEach(function(k){h+='<tr><td>'+pvimg(k,DECO[k].e,26)+' '+DECO[k].n+'</td><td>'+hLv(k)+'</td><td>'+REC.filter(function(r){return r.b===k}).length+'</td></tr>'});
   return h+'</table>'+hFlow(['🌽','⚙️','🌾','🥖','🍞'])
-  +hUl(['Toque na oficina e em <b>Produzir</b>. Escolha a receita: os ingredientes saem do estoque.','Cada oficina faz '+wsMax({})+' coisas ao mesmo tempo (as vagas).','Quando um item fica pronto aparece um balão: toque na oficina para coletar para o galpão e ganhar XP.','Uma oficina parada que já tem ingredientes para alguma receita mostra um balão <b>Zzz</b>: é o aviso de que dá para produzir.','As receitas que você consegue fazer agora aparecem primeiro.','Produtos podem virar ingredientes de outras receitas (a farinha vira pão, por exemplo).','Você pode ter mais de uma oficina do mesmo tipo, conforme o nível.']);
+  +hUl(['Toque na oficina e em <b>Produzir</b>. Escolha a receita: os ingredientes saem do estoque.','Cada oficina faz '+wsMax({})+' coisas ao mesmo tempo.','Quando um item fica pronto aparece um balão: toque na oficina para coletar para o galpão e ganhar XP.','Uma oficina parada que já tem ingredientes para alguma receita mostra um balão <b>Zzz</b>: é o aviso de que dá para produzir.','As receitas que você consegue fazer agora aparecem primeiro.','Produtos podem virar ingredientes de outras receitas (a farinha vira pão, por exemplo).','Você pode ter mais de uma oficina do mesmo tipo, conforme o nível.']);
  }},
  {id:'bees',ic:'🐝',t:'Apiário e mel',f:function(){
   return '<p>A <b>Colmeia</b> (nível '+hLv('colmeia')+') fica na aba Construções da loja. Ocupa 1 quadrado e produz <b>mel a cada '+fmtDur(HIVET)+'</b>.</p>'
@@ -11440,7 +11441,7 @@ function shopUI(){
   }else if(TAB==='constr'){
     Object.keys(BLD).forEach(function(k){
       var b=BLD[k],o=DECO[k],al=bldAllowed(k),have=bldCount(k),nxt=b.lims.filter(function(t){return t>L})[0];
-      card({n:o.n,e:pvimg(k,o.e),lock:al<1?b.lims[0]:0,lines:[o.w+'×'+o.h+' · cabe '+b.cap[0]+' (até '+b.cap[b.cap.length-1]+')','Abriga: '+b.houses,'Rende +'+Math.round((b.mult[0]-1)*100)+'%','Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:'')],pg:{lv:b.lims[0],pst:['Abriga: '+b.houses+' · vagas e rendimento','Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:'')],chips:['📐 '+o.w+'×'+o.h,'👥 '+b.cap[0]+(b.cap.length>1?'–'+b.cap[b.cap.length-1]:''),'📈 +'+Math.round((b.mult[0]-1)*100)+'%']},price:o.cost,off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick(k,o.n)}});
+      card({n:o.n,e:pvimg(k,o.e),lock:al<1?b.lims[0]:0,lines:[o.w+'×'+o.h+' · cabem '+b.cap[0]+' '+b.houses+' (até '+b.cap[b.cap.length-1]+')','Abriga: '+b.houses,'Rende +'+Math.round((b.mult[0]-1)*100)+'%','Possui '+have+'/'+al+(nxt?' · próximo: nível '+nxt:'')],pg:{lv:b.lims[0],pst:['Abriga: '+b.houses,'Possui '+have+'/'+al+(nxt?' · próx. nv '+nxt:'')],chips:['📐 '+o.w+'×'+o.h,'👥 '+b.cap[0]+(b.cap.length>1?'–'+b.cap[b.cap.length-1]:''),'📈 +'+Math.round((b.mult[0]-1)*100)+'%']},price:o.cost,off:have>=al,btn:have>=al?'Limite atingido':'Comprar',fn:function(){pick(k,o.n)}});
     });
     ['moinho','padaria','queijaria','composteira','peixaria'].forEach(function(k){
       var o=DECO[k],have=wsHave(k),al=wsAllowed(k),nxt=WSLIM[k].filter(function(l){return l>L})[0],first=!(S.hx&&S.hx[k]);
