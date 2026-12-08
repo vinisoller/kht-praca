@@ -10987,12 +10987,19 @@ function plotMore(p){
     {e:'⌛',l:'Tempo total',v:fmtEff(p.d||c.time)},
     {e:'📈',l:'Nível da planta',v:c.lvl},
     {e:'🛒',l:p.tree?'Custo da muda':'Custo da semente',v:NF(c.cost)}]});
-  showInfo(html,[{t:p.tree?'✋ Mover':'✋ Mover',f:function(){startMove(p)}},{t:p.tree?'🪓 Remover árvore':'🧹 Remover canteiro',f:function(){removePlot(p)}}]);
-  var bs=document.querySelectorAll('#mbtns .act');if(bs[1]){bs[0].classList.add('sec');bs[0].style.gridColumn='auto';bs[1].style.gridColumn='auto'}
+  showInfo(html,[{t:'✋ Mover',f:function(){startMove(p)}}].concat(p.tree?[]:[{t:'🌱 Remover planta',f:function(){clearPlant(p)}}]).concat([{t:p.tree?'🪓 Remover árvore':'🧹 Remover canteiro',f:function(){removePlot(p)}}]));
+  var mbt=document.getElementById('mbtns'),bs=document.querySelectorAll('#mbtns .act');if(mbt&&bs.length>1){mbt.style.gridTemplateColumns='repeat('+bs.length+',minmax(0,1fr))';mbt.style.gap='10px';[].forEach.call(bs,function(b){b.classList.add('sec');b.style.gridColumn='auto';b.style.minHeight='58px';b.style.padding='10px 8px';b.style.fontSize='15px';b.style.lineHeight='1.15'})}
   var tot=(p.d||c.time);
   ic2Tick(function(){var left=Math.max(0,Math.ceil(tot-(Date.now()-p.t)/1000));ic2Bar((Date.now()-p.t)/1000/tot,left>0?'⏳ Pronta em '+fmtDur(left):'✅ Pronta para colher!',left<=0)});
 }
 
+function clearPlant(p,ok){
+  if(!p||!p.c||p.tree)return;
+  if(!ok){showInfo(ic2({ic:cicon(p.c,48),name:'Remover planta?',tags:[crop(p.c).n,'Canteiro mantido'],extra:'<div class="ic2s">A planta é perdida. O canteiro continua no lugar.</div>'}),[{t:'🗑 Remover planta',f:function(){clearPlant(p,1)}}]);return}
+  var wipe=function(){p.c=null;p.t=0;p.b=0;p.d=0;p.pn=0;p.fz=0;p.re=0;actT=performance.now();sfx('plant');hud();say('Planta removida. O canteiro foi mantido.')};
+  if(SV.on){SV.act('fm_plot_clear',{p_x:p.x,p_y:p.y},function(){var q=plotAt(p.x,p.y);if(q&&q.c)wipe();else{hud();say('Planta removida. O canteiro foi mantido.')}})}
+  else{wipe();save()}
+}
 function startMove(p){setMode({type:'move',plot:p});say(p.tree?'Toque no novo lugar da árvore.':'Toque no novo lugar do canteiro.')}
 function removePlot(p,ok){if(p.c&&!p.tree&&!ok){showInfo(ic2({ic:cicon(p.c,48),name:'Remover canteiro?',tags:[crop(p.c).n,'Com planta'],extra:'<div class="ic2s">Ao remover, a planta é perdida.</div>'}),[{t:'🗑 Remover mesmo assim',f:function(){removePlot(p,1)}}]);return}
   if(SV.on)return SV.removePlot(p);
