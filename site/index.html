@@ -14792,7 +14792,7 @@ function visitTap(e){
 }
 var FR={list:[],code:'',ok:0,tab:'l',seen:{},conf:0,meT:0};
 function frOn(){return !!(window.KHT&&KHT.on&&KHT.rpc&&!VISIT)}
-function frShown(){var m=document.getElementById('modal');return !!m&&!m.hidden&&document.getElementById('mt').textContent==='👥 Amigos'}
+function frShown(){var m=document.getElementById('modal');return !!m&&!m.hidden&&/Amigos$/.test(document.getElementById('mt').textContent.trim())}
 function frBadge(){var n=FR.list.filter(function(f){return f.st==='in'}).length,b=document.getElementById('frbadge');if(b){b.hidden=!n;b.textContent=n}}
 function frLook(){try{return S.g?{g:S.g==='m'?'m':'f',hr:pHR(),eq:S.eq||{}}:null}catch(e){return null}}
 var FRMT=0;function frMeSoon(){if(!frOn())return;clearTimeout(FRMT);FRMT=setTimeout(function(){if(frOn())frMe()},3000)}
