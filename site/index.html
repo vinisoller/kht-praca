@@ -2838,6 +2838,12 @@ SV.rpc=function(fn,args){
   })}
   return go();
 };
+/* v272: ignora itens que esta versao do jogo ainda nao conhece (nao quebra a conta) */
+function invKnown(o){var r={};Object.keys(o||{}).forEach(function(k){var p=k.slice(0,2),id=k.slice(2);
+  if(p==='c:'&&typeof crop==='function'&&!crop(id))return;
+  if(p==='a:'&&!ANIMALS[id])return;
+  if(p==='p:'&&!PROD[id])return;
+  r[k]=o[k]});return r}
 SV.apply=function(j,par){
   var f=KHT.fm;
   if(j.rev!=null){
@@ -2847,7 +2853,7 @@ SV.apply=function(j,par){
   }
   if(j.coins!=null)S.coins=j.coins;
   if(j.xp!=null&&j.caught===undefined)S.xp=j.xp;   /* resposta da pesca (caught): xp é de pesca, não da conta */
-  if(j.inv)S.inv=j.inv;
+  if(j.inv)S.inv=invKnown(j.inv);
   if(j.pr)S.pr=j.pr;
   if(j.q&&j.q.list)S.q=j.q;
   if(j.wq&&j.wq.list)S.wq=j.wq;
@@ -2865,7 +2871,7 @@ SV.call=function(fn,args,par){
 };
 SV.plot=function(p,sp){
   if(!sp)return;
-  p.c=sp.c||null;p.t=sp.c?SV.T(sp.t):0;p.d=sp.d||0;p.b=sp.b||0;p.pn=sp.pn||0;p.fz=sp.fz||0;
+  var kc=sp.c&&(typeof crop!=='function'||crop(sp.c))?sp.c:null;p.c=kc;p.t=kc?SV.T(sp.t):0;p.d=sp.d||0;p.b=sp.b||0;p.pn=sp.pn||0;p.fz=sp.fz||0;
   if(sp.tree)p.tree=1;p.re=sp.re?1:0;
 };
 SV.ordApply=function(j){
@@ -2910,9 +2916,9 @@ SV.applyLay=function(l){
     chg=(S.fw!==w.fw||S.fh!==w.fh||S.tox!==w.tox||S.toy!==w.toy||JSON.stringify(S.rem||[])!==JSON.stringify(w.rem||[]));
     S.exp=w.exp;S.fw=w.fw;S.fh=w.fh;S.tox=w.tox;S.toy=w.toy;S.rem=w.rem||[];if(w.own)S.own=w.own;S.hx=w.hx||{};S.fb=w.fb||{};W=S.fw;H=S.fh;
   }
-  if(l.deco)S.deco=l.deco.map(SV.mapDeco);
-  if(l.stor){S.stor=[];l.stor.forEach(function(q){for(var i=0;i<q.qty;i++)S.stor.push(q.lv>1?{id:q.id,lv:q.lv}:{id:q.id})})}
-  if(l.animals)S.animals=l.animals.map(function(a){var e={id:a.id,x:a.x,y:a.y,t:SV.T(a.t)};if(a.r!=null)e.r=a.r;return e});
+  if(l.deco)S.deco=l.deco.filter(function(d){return DECO[d.id]}).map(SV.mapDeco);
+  if(l.stor){S.stor=[];l.stor.forEach(function(q){if(!DECO[q.id])return;for(var i=0;i<q.qty;i++)S.stor.push(q.lv>1?{id:q.id,lv:q.lv}:{id:q.id})})}
+  if(l.animals)S.animals=l.animals.filter(function(a){return ANIMALS[a.id]}).map(function(a){var e={id:a.id,x:a.x,y:a.y,t:SV.T(a.t)};if(a.r!=null)e.r=a.r;return e});
   if(l.plots){S.plots=l.plots.map(function(p){var e={x:p.x,y:p.y};SV.plot(e,p);return e});TRP=S.plots.some(function(p){return p.tree})}
   if(l.tiles)S.tiles=l.tiles;
   if(chg){applyWorld();buildTrees()}
