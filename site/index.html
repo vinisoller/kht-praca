@@ -2987,13 +2987,11 @@ SV.paintTile=function(tx,ty){
 };
 SV.spade=function(p){
   var i=S.plots.indexOf(p);if(i<0)return;
-  if(p.c){say('Colha a planta antes de remover o canteiro.');return}
   var rf=Math.floor(PLOT_COST/2);S.plots.splice(i,1);S.coins+=rf;S.st.spent=Math.max(0,S.st.spent-rf);
   plotOut(p);SPT.n++;SPT.rf+=rf;sfx('plant');hud();drawGhost();say('Canteiros removidos: '+SPT.n+' (+'+SPT.rf+' Koins)');
   SV.flush('rm',[p.x,p.y]);
 };
 SV.removePlot=function(p){
-  if(p.c&&!p.tree){say('Colha a planta antes de remover o canteiro.');return}
   var tree=p.tree;
   SV.act('fm_remove',{p_k:'p',p_x:p.x,p_y:p.y},function(j){say((tree?'Árvore removida: +':'Canteiro removido: +')+(j.refund||0)+' Koins.')});
 };
@@ -10996,7 +10994,8 @@ function plotMore(p){
 }
 
 function startMove(p){setMode({type:'move',plot:p});say(p.tree?'Toque no novo lugar da árvore.':'Toque no novo lugar do canteiro.')}
-function removePlot(p){if(SV.on)return SV.removePlot(p);
+function removePlot(p,ok){if(p.c&&!p.tree&&!ok){showInfo(ic2({ic:cicon(p.c,48),name:'Remover canteiro?',tags:[crop(p.c).n,'Com planta'],extra:'<div class="ic2s">Ao remover, a planta é perdida.</div>'}),[{t:'🗑 Remover mesmo assim',f:function(){removePlot(p,1)}}]);return}
+  if(SV.on)return SV.removePlot(p);
   var rf=Math.floor((p.tree&&crop(p.c)?crop(p.c).cost:PLOT_COST)/2);
   S.plots.splice(S.plots.indexOf(p),1);S.coins+=rf;S.st.spent=Math.max(0,S.st.spent-rf);
   clearPlots();save();hud();say((p.tree?'Árvore removida: +':'Canteiro removido: +')+rf+' Koins.');
