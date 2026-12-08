@@ -5937,7 +5937,7 @@ function unitPrice(k){
   return ANIMALS[k.slice(2)].sell;
 }
 function stockName(k){return k.indexOf('c:')===0?crop(k.slice(2)).n:(k.indexOf('p:')===0?PROD[k.slice(2)].n:ANIMALS[k.slice(2)].pn)}
-function stockIcon(k,px){return k.indexOf('c:')===0?cicon(k.slice(2),px):'<span style="font-size:'+Math.round(px*.9)+'px;line-height:1">'+(k.indexOf('p:')===0?PROD[k.slice(2)].e:ANIMALS[k.slice(2)].prod)+'</span>'}
+function stockIcon(k,px){if(k.indexOf('p:peixe_')===0&&typeof FSPRI==='object'&&FSPRI[k.slice(8)])return fishSvg(k.slice(8),Math.round(px*1.1));return k.indexOf('c:')===0?cicon(k.slice(2),px):'<span style="font-size:'+Math.round(px*.9)+'px;line-height:1">'+(k.indexOf('p:')===0?PROD[k.slice(2)].e:ANIMALS[k.slice(2)].prod)+'</span>'}
 function stockValue(){var v=0;for(var k in (S.inv||{}))if(S.inv[k]>0)v+=S.inv[k]*unitPrice(k);return v}
 function itemFly(html,sx,sy){
   var g=S.deco.filter(function(d){return d.id==='galpao'})[0];if(!g)return;
