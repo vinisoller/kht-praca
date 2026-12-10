@@ -1268,7 +1268,7 @@ body.inplaza #pzout{display:block}
   .fzw .fzl .ifl .tab{padding:4px 3px!important}
   .fzar{width:28px}
 }
-#lgpl{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:6;height:36px;padding:0 14px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 16px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px;pointer-events:none}
+#lgpl{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;height:36px;padding:0 14px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 16px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px;pointer-events:none}
 body.inlagoa #lgpl{display:flex}
 body.inlagoa #pztop{display:none!important}
 /* minigame: tamanho único, o texto não mexe na barra */
@@ -13424,19 +13424,27 @@ function fbInfo(){
   var h='<div style="padding:4px 2px">'+FBK.map(function(k){var t=FBT[k];return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0;text-align:left">'+stockIcon('p:isca_'+k,44)+'<div style="flex:1;min-width:0"><b>'+t.n+'</b> <span style="opacity:.75">×'+fbN(k)+'</span><br><span style="font-size:.9em">'+t.d+'</span><br><span style="font-size:.8em;opacity:.7">'+t.w+'</span></div></div>'}).join('')+'<div style="font-size:.8em;opacity:.7;margin-top:6px">Cada lançamento gasta 1 isca. Nenhuma isca é obrigatória: todas podem fisgar qualquer peixe, só mudam as chances.</div></div>';
   showInfo(h,[]);
 }
+var FBOPEN=false;
+function fbClose(){FBOPEN=false;try{fbRender()}catch(e){}}
 function fbRender(){
-  if(!document.body.classList.contains('inlagoa')){var o=document.getElementById('fbait');if(o)o.hidden=true;return}
+  if(!document.body.classList.contains('inlagoa')){var o=document.getElementById('fbait');if(o)o.hidden=true;FBOPEN=false;return}
   var el=document.getElementById('fbait');
   if(!el){
-    var st=document.createElement('style');st.textContent='#fbait{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;display:flex;gap:6px;align-items:center;background:rgba(60,38,18,.88);border:3px solid #c9a15c;border-radius:16px;padding:5px 8px;box-shadow:0 3px 0 rgba(0,0,0,.35)}#fbait[hidden]{display:none}#fbait .fbc{position:relative;width:46px;height:46px;border-radius:12px;background:#f6e3b0;border:3px solid #c9a15c;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#fbait .fbc.on{border-color:#4cc24a;box-shadow:0 0 0 2px #4cc24a}#fbait .fbc.z{opacity:.45}#fbait .fbc b{position:absolute;right:-5px;bottom:-5px;background:#3b2a14;color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:16px}#fbait .fbi{width:30px;height:30px;border-radius:50%;border:2px solid #c9a15c;background:#f6e3b0;color:#3b2a14;font-weight:900;cursor:pointer}#fbait .fbt{font-size:11px;color:#f6e3b0;font-weight:800;max-width:96px;line-height:1.1}';document.head.appendChild(st);
+    var st=document.createElement('style');st.textContent='#fbait{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);z-index:5;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-end}#fbait[hidden]{display:none}#fbait .fbc{position:relative;width:48px;height:48px;border-radius:12px;background:linear-gradient(#fffaea,#f1dba5);border:3px solid #4a2d14;box-shadow:inset 0 0 0 2px #c9955a,0 3px 0 #3b2510,0 6px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#fbait .fbc.on{background:#a6d96a;border-color:#eaffc4}#fbait .fbc.z{filter:grayscale(.85);opacity:.65}#fbait .fbc b{position:absolute;right:-6px;bottom:-6px;background:#c0392b;color:#fff;font-size:10px;font-weight:800;border-radius:9px;min-width:17px;padding:0 4px;line-height:17px;height:17px;text-align:center;border:2px solid #fff6df;box-sizing:border-box}#fbait .fbm{width:54px;height:54px}#fbait .fbm.open{border-color:#eaffc4}#fbait .fbr{display:flex;align-items:center;gap:6px;animation:fpin .18s both}#fbait .fbn{background:#fff6df;color:#4a3320;border:3px solid #5a3a1a;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:800;white-space:nowrap}#fbait .fbi{width:34px;height:34px;border-radius:50%;border:3px solid #4a2d14;background:#fff6df;color:#3b2a14;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #3b2510}';document.head.appendChild(st);
     el=document.createElement('div');el.id='fbait';document.body.appendChild(el);
+    document.addEventListener('pointerdown',function(e){var q=document.getElementById('fbait');if(FBOPEN&&q&&!q.contains(e.target))fbClose()},true);
   }
   el.hidden=false;var cur=fbPick(),h='';
-  FBK.forEach(function(k){var n=fbN(k);h+='<button class="fbc'+(k===cur?' on':'')+(n?'':' z')+'" data-b="'+k+'" title="'+FBT[k].n+'">'+stockIcon('p:isca_'+k,34)+'<b>'+n+'</b></button>'});
-  h+='<span class="fbt">'+(cur?'Isca: '+FBT[cur].n:'Sem iscas')+'</span><button class="fbi" title="Sobre as iscas">i</button>';
+  var cn=cur?fbN(cur):0;
+  h+='<button class="fbc fbm'+(FBOPEN?' open':'')+(cur?'':' z')+'" data-m="1" title="'+(cur?'Isca: '+FBT[cur].n:'Sem iscas')+'">'+(cur?stockIcon('p:isca_'+cur,38):'<span style="font-size:22px">🎣</span>')+'<b>'+cn+'</b></button>';
+  if(FBOPEN){
+    FBK.forEach(function(k){var n=fbN(k);h+='<div class="fbr"><span class="fbn">'+FBT[k].n+'</span><button class="fbc'+(k===cur?' on':'')+(n?'':' z')+'" data-b="'+k+'">'+stockIcon('p:isca_'+k,36)+'<b>'+n+'</b></button></div>'});
+    h+='<div class="fbr"><span class="fbn">Sobre as iscas</span><button class="fbi">i</button></div>';
+  }
   el.innerHTML=h;
-  [].forEach.call(el.querySelectorAll('.fbc'),function(b){b.onclick=function(e){e.stopPropagation();var k=b.getAttribute('data-b');if(!fbN(k)){pzMsg(FBT[k].n+': acabou. '+FBT[k].w);return}FSH.bait=k;fbRender()}});
-  el.querySelector('.fbi').onclick=function(e){e.stopPropagation();fbInfo()};
+  el.querySelector('.fbm').onclick=function(e){e.stopPropagation();FBOPEN=!FBOPEN;fbRender()};
+  [].forEach.call(el.querySelectorAll('.fbc[data-b]'),function(b){b.onclick=function(e){e.stopPropagation();var k=b.getAttribute('data-b');if(!fbN(k)){pzMsg(FBT[k].n+': acabou. '+FBT[k].w);return}FSH.bait=k;FBOPEN=false;fbRender()}});
+  var ib=el.querySelector('.fbi');if(ib)ib.onclick=function(e){e.stopPropagation();FBOPEN=false;fbRender();fbInfo()};
 }
 setInterval(function(){try{fbRender()}catch(e){}},1000);
 function fshWater(fx,fy){
