@@ -362,8 +362,6 @@ main:has(#banner:not([hidden])) #dock{bottom:calc(env(safe-area-inset-bottom,0px
 #recbtn[hidden]{display:none}
 #topb>button{position:relative!important;inset:auto!important;width:50px!important;height:50px!important;font-size:24px;border-radius:12px;border:3px solid var(--line);background:var(--panel);padding:0;cursor:pointer;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center}
 #rotl,#rotr{display:none!important}
-#mini{position:static;border:3px solid var(--line);border-radius:10px;background:#8fcf6a;pointer-events:auto;cursor:pointer;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-#mini[hidden]{display:none}
 #gclk{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:1px 4px;background:linear-gradient(#6b4423,#4d2f14);color:#ffe9b0;border:3px solid var(--wd);border-radius:12px;box-shadow:0 0 0 2px var(--wg),0 3px 0 #3b2510,0 6px 10px rgba(0,0,0,.25);font:800 15px/1.15 "Baloo 2",sans-serif;text-shadow:0 2px 0 #2a1808;pointer-events:none;white-space:nowrap}
 #gclk[hidden]{display:none}
 #gclk .gi{font-size:17px;line-height:1}#gclk b{font-variant-numeric:tabular-nums;letter-spacing:.3px}#gclk small{font-size:10.5px;font-weight:700;opacity:.92}
@@ -503,7 +501,6 @@ img.pvi{vertical-align:middle;image-rendering:auto}
 .hud .xpb{background:#3b2510;border:2px solid var(--wg);height:12px}
 #dock>button,#topb>button,.camb,#shopbtn,#questbtn,#recbtn{background:linear-gradient(#fffaea,#f1dba5)!important;border:3px solid var(--wd)!important;box-shadow:inset 0 0 0 2px var(--wg),0 3px 0 #3b2510,0 6px 10px rgba(0,0,0,.25)!important}
 #hoebtn.on,#spadebtn.on{box-shadow:inset 0 0 0 2px #fff3c4,0 3px 0 #3b2510!important}
-#mini{border:3px solid var(--wd)!important;box-shadow:0 0 0 2px var(--wg),0 3px 0 #3b2510,0 6px 10px rgba(0,0,0,.25)!important;border-radius:12px!important}
 #helpbtn{background:radial-gradient(circle at 35% 30%,#ffd45c,#e8932b)!important;border:3px solid var(--wd)!important;border-radius:50%!important;box-shadow:inset 0 0 0 2px #fff3c4,0 3px 0 #3b2510!important;filter:none!important;width:48px!important;height:48px!important;font-size:30px!important}
 /* --- moldura das janelas --- */
 .mbox,#shop{border:6px solid var(--wd)!important;box-shadow:inset 0 0 0 2px rgba(255,220,150,.45),inset 0 3px 0 rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.5)!important}
@@ -2033,8 +2030,24 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
     <button id="galbtn" class="off" aria-label="Galpão: estoque e itens guardados" title="Galpão (libera ao comprar, nível 10)"></button>
     <button id="hoebtn" aria-label="Enxada: criar canteiro" title="Enxada: criar canteiro (15 Koins)"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M7 27L21 9" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M7 27L21 9" stroke="#c18a4a" stroke-width="1.2" stroke-linecap="round"/><path d="M19 6.5L26.5 12.5L24 15.8L16.8 10.3Z" fill="#b9c2cc" stroke="#5b6670" stroke-width="1.6" stroke-linejoin="round"/></svg><small>15🪙</small></button>
   </div>
-  <div id="topr">
-    <canvas id="mini" width="140" height="100" hidden title="Toque para ir até lá"></canvas>
+  <style id="cfgcss">#modal.sm .mbox{width:min(440px,100%)!important}
+#modal.sm #mt{font-size:16px!important;margin:0 0 4px!important}
+#mb .setg.cp{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:5px}
+#mb .setg.cp .cfc{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:0;height:38px;padding:3px 7px;border-width:2px;border-radius:11px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#mb .setg.cp .cfc .si{font-size:17px;line-height:18px;flex:none;width:20px;display:flex;align-items:center;justify-content:center}
+#mb .setg.cp .cfc .si img,#mb .setg.cp .cfc .si svg{width:20px;height:20px}
+#mb .setg.cp .cfc b{min-height:0;flex:1;min-width:0;text-align:left;font-size:11.5px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mb .setg.cp .cfc .sw{width:28px;height:15px}
+#mb .setg.cp .cfc .sw:after{top:2.5px;left:2.5px;width:10px;height:10px}
+#mb .setg.cp .cfc.on .sw:after{left:15.5px}
+#mb .sgh{margin:4px 2px 3px;font-size:11px}
+#mb .setg.cp .ssl{padding:3px 8px 4px;border-width:2px;border-radius:11px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#mb .setg.cp .ssl .sh,#mb .setg.cp .ssl:not(.full) .sh{flex-direction:row;align-items:center;margin-bottom:0}
+#mb .setg.cp .ssl .sh b{font-size:11.5px}#mb .setg.cp .ssl .sh em{font-size:11px}
+#mb .setg.cp .ssl .rg{margin:0;height:18px}
+#mb .sinfo{min-height:34px;padding:5px 9px;margin:2px 0 6px;font-size:12px}
+#mb .sft{display:flex;gap:6px}#mb .sft .srst{flex:1;padding:5px;font-size:12.5px}</style>
+<div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
     <div id="topb">
@@ -9934,48 +9947,46 @@ function qText(q){
   if(q.type==='earn')return '🪙 Ganhar '+q.target+' Koins com colheitas e produtos';
   return '🥚 Coletar '+q.target+' produto de animal';
 }
-var SETT='g';
+var SETT='m';
 var SETINFO='';
-var SETG={
- v:[['Clima e ambiente',[['dn','🌙 Dia e noite','O mapa escurece e clareia ao longo do tempo. Um relógio abaixo do minimapa mostra a hora do jogo.'],['rain','🌧️ Chuva','Chuva ocasional (só visual).'],['leaf','🍂 Folhas ao vento','Folhas atravessando a tela durante o dia.'],['fly','✨ Vaga-lumes','Pontinhos de luz piscando à noite.','dn'],['lamp','🏮 Lampião','A chama pisca e o lampião ilumina o chão à noite.','dn'],['life','🌿 Capim e flores','Tufos de capim que balançam, florzinhas, pedrinhas e cogumelos no chão.']]],
-    ['Animações',[['wat','💧 Água animada','Poço, fonte e bebedouro em movimento e brilhos no lago.'],['bfx','🏠 Construções animadas','Fumaça das chaminés, cata-ventos girando, penas, palha ao vento, moscas, bolhas e brilhos nas construções. Desligado, a fumaça fica parada.'],['wind','🌬️ Vento nas plantas','Flores, árvores e espantalhos decorativos balançam (mais forte na chuva).']]],
-    ],
- j:[['Interface e gráficos',[['mini','🗺️ Minimapa','Canto superior direito: amarelo = colheita pronta, rosa = animal com produto, azul = cliente com pedido.'],['fx','🎉 Efeitos de recompensa','Números subindo, estrelas, Koins voando e confete.']]]]
-};
+var SETV=[['Clima e ambiente',[['dn','🌙 Dia e noite','O mapa escurece e clareia ao longo do tempo. Um relógio no canto superior direito mostra a hora do jogo.'],['rain','🌧️ Chuva','Chuva ocasional (só visual).'],['leaf','🍂 Folhas ao vento','Folhas atravessando a tela durante o dia.'],['fly','✨ Vaga-lumes','Pontinhos de luz piscando à noite.','dn'],['lamp','🏮 Lampião','A chama pisca e o lampião ilumina o chão à noite.','dn'],['life','🌿 Capim e flores','Tufos de capim que balançam, florzinhas, pedrinhas e cogumelos no chão.']]],
+ ['Animações',[['wat','💧 Água animada','Poço, fonte e bebedouro em movimento e brilhos no lago.'],['bfx','🏠 Construções animadas','Fumaça das chaminés, cata-ventos girando, penas, palha ao vento, moscas, bolhas e brilhos nas construções. Desligado, a fumaça fica parada.'],['wind','🌬️ Vento nas plantas','Flores, árvores e espantalhos decorativos balançam (mais forte na chuva).'],['fx','🎉 Efeitos de recompensa','Números subindo, estrelas, Koins voando e confete.']]]];
 function openSettings(tab){
-  var T={g:'v',v:'v',j:'j',s:'s',c:'c'};SETT=T[tab]||'v';
+  SETT=(tab==='c')?'c':'m';
   var mb0=document.getElementById('mb'),sc0=(mb0&&tab&&mb0.dataset.keep==='1')?mb0.scrollTop:0;
-  var h='<div class="tabs stabs"><button class="tab'+(SETT==='v'?' on':'')+'" data-st="v">🎨 Visual</button><button class="tab'+(SETT==='j'?' on':'')+'" data-st="j">🎮 Jogo</button><button class="tab'+(SETT==='s'?' on':'')+'" data-st="s">🔊 Som</button>'+(window.KHT&&KHT.on?'<button class="tab'+(SETT==='c'?' on':'')+'" data-st="c">👤 Conta</button>':'')+'</div>';
+  var h='';
   S.cfg=S.cfg||{};S.vol=S.vol||{};
   var INFO={};
   function card(k,lb,ds,dep,on,cls,id){
     var t=qSplit(lb),off=dep&&!cfg(dep);INFO[k]=ds+(off?' (precisa do Dia e noite ligado)':'');
     return '<button class="cfc'+(on?' on':'')+(cls?' '+cls:'')+(off?' dep':'')+'" '+(id?'id="'+id+'"':'data-k="'+k+'"')+' data-i="'+k+'" aria-pressed="'+!!on+'"><span class="si">'+t[0]+'</span><b>'+t[1]+'</b><i class="sw"></i></button>';
   }
-  function sl(k,lb,ic,full){var raw=(k==='all'?(S.vol.all==null?1:S.vol.all):(S.vol[k]==null?1:S.vol[k]));return '<div class="ssl'+(full?' full':'')+'"><div class="sh"><span>'+ic+' <b>'+lb+'</b></span><em id="v_'+k+'">'+Math.round(raw*100)+'%</em></div><input type="range" min="0" max="100" value="'+Math.round(raw*100)+'" data-v="'+k+'" class="rg"></div>'}
-  function grp(t,cs){return '<div class="sgh">'+t+'</div><div class="setg">'+cs+'</div>'}
-  if(SETT==='c'){h+=KHT.accountHtml()}else if(SETT==='s'){
-    h+=grp('Ligar e desligar',card('mus','🎵 Música','Trilha calma e suave enquanto você joga.',null,cfg('mus'))+card('vib','📳 Vibração','No celular, ao plantar e colher.',null,cfg('vib'))+card('mute','🔇 Silenciar tudo','Desliga todos os sons e a música de uma vez.',null,!!S.mute,'bad','mutetg'));
-    h+='<div class="sgh">Volume</div><div class="setg">'+sl('all','Volume geral','🔊',true)+sl('mus','Música','🎵')+sl('harv','Colheita','🌱')+sl('anim','Animais','🐔')+'</div>';
+  function sl(k,lb,ic){var raw=(k==='all'?(S.vol.all==null?1:S.vol.all):(S.vol[k]==null?1:S.vol[k]));return '<div class="ssl"><div class="sh"><span>'+ic+' <b>'+lb+'</b></span><em id="v_'+k+'">'+Math.round(raw*100)+'%</em></div><input type="range" min="0" max="100" value="'+Math.round(raw*100)+'" data-v="'+k+'" class="rg"></div>'}
+  function grp(t,cs){return '<div class="sgh">'+t+'</div><div class="setg cp">'+cs+'</div>'}
+  if(SETT==='c'){
+    h+='<button class="srst" id="setback" style="margin-bottom:8px">← Voltar às configurações</button>'+KHT.accountHtml();
   }else{
-    SETG[SETT].forEach(function(g){h+=grp(g[0],g[1].map(function(c){return card(c[0],c[1],c[2],c[3],cfg(c[0]))}).join(''))});
+    SETV.forEach(function(g){h+=grp(g[0],g[1].map(function(c){return card(c[0],c[1],c[2],c[3],cfg(c[0]))}).join(''))});
+    h+=grp('Som',card('mus','🎵 Música','Trilha calma e suave enquanto você joga.',null,cfg('mus'))+card('vib','📳 Vibração','No celular, ao plantar e colher.',null,cfg('vib'))+card('mute','🔇 Silenciar tudo','Desliga todos os sons e a música de uma vez.',null,!!S.mute,'bad','mutetg'));
+    h+='<div class="setg cp vols">'+sl('all','Geral','🔊')+sl('mus','Música','🎵')+sl('harv','Colheita','🌱')+sl('anim','Animais','🐔')+'</div>';
+    h+='<div class="sinfo" id="sinfo"><span>ℹ️</span><div id="sinft">'+esc(SETINFO&&INFO[SETINFO]?INFO[SETINFO]:'Toque numa opção para ligar ou desligar. A explicação aparece aqui.')+'</div></div>';
+    h+='<div class="sft"><button class="srst" id="setrst">↩️ Restaurar padrão</button>'+(window.KHT&&KHT.on?'<button class="srst" id="setacc">👤 Conta</button>':'')+'</div>';
   }
-  if(SETT!=='c')h+='<div class="sinfo" id="sinfo"><span>ℹ️</span><div id="sinft">'+esc(SETINFO&&INFO[SETINFO]?(function(){var q=null;[].concat(SETG.v[0][1],SETG.v[1][1],SETG.j[0][1]).forEach(function(c){if(c[0]===SETINFO)q=c});return INFO[SETINFO]})():'Toque numa opção para ligar ou desligar. A explicação dela aparece aqui.')+'</div></div>';
-  if(SETT!=='s'&&SETT!=='c')h+='<button class="srst" id="setrst">↩️ Restaurar opções padrão</button>';
-  showModal('',h,[]);document.getElementById('modal').classList.add('q');
+  showModal('⚙️ Configurações',h,[]);var md=document.getElementById('modal');md.classList.add('q');md.classList.add('sm');
   if(window.KHT&&KHT.on)KHT.bindSettings();
   var mb=document.getElementById('mb');if(mb&&sc0)mb.scrollTop=sc0;
-  document.querySelectorAll('#mb .tab[data-st]').forEach(function(b){b.onclick=function(){SETINFO='';openSettings(b.getAttribute('data-st'))}});
+  var ac=document.getElementById('setacc');if(ac)ac.onclick=function(){SETINFO='';openSettings('c')};
+  var bk=document.getElementById('setback');if(bk)bk.onclick=function(){openSettings('m')};
   document.querySelectorAll('#mb .cfc').forEach(function(b){
     var k=b.getAttribute('data-i');
     b.onclick=function(){
       SETINFO=k;if(mb)mb.dataset.keep='1';
       if(k==='mute'){S.mute=!S.mute;save();audioInit();musApply()}
       else{S.cfg[k]=cfg(k)?0:1;save();if(k==='mus'){audioInit();musApply()}}
-      var tb=SETT;openSettings(tb);var m2=document.getElementById('mb');if(m2)m2.dataset.keep='';
+      openSettings('m');var m2=document.getElementById('mb');if(m2)m2.dataset.keep='';
     };
   });
-  var rs=document.getElementById('setrst');if(rs)rs.onclick=function(){S.cfg={};save();audioInit();musApply();SETINFO='';openSettings(SETT)};
+  var rs=document.getElementById('setrst');if(rs)rs.onclick=function(){S.cfg={};save();audioInit();musApply();SETINFO='';openSettings('m')};
   document.querySelectorAll('#mb .rg').forEach(function(r){
     var k=r.getAttribute('data-v');
     r.oninput=function(){S.vol[k]=r.value/100;document.getElementById('v_'+k).textContent=r.value+'%';if(k==='all'||k==='mus')musApply()};
@@ -10431,7 +10442,7 @@ var HELPT=[
  {id:'start',ic:'🚀',t:'Primeiros passos',f:function(){
   var c0=CROPS[0];
   return '<p>Bem-vindo(a) à fazenda! Siga estes passos para começar.</p>'
-  +hSt(1,'<b>Conheça os botões.</b> No canto inferior direito ficam as ferramentas. No canto superior direito ficam o minimapa, as missões e as conquistas. A ajuda (❓) fica sozinha no canto inferior esquerdo.')+hDock('')+hTop('')
+  +hSt(1,'<b>Conheça os botões.</b> No canto inferior direito ficam as ferramentas. No canto superior direito ficam o relógio do jogo, as missões, as conquistas e os atalhos (praça, lagoa, mercado). A ajuda (❓) fica sozinha no canto inferior esquerdo.')+hDock('')+hTop('')
   +hSt(2,'<b>Crie canteiros.</b> Toque na <b>enxada</b> e depois no chão (ou segure e arraste para fazer vários). Cada canteiro custa <b>'+PLOT_COST+' Koins</b>. Toque na enxada de novo para sair desse modo.')+hDock('hoebtn')
   +hSt('2b','<b>Remova canteiros com a pá.</b> A <b>pá</b> fica ao lado esquerdo da enxada. Toque num canteiro, ou segure e arraste para remover vários de uma vez. O quadrado sob o dedo fica vermelho (vazio), laranja (com planta) ou cinza (nada a remover). Canteiros vazios saem na hora e devolvem metade do valor; um canteiro com planta pede confirmação (só ao tocar) e árvores não são removidas pela pá.')+hDock('spadebtn')
   +hSt('2c','<b>Mova vários itens.</b> O botão <b>Mover</b> fica acima da pá. Toque nos itens (canteiros, construções, decorações, animais) ou arraste o dedo para marcá-los; depois toque em <b>Mover</b> e escolha o novo lugar. O quadrado fica verde quando cabe e vermelho quando não cabe. No celular, toque duas vezes no mesmo lugar para confirmar.')+hDock('msbtn')
@@ -10478,7 +10489,7 @@ var HELPT=[
   +hUl(['Quando houver um balão 🍯, toque na colmeia para coletar. Antes disso, o toque mostra as informações.','Você pode ter '+hiveAllowed()+' colmeias agora; o limite sobe nos níveis '+HLIM.join(', ')+'. Cada colmeia nova custa um pouco mais.','Cada coleta tem chance de render também <b>cera</b> (35%) e <b>geleia real</b> (5%).'])
   +'<p><b>O tipo de mel depende das plantas num raio de 3 quadrados:</b></p><table class="htbl"><tr><th>Plantas por perto</th><th>Mel</th><th>Valor</th></tr><tr><td>Nada especial</td><td>🍯 Silvestre</td><td>'+PROD.mel_silvestre.sell+'</td></tr><tr><td>3 ou mais flores</td><td>🌼 De flores</td><td>'+PROD.mel_flores.sell+'</td></tr><tr><td>3 ou mais frutas ou árvores</td><td>🍊 De pomar</td><td>'+PROD.mel_pomar.sell+'</td></tr><tr><td>2 ou mais plantas mágicas</td><td>✨ Mágico</td><td>'+PROD.mel_magico.sell+'</td></tr></table>'
   +'<p><b>Polinização:</b> plantas dentro do raio crescem <b>10% mais rápido</b> por colmeia (até 25%). Flores, frutas, árvores e plantas mágicas ainda têm chance de render <b>1 unidade extra</b> na colheita.</p>'
-  +hNote('Mel, cera e geleia real vão para o galpão e entram em receitas da padaria, da queijaria e do moinho. A geleia real também é ingrediente do elixir mágico. Colmeias prontas aparecem em laranja no minimapa.');
+  +hNote('Mel, cera e geleia real vão para o galpão e entram em receitas da padaria, da queijaria e do moinho. A geleia real também é ingrediente do elixir mágico.');
  }},
  {id:'fert',ic:'♻️',t:'Composteira e adubos',f:function(){
   var h='<p>A <b>Composteira</b> (nível '+hLv('composteira')+') produz fertilizantes. Cada planta aceita <b>um adubo por ciclo</b>.</p><table class="htbl"><tr><th>Adubo</th><th>Efeito</th><th>Loja</th></tr>';
@@ -10489,7 +10500,7 @@ var HELPT=[
  }},
  {id:'orders',ic:'🧾',t:'Pedidos e visitantes',f:function(){
   return '<p>A partir do <b>nível '+ORDLV+'</b>, visitantes passeiam pela fazenda querendo itens. Toque neles (ou abra Missões e vá na aba Pedidos) para ver o que querem.</p>'
-  +hUl(['Você atende até <b>'+ORDMAX+' pedidos por dia</b>. Depois, os clientes voltam no dia seguinte.','Achou um pedido difícil? Toque em <b>🎲 Trocar pedido</b>: cada pedido pode ser trocado <b>1 vez</b>, e no máximo <b>'+RRMAX+' trocas por dia</b>.','Entregue os itens do estoque do galpão para receber Koins e XP.','Os pedidos só pedem coisas que você consegue produzir (plantas liberadas, animais e oficinas que você tem).','No minimapa, os clientes aparecem em azul (azul forte com borda dourada = pedido pronto para entregar).'])
+  +hUl(['Você atende até <b>'+ORDMAX+' pedidos por dia</b>. Depois, os clientes voltam no dia seguinte.','Achou um pedido difícil? Toque em <b>🎲 Trocar pedido</b>: cada pedido pode ser trocado <b>1 vez</b>, e no máximo <b>'+RRMAX+' trocas por dia</b>.','Entregue os itens do estoque do galpão para receber Koins e XP.','Os pedidos só pedem coisas que você consegue produzir (plantas liberadas, animais e oficinas que você tem).','Os clientes com pedido aparecem andando pela fazenda; toque neles para atender.'])
   +hNote('Evento da semana: uma planta rende +25% de Koins. Veja qual é na janela de Pedidos.');
  }},
  {id:'quests',ic:'📜',t:'Missões e conquistas',f:function(){
@@ -10513,7 +10524,7 @@ var HELPT=[
  }},
  {id:'controls',ic:'🎮',t:'Controles e configurações',f:function(){
   return '<table class="htbl"><tr><th>Ação</th><th>Celular</th><th>Computador</th></tr><tr><td>Mover o personagem</td><td>Tocar no chão</td><td>Clicar, setas ou WASD</td></tr><tr><td>Mover o mapa</td><td>Arrastar</td><td>Arrastar</td></tr><tr><td>Zoom</td><td>Pinça</td><td>Roda do mouse</td></tr><tr><td>Girar a visão</td><td>—</td><td>Teclas Q e E</td></tr><tr><td>Girar item ao posicionar</td><td>Botão ↻</td><td>Tecla R</td></tr><tr><td>Cancelar um modo</td><td>Tocar no botão ativo</td><td>Esc</td></tr></table>'
-  +'<p><b>⚙️ Configurações:</b></p>'+hUl(['Dia e noite, chuva, capim e flores, folhas ao vento, vaga-lumes, água animada, vento nas plantas, chama do lampião, plantações em voxel, vibração e minimapa podem ser ligados e desligados. Cada efeito novo tem o seu interruptor, caso o jogo fique pesado no seu aparelho.','Aba <b>Som</b>: volume geral, colheita, animais e música, música de fundo ligada/desligada e modo mudo.','<b>Efeitos de recompensa:</b> números de Koins e XP subindo, estrelas e Koins voando, confete ao resgatar prêmios. Pode desligar se o jogo ficar pesado.','<b>Minimapa:</b> amarelo = colheita pronta, rosa = animal com produto, laranja = colmeia com mel, azul = cliente.'])+hDock('setbtn');
+  +'<p><b>⚙️ Configurações:</b></p>'+hUl(['Dia e noite, chuva, capim e flores, folhas ao vento, vaga-lumes, água animada, vento nas plantas, chama do lampião, plantações em voxel, vibração e efeitos podem ser ligados e desligados. Cada efeito novo tem o seu interruptor, caso o jogo fique pesado no seu aparelho.','Aba <b>Som</b>: volume geral, colheita, animais e música, música de fundo ligada/desligada e modo mudo.','<b>Efeitos de recompensa:</b> números de Koins e XP subindo, estrelas e Koins voando, confete ao resgatar prêmios. Pode desligar se o jogo ficar pesado.','<b>Minimapa:</b> amarelo = colheita pronta, rosa = animal com produto, laranja = colmeia com mel, azul = cliente.'])+hDock('setbtn');
  }},
  {id:'news',ic:'🆕',t:'Novidades',f:function(){
   var days=[],by={};
@@ -10564,7 +10575,7 @@ function openHelp(id){
   }else{
     var i=HELPT.map(function(x){return x.id}).indexOf(HELPCUR),T=HELPT[i];
     h+='<div style="display:flex;gap:6px;margin-bottom:6px"><button class="act" data-h="home" style="width:auto;padding:4px 12px">&larr; Tópicos</button></div>'+ic2({ic:'<span>'+T.ic+'</span>',name:T.t,tags:[(i+1)+' de '+HELPT.length]})+'<div style="height:8px"></div>'+T.f()
-     +'<div style="display:flex;gap:6px;justify-content:space-between;margin-top:10px">'+(i>0?'<button class="act" data-h="'+HELPT[i-1].id+'" style="width:auto;padding:4px 10px">&lsaquo; '+HELPT[i-1].t+'</button>':'<span></span>')+(i<HELPT.length-1?'<button class="act" data-h="'+HELPT[i+1].id+'" style="width:auto;padding:4px 10px">'+HELPT[i+1].t+' &rsaquo;</button>':'<span></span>')+'</div>';
+     ;
   }
   h+='</div>';
   showModal('',h,[]);document.getElementById('modal').classList.add('w');
@@ -11024,7 +11035,7 @@ function showModal(title,html,btns){
   document.getElementById('mb').innerHTML=html;
   var bx=document.getElementById('mbtns');bx.innerHTML='';
   var prim=false;btns.forEach(function(b){var el=document.createElement('button'),k='';if(b.f){k='act';if(/^(vender|remover|apagar|resetar|excluir|descartar|soltar tudo)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' dng';else if(prim||/^(cancelar|fechar|voltar|n[aã]o)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' sec';else prim=true}else k='link';el.className=k;el.textContent=b.t;el.onclick=function(){m.hidden=true;if(b.f)b.f()};bx.appendChild(el)});
-  MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.classList.remove('pn');m.classList.remove('fr');m.removeAttribute('data-gw');m.onclick=function(e){if(e.target===m)m.hidden=true};
+  MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.classList.remove('pn');m.classList.remove('fr');m.classList.remove('sm');m.removeAttribute('data-gw');m.onclick=function(e){if(e.target===m)m.hidden=true};
   m.classList.add('gw');m.hidden=false;Promise.resolve().then(function(){gwFit();gwInit();gwPage()});
 }
 /* ===== janelas padronizadas + setas de rolagem ===== */
@@ -11083,6 +11094,7 @@ function saCalc(el){
   var vo=false,ho=false;
   if(el.getClientRects().length>0&&!el.closest('[hidden]')){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
   if(el.id==='mb'&&el.closest('#modal.pn')){vo=false;ho=false}
+  if(el.id==='mb'&&el.querySelector('.hb')){vo=false;ho=false}
   if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf'))){vo=false;ho=false}
   return [vo,ho];
 }
@@ -12410,55 +12422,7 @@ document.getElementById('seedq').addEventListener('input',function(){SEEDQ=norm(
 document.getElementById('shopq').addEventListener('input',function(){SHOPQ=norm(this.value);shopUI()});
 
 var last=0;
-var MMt=0;
-var MINICS=4;
-function drawMini(ts){
-  var cv=document.getElementById('mini');
-  if(!cfg('mini')){cv.hidden=true;return}
-  cv.hidden=false;
-  var cs=Math.max(4,Math.min(10,Math.floor(150/Math.max(W,H))));
-  MINICS=cs;if(cv.width!==W*cs||cv.height!==H*cs){cv.width=W*cs;cv.height=H*cs}
-  var x=cv.getContext('2d'),now=Date.now(),blink=Math.floor(ts/400)%2;
-  x.fillStyle='#8fcf6a';x.fillRect(0,0,cv.width,cv.height);
-  for(var k in BLOCK){var q=k.split(',');x.fillStyle='#2f8f3a';x.fillRect(q[0]*cs+1,q[1]*cs+1,cs-2,cs-2)}
-  S.deco.forEach(function(d){
-    var o=fp(d);
-    x.fillStyle=(d.id==='lago'||d.id==='lagop')?'#4aa3d8':((d.id==='arvore'||d.id==='pinheiro'||d.id==='cerejeira')?'#2f8f3a':(d.id==='colmeia'?'#f2c230':(SOLID[d.id]?'#b98a55':'#d9a7c7')));
-    x.fillRect(d.x*cs,d.y*cs,o.w*cs,o.h*cs);
-    if(d.id==='colmeia'&&hiveReady(d)){x.fillStyle='#ff9d00';x.beginPath();x.arc((d.x+.5)*cs,(d.y+.5)*cs,cs*.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1;x.stroke()}
-    if((d.an||[]).some(function(a){return (now-a.t)/1000>=ANIMALS[a.id].time})){x.fillStyle='#ff4f8b';x.beginPath();x.arc((d.x+o.w/2)*cs,(d.y+o.h/2)*cs,cs*.45,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1;x.stroke()}
-  });
-  S.plots.forEach(function(p){
-    var rd=isReady(p);
-    x.fillStyle=rd?(blink?'#ffe14a':'#fff7b0'):(p.tree?'#2f8f3a':p.c?'#a8793f':'#6b4423');
-    x.fillRect(p.x*cs+1,p.y*cs+1,cs-2,cs-2);
-    if(rd){x.strokeStyle='#d17a00';x.lineWidth=1;x.strokeRect(p.x*cs+1.5,p.y*cs+1.5,cs-3,cs-3)}
-  });
-  S.animals.forEach(function(a){
-    var rd=(now-a.t)/1000>=ANIMALS[a.id].time;
-    x.fillStyle=rd?'#ff4f8b':'#6b4a3a';x.beginPath();x.arc((a.x+.5)*cs,(a.y+.5)*cs,cs*(rd?.42:.25),0,7);x.fill();
-    if(rd){x.strokeStyle='#fff';x.lineWidth=1;x.stroke()}
-  });
-  VIS.forEach(function(v){
-    var ok=ordDone(v.o);
-    x.fillStyle=ok?'#3a8bff':'#8fb8f0';x.beginPath();x.arc(v.x*cs,v.y*cs,cs*(ok?.5:.32),0,7);x.fill();
-    if(ok){x.strokeStyle='#ffd93b';x.lineWidth=2;x.stroke()}
-  });
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;var vw=Math.min(W,Math.max(6,(cam.right-cam.left)*.5)),vh=Math.min(H,Math.max(6,(cam.top-cam.bottom)*.5));x.strokeRect((camF.x-vw/2)*cs,(camF.z-vh/2)*cs,vw*cs,vh*cs);
-  x.fillStyle='#fff';x.strokeStyle='#3b2a14';x.lineWidth=1.5;x.beginPath();x.arc(S.px*cs,S.py*cs,cs*.4,0,7);x.fill();x.stroke();
-}
 (function(){
-  var cv=document.getElementById('mini');
-  function go(e){
-    var r=cv.getBoundingClientRect(),tx=(e.clientX-r.left)/r.width*W,ty=(e.clientY-r.top)/r.height*H;
-    camF.x=Math.min(W,Math.max(0,tx));camF.z=Math.min(H,Math.max(0,ty));panHold=true;RECENTER=false;
-  }
-  var down=false;
-  cv.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}go(e)});
-  cv.addEventListener('pointermove',function(e){if(down){e.stopPropagation();go(e)}});
-  cv.addEventListener('pointerup',function(e){down=false;e.stopPropagation()});
-  cv.addEventListener('pointercancel',function(){down=false});
-  cv.addEventListener('click',function(e){e.stopPropagation()});
   var rb=document.getElementById('recbtn');
   rb.onclick=function(e){e.stopPropagation();panHold=false;RECENTER=true;rb.hidden=true};
 })();
@@ -14702,7 +14666,6 @@ function frameBody(ts){
     if(target&&Math.hypot(S.px-ox,S.py-oy)<sp*.3){stuckT+=dt;if(stuckT>.5){stuckT=0;var pd=pending;target=null;pending=null;ppath=null;ppathFor=null;if(HA&&pd)HSkip[pd.dc?'d'+pd.dc.x+','+pd.dc.y:(pd.a?'a'+pd.a.x+','+pd.a.y:pd.x+','+pd.y)]=1;if(PA&&pd)PSkip[pd.x+','+pd.y]=1;if(pd&&dist(pd.a||pd)<2.2)interact(pd)}}else stuckT=0}
   if(HA&&!moving&&!target&&!pending&&ts>HAt){HAt=ts+240;nextHarvest()}
   if(PA&&!moving&&!target&&!pending&&ts>HAt){HAt=ts+240;nextPlant()}
-  if(ts>MMt){MMt=ts+400;try{drawMini(ts)}catch(e){reportErr(e)}}
   if(!isFinite(S.px)||!isFinite(S.py)){S.px=5;S.py=5;target=null;pending=null;ppath=null}
   S.px=Math.min(W-.4,Math.max(.4,S.px));S.py=Math.min(H-.3,Math.max(.4,S.py));
   {var gyT=0;try{gyT=TVX.ground(S.tiles||{},S.px,S.py)}catch(e){}PGY+=(gyT-PGY)*(1-Math.exp(-dt*14));if(Math.abs(gyT-PGY)<.0004)PGY=gyT}player.position.set(S.px,PGY,S.py);if(moving)setDir(fx,fz);if(S.tut===0&&Math.hypot(S.px-TX0,S.py-TY0)>1.5)tutAdv(0);if(vxOn()){try{vxFrame(ts,dt,moving,fx,fz)}catch(e){VX.fail=true;vxOff();reportErr(e)}}else{vxOff()}
