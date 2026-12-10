@@ -2052,7 +2052,10 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #msg .tic{flex:none;width:40px;height:40px;border-radius:50%;background:#e8932b;border:3px solid #4a2d14;display:flex;align-items:center;justify-content:center;font-size:20px;font-style:normal;line-height:1}
 #msg .tic img{width:24px;height:24px}
 #msg .ttx{min-width:0;line-height:1.15}#msg .ttx b{display:block;font-size:15px;line-height:1.1;color:#3b2510;font-weight:800}#msg .ttx span{display:block;font-size:12.5px;line-height:1.2;font-weight:700;opacity:.85;margin-top:1px}</style>
-<style id="frcss">#modal.fr .mhead{position:absolute;top:10px;right:12px;margin:0;z-index:3}
+<style id="frcss">#modal.fr .frg{grid-template-columns:1fr!important;gap:8px}
+#modal.fr .frem{padding:14px 10px;gap:4px}#modal.fr .frem .fremi{font-size:28px}
+#modal.fr .frc2,#modal.fr .frad{flex-wrap:wrap}#modal.fr .frp2{padding:8px 10px}#modal.fr .frp2 small{display:block;margin-top:5px}
+#modal.fr .mhead{position:absolute;top:10px;right:12px;margin:0;z-index:3}
 #modal.fr .frh{gap:10px;margin:0 0 8px;padding-right:38px}
 #modal.fr .fri{width:44px;height:44px;font-size:22px;border-radius:12px}
 #modal.fr .frh>b{font-size:20px;flex:1;white-space:nowrap}
@@ -14907,13 +14910,13 @@ function frRender(){
   FR.pg=FR.pg||0;var frH=300,TB=[['l','Amigos'],['p','Pedidos'+(inN?' ('+inN+')':'')],['a','Adicionar']];
   h+='<div class="frh"><div class="fri">👥</div><b>Amigos</b><div class="tabs stabs">'+TB.map(function(t){return '<button class="tab'+(FR.tab===t[0]?' on':'')+'" data-ft="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   if(FR.tab==='a'){
-    frH=250;
+    frH=325;
     h+='<div class="frg"><div class="frp2"><div class="frt">Seu código de amigo</div><div class="frc2"><b>'+esc(FR.code||'…')+'</b><button class="srst" id="frcopy">Copiar</button></div><small>Passe este código para quem você quer como amigo.</small></div>'
      +'<div class="frp2"><div class="frt">Adicionar por código</div><div class="frad"><input class="nm" id="frin" maxlength="10" placeholder="KHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="srst" id="frsend">Enviar pedido</button></div><small>O pedido aparece para a pessoa na aba Pedidos.</small><div id="frmsg"></div></div></div>'
      ;
   }else if(FR.tab==='p'){
     var ins=FR.list.filter(function(f){return f.st==='in'});
-    frH=ins.length?118+Math.min(5,ins.length)*58:300;
+    frH=ins.length?140+Math.min(5,ins.length)*58:300;
     h+='<div class="frpn"><div class="frph"><b>Pedidos de amizade</b><span>'+ins.length+' pendente'+(ins.length===1?'':'s')+'</span></div>'
      +(ins.length?ins.map(function(f){return '<div class="frr">'+frFace(f)+'<div class="fi"><b>'+esc(f.name)+'</b><small>Nível '+f.lvl+' · quer ser seu amigo</small></div><button data-ok="'+f.id+'">Aceitar</button><button class="no" data-no="'+f.id+'" title="Recusar">✕</button></div>'}).join(''):'<div class="frem"><div class="fremi">✉️</div><b>Nenhum pedido por enquanto</b><small>Quando alguém te adicionar, o pedido aparece aqui.</small><button class="srst" data-ft="a">Adicionar um amigo</button></div>')+'</div>';
   }else{
