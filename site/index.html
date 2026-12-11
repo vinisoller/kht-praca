@@ -2156,7 +2156,7 @@ var KEY='mini-fazendinha-iso-v1',OLDK='mini-fazendinha-mapa-v1',AK='kht-auth',RK
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var KHT=window.KHT={on:false,block:false,saved:function(){},settingsHtml:function(){return ''},bindSettings:function(){}};
+var KHT=window.KHT={on:false,block:false,saved:function(){},settingsHtml:function(){return ''},bindSettings:function(){}};KHT.token=function(){try{return tok||null}catch(e){return null}};
 var tok='',rtok='',exp=0,user=null;
 
 /* ícones já desenhados ficam guardados no navegador (IndexedDB), por versão do jogo: as próximas aberturas, visitas e voltas não redesenham nada */
@@ -11228,7 +11228,7 @@ function badgeH(tier,ic,sz,locked){
   return '<div class="bdg'+(locked?' lk':'')+'" style="--b1:'+T.b1+';--b2:'+T.b2+';--bc:'+T.bc+';width:'+sz+'px;height:'+sz+'px">'+ic(Math.round(sz*.52))+'</div>';
 }
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function achTip(el){
   var k=el.getAttribute('data-k'),a=achList().filter(function(x){return x.k===k})[0];if(!a)return;
   var s=achState(a),max=s.r>=a.tg.length,ni=Math.min(s.r,a.tg.length-1),tgt=a.tg[ni],pct=max?100:Math.min(100,Math.round(s.n/tgt*100));
@@ -12512,7 +12512,7 @@ function mpWsOpen(done){
     if(MPT.closing||MPT.gen!==gen)return;
     var ws;try{ws=new WebSocket(PZ_WS)}catch(e){retry();return}
     MPT.ws=ws;
-    ws.onopen=function(){try{ws.send(JSON.stringify({t:'hello',room:MPT.room||'praca',v:1,p:MPT.mine}))}catch(e){}};
+    ws.onopen=function(){try{ws.send(JSON.stringify({t:'hello',room:MPT.room||'praca',v:1,p:MPT.mine,tk:(window.KHT&&KHT.token&&KHT.token())||undefined}))}catch(e){}};
     ws.onmessage=function(e){
       var m;try{m=JSON.parse(e.data)}catch(x){return}
       if(!m||typeof m!=='object')return;
@@ -12520,6 +12520,7 @@ function mpWsOpen(done){
       else if(m.t==='u'&&m.u&&typeof m.u==='object'){for(var id in m.u){var c=MPT.wp[id]||(MPT.wp[id]={}),u=m.u[id];if(u&&typeof u==='object')for(var f in u)c[f]=u[f]}mpRebuild()}
       else if(m.t==='l'){delete MPT.wp[m.id];mpRebuild()}
       else if(m.t==='full'){MPT.state='full';mpFire()}
+      else if(m.t==='denied'){MPT.state='full';MPT.closing=1;finish('none');try{pzMsg('Só amigos do dono podem entrar nesta fazenda.')}catch(x){}}
     };
     ws.onclose=function(){
       if(MPT.ws!==ws||MPT.closing)return;
@@ -15170,7 +15171,7 @@ function visitApply(o){
   if(!any)return;
   var oldK={};S.plots.forEach(function(p){oldK[p.x+','+p.y]=1});
   var LOC={g:1,hair:1,bg:1,face:1,eq:1,own:1,px:1,py:1,tut:1,ls:1};
-  Object.keys(o).forEach(function(k){if(!LOC[k])S[k]=o[k]});
+  Object.keys(o).forEach(function(k){if(!LOC[k]&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')S[k]=o[k]});
   S.deco=S.deco||[];S.rem=S.rem||[];S.animals=S.animals||[];S.pr=S.pr||{};S.stor=S.stor||[];S.pk=S.pk||0;S.plots=S.plots||[];
   if(!S.deco.some(function(d){return d.id==='lago'}))S.deco.push({id:'lago',x:11,y:1,r:0});
   S.exp=S.exp||0;S.st=S.st||{time:0,harv:0,earned:0,spent:0};S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;

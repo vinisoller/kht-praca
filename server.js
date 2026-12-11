@@ -65,6 +65,40 @@ function sanitize(p) {
   return o;
 }
 
+/* login: o jogo manda o token do Supabase no "hello"; nome, nível, código e dono vêm do servidor */
+const SB_URL = process.env.SB_URL || 'https://bikdtxerqtgvsebrlgri.supabase.co';
+const SB_KEY = process.env.SB_KEY || 'sb_publishable_qmN0pNPW9OjZVNYLAk1c4Q_zteiMPSo';
+async function whoAmI(tk, roomName) {
+  if (typeof tk !== 'string' || tk.length < 20 || tk.length > 4000) return null;
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(SB_URL + '/rest/v1/rpc/kht_praca_me', {
+      method: 'POST', signal: ctl.signal,
+      headers: { apikey: SB_KEY, authorization: 'Bearer ' + tk, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_room: roomName })
+    });
+    clearTimeout(tm);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch (e) { return null; }
+}
+function trust(ws, o) {
+  const me = ws.me;
+  if (me) {
+    if ('n' in o || !ws.named) { o.n = clean(me.name, 14).replace(BAD_RE, '***') || 'Fazendeiro'; ws.named = true; }
+    if ('lv' in o) o.lv = Math.max(1, Math.min(99999, Math.round(+me.lvl || 1)));
+    if ('fr' in o) { if (me.code) o.fr = me.code; else delete o.fr; }
+    if ('ow' in o) o.ow = me.own ? 1 : 0;
+  } else {
+    if ('n' in o || !ws.named) { o.n = 'Visitante'; ws.named = true; }
+    delete o.fr;
+    if ('ow' in o) o.ow = 0;
+    if ('lv' in o) o.lv = 1;
+  }
+  return o;
+}
+
 function room(name) {
   let r = rooms.get(name);
   if (!r) { r = { clients: new Set(), dirty: new Map() }; rooms.set(name, r); }
@@ -72,9 +106,16 @@ function room(name) {
 }
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
-wss.on('connection', (ws) => {
+const perIp = new Map();
+const MAX_IP = +process.env.MAX_IP || 8;     /* conexões simultâneas por endereço */
+wss.on('connection', (ws, req) => {
+  const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?');
+  const nIp = (perIp.get(ip) || 0) + 1;
+  if (nIp > MAX_IP) { ws.close(1013, 'conexoes demais'); return; }
+  perIp.set(ip, nIp);
+  ws.on('close', () => { const k = (perIp.get(ip) || 1) - 1; if (k > 0) perIp.set(ip, k); else perIp.delete(ip); });
   ws.id = 'p' + (nextId++).toString(36);
-  ws.alive = true; ws.room = null; ws.pres = {}; ws.tokens = 40; ws.lastSay = 0;
+  ws.alive = true; ws.room = null; ws.joining = false; ws.me = null; ws.named = false; ws.pres = {}; ws.tokens = 40; ws.lastSay = 0;
   ws.on('pong', () => { ws.alive = true; });
 
   ws.on('message', (raw, isBinary) => {
@@ -83,21 +124,27 @@ wss.on('connection', (ws) => {
     ws.tokens -= 1; if (ws.tokens < 0) { ws.close(1008, 'rapido demais'); return; }
     let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
-    if (m.t === 'hello' && !ws.room) {
+    if (m.t === 'hello' && !ws.room && !ws.joining) {
       /* 'praca', 'lagoa' ou 'f-<id do dono>' (fazenda de um jogador) */
       const name = /^(praca|lagoa|f-[0-9a-f-]{36})$/.test(m.room) ? m.room : 'praca';
-      const r = room(name);
-      if (r.clients.size >= (name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
-      ws.room = name; r.clients.add(ws);
-      Object.assign(ws.pres, sanitize(m.p));
-      const snap = {};
-      r.clients.forEach(c => { if (c !== ws) snap[c.id] = c.pres; });
-      send(ws, { t: 's', id: ws.id, peers: snap, mx: name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM });
-      r.dirty.set(ws.id, Object.assign({}, ws.pres));
+      ws.joining = true;
+      whoAmI(m.tk, name).then(me => {
+        if (ws.readyState !== 1) return;
+        /* fazenda de jogador: só o dono e os amigos dele, com login válido */
+        if (name.startsWith('f-') && !(me && me.allowed)) { send(ws, { t: 'denied' }); ws.close(4003, 'sem permissao'); return; }
+        const r = room(name);
+        if (r.clients.size >= (name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
+        ws.me = me; ws.room = name; r.clients.add(ws);
+        Object.assign(ws.pres, trust(ws, sanitize(m.p)));
+        const snap = {};
+        r.clients.forEach(c => { if (c !== ws) snap[c.id] = c.pres; });
+        send(ws, { t: 's', id: ws.id, peers: snap, mx: name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM });
+        r.dirty.set(ws.id, Object.assign({}, ws.pres));
+      });
       return;
     }
     if (m.t === 'p' && ws.room) {
-      const patch = sanitize(m.p);
+      const patch = trust(ws, sanitize(m.p));
       if (patch.sy) { const now = Date.now(); if (now - ws.lastSay < 700) delete patch.sy; else ws.lastSay = now; }
       for (const k in patch) ws.pres[k] = patch[k];
       const r = rooms.get(ws.room), d = r.dirty.get(ws.id) || {};
