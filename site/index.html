@@ -2127,6 +2127,10 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 @keyframes tutbob{from{transform:translateY(-14px)}to{transform:translateY(0)}}
 @keyframes tutring{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.4)}}
 .ckc.pre{opacity:.4;filter:grayscale(1)}
+
+.sc .chs span:not(:first-child){flex-direction:column;line-height:1.05!important;padding:2px 3px!important;gap:0!important}
+.sc .chs span:not(:first-child) i{margin:0!important;font-size:8.5px}
+.sc .chs span .cv{display:inline-flex;align-items:center;gap:2px;font-weight:800;white-space:nowrap}
 </style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
@@ -5662,7 +5666,7 @@ function seedsUI(){
     if(SEEDQ?norm(c.n).indexOf(SEEDQ)<0:c.cat!==SEEDCAT)return;
     var lock=c.lvl>L,pl=prestige(c.id),d=document.createElement('div');d.className='sc pl2'+(lock?' lock':'');
     var isNew=!lock&&c.lvl>=L-1;
-    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i>⭐ '+c.xp+'</span><span><i>Vende</i>🪙 '+(c.sell+goldBonus(c,pl))+'</span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>':'');
+    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i><b class="cv">⭐ '+c.xp+'</b></span><span><i>Vende</i><b class="cv">🪙 '+(c.sell+goldBonus(c,pl))+'</b></span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>':'');
     if(!lock){
       var b=document.createElement('button');b.className='buy';b.innerHTML=(PICKALL?'Plantar tudo':'Plantar')+' <span class="bcost">🪙 '+NF(c.cost)+'</span>';
       if(S.coins<c.cost){d.className+=' nomoney';b.textContent='Faltam '+NF(c.cost-S.coins)}
@@ -11914,7 +11918,7 @@ function shopUI(){
     var Ln=o.lines||[],lvm=(Ln[0]||'').match(/^📈 Nível (\d+)/),m2=(Ln[1]||'').match(/^XP:\s*(\d+)\s*·\s*⏱\s*(.+)$/),m3=(Ln[2]||'').match(/^Vender por:\s*(\d+)/);
     if(lvm&&m2&&m3){
       var lv=+lvm[1],isNew=!o.lock&&lv>=level().l-1;d.className+=' pl2';
-      d.innerHTML='<span class="lvc">'+(o.lock?'🔒 ':'')+'Nv '+lv+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+o.e+'</div><h3>'+o.n+'</h3>'+psHTML(o.note)+'<div class="chs"><span><i>Tempo</i>⏱ '+m2[2]+'</span><span><i>XP</i>⭐ '+m2[1]+'</span><span><i>Vende</i>🪙 '+m3[1]+'</span></div>'+Ln.slice(3).map(function(l){return '<div class="st">'+l+'</div>'}).join('')+'<div class="pr">'+(o.price!=null?'🪙 '+o.price:'')+'</div>'+(o.lock?'<div class="lk">🔒 Bloqueado<br>Nível '+o.lock+'</div>':'');
+      d.innerHTML='<span class="lvc">'+(o.lock?'🔒 ':'')+'Nv '+lv+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+o.e+'</div><h3>'+o.n+'</h3>'+psHTML(o.note)+'<div class="chs"><span><i>Tempo</i>⏱ '+m2[2]+'</span><span><i>XP</i><b class="cv">⭐ '+m2[1]+'</b></span><span><i>Vende</i><b class="cv">🪙 '+m3[1]+'</b></span></div>'+Ln.slice(3).map(function(l){return '<div class="st">'+l+'</div>'}).join('')+'<div class="pr">'+(o.price!=null?'🪙 '+o.price:'')+'</div>'+(o.lock?'<div class="lk">🔒 Bloqueado<br>Nível '+o.lock+'</div>':'');
     }else if(o.pg){
       var G=o.pg,lv3=G.lv||0,isNew3=lv3>=2&&!o.lock&&!o.off&&lv3>=level().l-1;d.className+=' pl2'+(G.dim?' lock':'');
       d.innerHTML=(lv3?'<span class="lvc">'+(o.lock?'🔒 ':'')+'Nv '+lv3+'</span>':(G.tag?'<span class="lvc">'+G.tag+'</span>':''))+(isNew3?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+o.e+'</div><h3>'+o.n+'</h3>'+((G.pst&&G.pst.length)?'<div class="pst">'+G.pst.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>':'')+((G.chips&&G.chips.length)?'<div class="chs">'+G.chips.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>':'')+'<div class="pr">'+(o.price!=null?'🪙 '+o.price:'')+'</div>'+(o.lock?'<div class="lk">🔒 Bloqueado<br>Nível '+o.lock+'</div>':'');
