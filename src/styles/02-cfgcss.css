@@ -1,0 +1,17 @@
+#modal.sm .mbox{width:min(440px,100%)!important}
+#modal.sm #mt{font-size:16px!important;margin:0 0 4px!important}
+#mb .setg.cp{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:5px}
+#mb .setg.cp .cfc{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:0;height:38px;padding:3px 7px;border-width:2px;border-radius:11px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#mb .setg.cp .cfc .si{font-size:17px;line-height:18px;flex:none;width:20px;display:flex;align-items:center;justify-content:center}
+#mb .setg.cp .cfc .si img,#mb .setg.cp .cfc .si svg{width:20px;height:20px}
+#mb .setg.cp .cfc b{min-height:0;flex:1;min-width:0;text-align:left;font-size:11.5px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mb .setg.cp .cfc .sw{width:28px;height:15px}
+#mb .setg.cp .cfc .sw:after{top:2.5px;left:2.5px;width:10px;height:10px}
+#mb .setg.cp .cfc.on .sw:after{left:15.5px}
+#mb .sgh{margin:4px 2px 3px;font-size:11px}
+#mb .setg.cp .ssl{padding:3px 8px 4px;border-width:2px;border-radius:11px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#mb .setg.cp .ssl .sh,#mb .setg.cp .ssl:not(.full) .sh{flex-direction:row;align-items:center;margin-bottom:0}
+#mb .setg.cp .ssl .sh b{font-size:11.5px}#mb .setg.cp .ssl .sh em{font-size:11px}
+#mb .setg.cp .ssl .rg{margin:0;height:18px}
+#mb .sinfo{min-height:34px;padding:5px 9px;margin:2px 0 6px;font-size:12px}
+#mb .sft{display:flex;gap:6px}#mb .sft .srst{flex:1;padding:5px;font-size:12.5px}

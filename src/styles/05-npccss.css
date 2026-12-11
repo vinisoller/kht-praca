@@ -1,0 +1,27 @@
+#modal.nq .mbox{padding:10px!important}
+#modal.nq .mqh{margin:0 28px 8px 0;gap:10px}#modal.nq .mqh .mqe{font-size:30px;width:44px;height:44px;border-radius:12px;background:#fff6df;border:3px solid #4a2d14;display:flex;align-items:center;justify-content:center;flex:none}
+#modal.nq .mqh b{font-size:19px;color:#ffe9b0;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1}#modal.nq .mqh small{color:#f3dfae;font-size:12px}
+#modal.nq .mqc{display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:center;padding:7px 10px 8px;margin:0 0 6px;border-width:2px;border-radius:12px}
+#modal.nq .mqc>*{grid-column:1/-1}
+#modal.nq .mqc h4{font-size:15px;margin:0;grid-column:1;grid-row:1}
+#modal.nq .mqc .mqb{grid-column:2;grid-row:1;justify-self:end;flex-wrap:nowrap;gap:5px}
+#modal.nq .mqc .mqb:has(.act+.act){grid-column:1/-1;grid-row:auto;justify-self:stretch;margin-top:3px}#modal.nq .mqc .mqb:has(.act+.act) .act{flex:1}
+#modal.nq .mqc .mqb .act{padding:2px 12px!important;font-size:13px!important;min-height:0;height:auto}
+#modal.nq .mqc .mqb .ohint2,#modal.nq .mqc .mqb .ap{font-size:11px;padding:0;margin:0;white-space:nowrap}
+#modal.nq .mqc p{font-size:12.5px;margin:0;line-height:1.25}
+#modal.nq .mqc .mqo{margin:0;gap:5px;font-size:12px}
+#modal.nq .mqrw{margin:2px 0 0;gap:4px}#modal.nq .mqrw small{font-size:10px}
+#modal.nq .mqp{font-size:12px;padding:0 7px;border-width:2px;border-radius:9px;line-height:17px}
+#modal.nq .mqpb{height:13px;margin:2px 0}#modal.nq .mqpb span{font-size:9.5px;line-height:9px}
+#modal.qcp .qvhd{padding:5px 10px;margin:4px 0 6px;gap:8px;border-width:2px;border-radius:12px}
+#modal.qcp .qvhi{font-size:24px}#modal.qcp .qvhd b{font-size:16px}#modal.qcp .qvhd small{display:none}
+#modal.qcp .qvc{font-size:11px;padding:0 7px;border-width:2px}
+#modal.qcp .qvg{grid-template-columns:1fr!important;gap:6px}
+#modal.qcp .qv{gap:3px;padding:6px 9px 7px;border-width:2px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#modal.qcp .qva{width:34px;height:34px;font-size:20px;box-shadow:0 0 0 2px #c9955a}
+#modal.qcp .qvt b{font-size:14px}#modal.qcp .qvt small{font-size:11px}#modal.qcp .qvs{font-size:10px;padding:0 7px}
+#modal.qcp .qvo{min-height:0;font-size:12px;gap:5px}
+#modal.qcp .qrp{font-size:12px;padding:0 7px;border-width:2px;border-radius:9px;line-height:17px}
+#modal.qcp .mqpb{height:13px}#modal.qcp .mqpb span{font-size:9.5px;line-height:9px}
+#modal.qcp .qvf{font-size:11px}
+#modal.qcp .qve{padding:24px 14px}#modal.qcp .qve .qvem{font-size:34px}

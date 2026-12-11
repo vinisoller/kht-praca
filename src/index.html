@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KHT Farm</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style><!--@inc:styles/01-principal.css--></style>
+</head>
+<body>
+<div id="boot"><div class="bt"><div class="bs">🌱</div><div class="bn">KHT Farm</div><div class="bb"><i id="bfill"></i></div><div class="bm" id="btxt">Carregando…</div></div></div>
+<main>
+  <div id="tut" hidden></div>
+  <div id="hcard">
+  <div class="hud" id="hud" role="button" tabindex="0" aria-label="Ver estatísticas">
+    <div class="avatar" id="xpring"><svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><rect x="9" y="27" width="22" height="14" rx="6" fill="#2f6fd0"/><circle cx="20" cy="21" r="8" fill="#f0c49a"/><path d="M12 15Q12 5 20 5Q28 5 28 15Z" fill="#f2d36a"/><ellipse cx="20" cy="15" rx="14" ry="3.5" fill="#f2d36a"/><rect x="12" y="11.5" width="16" height="2.5" fill="#c0392b"/><circle cx="17" cy="21" r="1" fill="#3b2a14"/><circle cx="23" cy="21" r="1" fill="#3b2a14"/><path d="M17 24.5Q20 27 23 24.5" stroke="#3b2a14" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg><em id="lvlbadge">1</em></div>
+    <div class="info"><b id="lvl">Fazendeiro</b><span id="fm"></span><div class="xpb"><i id="xpf"></i></div><span id="need"></span></div>
+  </div>
+  <div id="coinrow"><div id="gold" title="Koin">🪙 <b id="coins">0</b></div>
+  <div id="pgold" title="PKoin: moeda especial (em breve)">💵 <b id="pcoins">0</b></div></div>
+  </div>
+  <div id="wrap" aria-label="Fazenda em 3D isométrico"></div>
+  <div id="tint"></div><canvas id="rain"></canvas><div id="fx"></div>
+  <div id="dock">
+    <button id="shopbtn" aria-label="Abrir loja" title="Loja">🛒</button>
+    <button class="camb" id="setbtn" aria-label="Configurações" title="Configurações">⚙️</button>
+    <button id="fertbtn" aria-label="Sacos de adubo" title="Sacos de adubo" hidden><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M11 5h10l-1.6 4.2C24 11 27 15 27 20.5 27 26 23 29 16 29S5 26 5 20.5C5 15 8 11 12.6 9.2z" fill="#c9a06a" stroke="#6e4524" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.6 8.4h8.8" stroke="#6e4524" stroke-width="2" stroke-linecap="round"/><path d="M16 14.5c-3.6 0-5 3.4-5 3.4s3.6 1.1 5-1.1c1.4 2.2 5 1.1 5 1.1s-1.4-3.4-5-3.4z" fill="#3aa648" stroke="#1f6b2c" stroke-width="1"/><path d="M16 17v5" stroke="#1f6b2c" stroke-width="1.4" stroke-linecap="round"/></svg><small id="fertn">0</small></button>
+    <button class="camb" id="rotl" aria-label="Girar a visão para a esquerda" title="Girar visão (Q)">⟲</button>
+    <button class="camb" id="rotr" aria-label="Girar a visão para a direita" title="Girar visão (E)">⟳</button>
+    <button class="camb" id="harvbtn" aria-label="Colher tudo" title="Colher tudo">🧺<small>Colher<br>Tudo</small><em id="rbadge" hidden></em></button>
+    <button class="camb" id="plantbtn" aria-label="Plantar tudo" title="Plantar tudo (última semente)">🌱<small>Plantar<br>Tudo</small></button>
+    <button id="msbtn" aria-label="Mover vários itens" title="Mover vários itens"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="15" height="15" rx="2" fill="none" stroke="#2f7fc0" stroke-width="2.4" stroke-dasharray="3.5 2.5"/><rect x="14" y="14" width="15" height="15" rx="2" fill="#bfe3ff" stroke="#2f7fc0" stroke-width="2.4"/><path d="M19 21h6M22 18v6" stroke="#2f7fc0" stroke-width="2.2" stroke-linecap="round"/></svg><small>Mover</small></button>
+    <button id="spadebtn" aria-label="Pá: remover canteiros" title="Pá: remover canteiros (devolve metade do valor)"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M9 7L19 17" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M9 7L19 17" stroke="#c18a4a" stroke-width="1.2" stroke-linecap="round"/><path d="M6.5 8.5L10.5 4.5" stroke="#5b4a2b" stroke-width="3.2" stroke-linecap="round"/><path d="M17.5 15.5L24.5 14.5L27.5 20L28.5 27.5L21 26.5L15.5 23.5Z" transform="rotate(0)" fill="#b9c2cc" stroke="#5b6670" stroke-width="1.6" stroke-linejoin="round"/></svg><small>Pá</small></button>
+    <button id="galbtn" class="off" aria-label="Galpão: estoque e itens guardados" title="Galpão (libera ao comprar, nível 10)"></button>
+    <button id="hoebtn" aria-label="Enxada: criar canteiro" title="Enxada: criar canteiro (15 Koins)"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M7 27L21 9" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M7 27L21 9" stroke="#c18a4a" stroke-width="1.2" stroke-linecap="round"/><path d="M19 6.5L26.5 12.5L24 15.8L16.8 10.3Z" fill="#b9c2cc" stroke="#5b6670" stroke-width="1.6" stroke-linejoin="round"/></svg><small>15🪙</small></button>
+  </div>
+  <style id="cfgcss"><!--@inc:styles/02-cfgcss.css--></style>
+<style id="toastcss"><!--@inc:styles/03-toastcss.css--></style>
+<style id="frcss"><!--@inc:styles/04-frcss.css--></style>
+<style id="npccss"><!--@inc:styles/05-npccss.css--></style>
+<style id="npccss2"><!--@inc:styles/06-npccss2.css--></style><div id="topr">
+    <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
+    <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
+    <div id="topb">
+      <button id="questbtn" aria-label="Missões diárias" title="Missões diárias">📜<em id="qbadge" hidden></em></button>
+      <button class="camb" id="achbtn" aria-label="Conquistas" title="Conquistas">🏆<em id="abadge" hidden></em></button>
+      <button class="camb" id="frbtn" hidden aria-label="Amigos" title="Amigos">👥<em id="frbadge" hidden></em></button>
+      <button class="camb" id="plzbtn" aria-label="Praça: encontrar outros jogadores" title="Praça (jogadores online)">🏛️</button>
+      <button class="camb" id="lgbtn" aria-label="Lagoa: pescar com outros jogadores" title="Lagoa (pesca)">🎣</button>
+      <button class="camb" id="mkbtn" aria-label="Mercado: comprar e vender com outros jogadores" title="Mercado"><img class="mki" alt="" src="@@IMG:img-11.png@@"><em id="mkbadge" hidden></em></button>
+    </div>
+  </div>
+  <button id="helpbtn" aria-label="Ajuda: como jogar" title="Ajuda: como jogar">❓<em id="hbadge" hidden>!</em></button>
+  <div id="pzl"></div>
+  <div id="pztop"><span id="pzcnt">🏛️ Praça</span></div>
+  <div id="pzc" role="region" aria-label="Chat da praça"><div id="pzgrip" title="Arraste para mudar o tamanho" aria-hidden="true"></div>
+    <div id="pzch"><span>💬 Chat da praça</span><button type="button" id="pzcmin" aria-label="Esconder o chat" title="Esconder o chat">—</button></div>
+    <div id="pzlog" aria-live="polite"></div>
+    <form id="pzf" autocomplete="off"><input id="pzin" maxlength="100" placeholder="Digite e aperte Enter…  (/ajuda)" enterkeyhint="send" aria-label="Mensagem"><button type="submit" aria-label="Enviar">➤</button></form>
+  </div>
+  <button id="pzcb" type="button" aria-label="Abrir o chat">💬<em id="pzcn" hidden>0</em></button>
+  <button id="pzout" type="button" aria-label="Voltar para a fazenda">🚪 Sair</button>
+  <button id="lgbar" type="button" aria-label="Balde de peixes">🪣 Balde <em>0/50</em></button>
+  <div id="fsh" hidden><div class="fshrow"><div class="fcol" title="Tensão da linha"><i id="fsht"></i><u>🧵</u></div><div id="fshtrack"><div id="fshbar"></div><div id="fshfish"></div></div><div class="fcol" title="Progresso"><i id="fshp"></i><u>🐟</u></div></div><div id="fshwarn"></div><div id="fshname"></div></div>
+  <div id="pzcard"></div>
+  <div id="vsbar"></div>
+  <div id="vsnm"></div>
+  <button id="vsout" type="button" aria-label="Voltar para a minha fazenda">🚪 Voltar para minha fazenda</button>
+  <div id="modal" hidden><div class="mbox"><div class="mhead"><h2 id="mt"></h2><button id="mx" aria-label="Fechar">✕</button></div><div id="mb"></div><div id="mbtns"></div></div></div>
+  <div id="seedcur"></div><div id="fertpop" hidden></div>
+  <div id="banner" hidden><span id="bt"></span><span style="display:flex;gap:6px"><button id="rotbtn" hidden>↻ Girar</button><button id="cancel">Cancelar</button></span></div>
+  <div id="msg"></div>
+  <div id="expar" hidden></div>
+  <div class="panel" id="expp" hidden></div>
+  <div class="panel" id="msp" hidden></div>
+  <div class="panel" id="menu" hidden>
+    <button id="close" aria-label="Fechar">✕</button>
+    <div id="seedhd" class="pfh" hidden></div>
+    <input id="seedq" class="srch" type="search" placeholder="🔍 Pesquisar planta..." autocomplete="off">
+    <div class="tabs" id="seedtabs"></div>
+    <div class="seeds" id="seeds"></div>
+    <div class="menufoot"><button id="mvbtn">✋ Mover canteiro</button><button id="rmbtn">🧹 Remover canteiro</button></div>
+  </div>
+  <div class="panel" id="shop" hidden>
+    <div class="shophead"><h2>Loja</h2><button id="shopclose" aria-label="Fechar loja">✕</button></div>
+    <div class="shl"><div class="ifl cq shs" id="tabs"></div><div class="ipn shp"><input id="shopq" class="srch" type="search" placeholder="🔍 Pesquisar nesta aba..." autocomplete="off"><div class="seeds" id="items"></div></div></div>
+    <div class="subtabs" id="subtabs" hidden></div>
+  </div>
+  <div id="qm" hidden></div>
+  <div id="atip" hidden></div>
+</main>
+<script><!--@inc:js/01-imagens-compartilhadas.js--></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script><!--@inc:js/02-conta-login-save.js--></script>
+<script type="text/plain" id="gamejs"><!--@game--></script>
+<script><!--@inc:js/03-icones-voxel.js--></script>
+<script><!--@inc:js/04-icones-extra.js--></script></body>
+</html>

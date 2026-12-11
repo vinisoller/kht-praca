@@ -1,0 +1,37 @@
+#modal.nq .mqc .mqb .ohint2{white-space:normal;text-align:right;max-width:200px;line-height:1.1}
+.qv.qdn{opacity:.62;filter:saturate(.7)}
+.qv .qtb{margin-left:auto;padding:4px 16px;font:800 14px "Baloo 2",sans-serif}
+.qv.qbx{border-style:dashed}
+.qv.qwk{border-color:#b07a3a;background:linear-gradient(#fff6df,#f6e3b3)}
+.qsec{margin:10px 2px 6px;font:800 15px "Baloo 2",sans-serif;color:#ffe9b0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#modal.qcp .qsec{margin:8px 2px 4px;font-size:13px}
+.qv.qrest{flex-direction:row;justify-content:center;padding:10px;font-weight:800;opacity:.8}
+.qv .qrr{position:static!important;flex:none;width:30px;height:30px;border-radius:9px;border:2px solid #c9955a;background:#fff3d6;font-size:15px;padding:0;cursor:pointer}
+.qv .qvo .oc{background:#fff;border-radius:10px}
+.qv .qhint{margin-left:auto}
+.qev{margin:0 2px 6px;padding:4px 10px;border-radius:10px;background:rgba(255,214,90,.18);border:2px dashed rgba(255,214,90,.55);color:#ffe9b0;font-weight:800;font-size:12px}
+
+.sc .buy .bcost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;background:rgba(0,0,0,.18);border-radius:999px;padding:0 8px;font-size:.92em}
+.sc .chs span i,.sc .pr i{font-style:normal;font-size:9.5px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.2px;margin-right:4px}
+.lvup{text-align:center;color:#3b2616;padding:4px 6px}
+.lvup .lvb{font-size:54px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.lvup .lvt{display:block;font:800 28px "Baloo 2",sans-serif;margin:2px 0 4px}
+.lvup p{margin:6px 0;font-weight:700}
+.lvup .lvg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}
+.lvup .lvi{width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff6df;border:3px solid #c9955a;border-radius:14px;padding:6px 4px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lvup .lvi b{font:800 13px/1.1 "Baloo 2",sans-serif}
+.lvup .lvi small{font-weight:700;font-size:11px;opacity:.7}
+.lvup .lve{font-size:38px;line-height:44px}
+.lvup .lvn,.lvup .lvm{opacity:.75;font-size:13px}
+#tutmk{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-100%)}
+#tutmk span{display:block;font-size:52px;color:#ffd84a;text-shadow:0 0 0 #000,0 3px 0 #6b4423,0 0 10px rgba(0,0,0,.4);animation:tutbob .8s ease-in-out infinite alternate}
+#tutmk i{position:absolute;left:50%;top:100%;width:84px;height:40px;margin:-18px 0 0 -42px;border:5px solid #ffd84a;border-radius:50%;animation:tutring 1.1s ease-out infinite}
+@keyframes tutbob{from{transform:translateY(-14px)}to{transform:translateY(0)}}
+@keyframes tutring{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.4)}}
+.ckc.pre{opacity:.4;filter:grayscale(1)}
+
+.sc .chs span:not(:first-child){flex-direction:column;line-height:1.05!important;padding:2px 3px!important;gap:0!important}
+.sc .chs span:not(:first-child) i{margin:0!important;font-size:8.5px}
+.sc .chs span .cv{display:inline-flex;align-items:center;gap:2px;font-weight:800;white-space:nowrap}
+.ic2i:has(img.bvi){background:none!important;box-shadow:none!important;border-radius:0}
+.ic2i img.bvi{width:76px!important;height:76px!important;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}

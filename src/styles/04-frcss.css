@@ -1,0 +1,17 @@
+#modal.fr .frg{grid-template-columns:1fr!important;gap:8px}
+#modal.fr .frem{padding:14px 10px;gap:4px}#modal.fr .frem .fremi{font-size:28px}
+#modal.fr .frc2,#modal.fr .frad{flex-wrap:wrap}#modal.fr .frp2{padding:8px 10px}#modal.fr .frp2 small{display:block;margin-top:5px}
+#modal.fr .mhead{position:absolute;top:10px;right:12px;margin:0;z-index:3}
+#modal.fr .frh{gap:10px;margin:0 0 8px;padding-right:38px}
+#modal.fr .fri{width:44px;height:44px;font-size:22px;border-radius:12px}
+#modal.fr .frh>b{font-size:20px;flex:1;white-space:nowrap}
+#modal.fr .frh .tabs.stabs{flex:none}#modal.fr .frh .stabs .tab{padding:4px 9px;font-size:12px}
+#modal.fr .frpn,#modal.fr .frp2{padding:6px;border-radius:14px;background:rgba(0,0,0,.14)}
+#modal.fr .frph{margin:0 2px 5px}#modal.fr .frph b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#f3dfae;margin:0}
+#modal.fr .frr{padding:4px 7px;margin-bottom:5px;gap:8px;border-width:2px;border-radius:11px}
+#modal.fr .frr .fa{width:40px;height:40px;border-width:3px;border-color:#c9955a}
+#modal.fr .frr .fi b{font-size:14px}#modal.fr .frr .fi small{font-size:11px}
+#modal.fr .frr button{padding:3px 12px;font-size:13px}
+#modal.fr .frpg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;color:#ffe9b0;font-weight:800;font-size:12px}
+#modal.fr .frpg .pgb{border:2px solid #4a2d14;border-radius:10px;background:#f6e3b0;color:#5a3a1a;font:800 12px "Baloo 2",sans-serif;padding:2px 12px;cursor:pointer;box-shadow:0 2px 0 #3b2510}
+#modal.fr .frpg .pgb:disabled{opacity:.45;cursor:default}

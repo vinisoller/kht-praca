@@ -1,0 +1,199 @@
+
+var VF=[[0,1,2,1],[0,-1,2,1],[2,1,0,1],[2,-1,0,1],[1,1,0,2]],VMAT=null,GEOC={};
+function vcuts(lo,hi,per){var r=[lo];for(var k=Math.floor(lo/per+1e-9)+1;k*per<hi-1e-6;k++)r.push(k*per);r.push(hi);return r}
+function voxArr(a){
+  var P=[],N=[],C=[],I=[],nv=0;
+  for(var i=0;i<a.length;i+=10){
+    var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8];
+    for(var fi=0;fi<5;fi++){
+      var F=VF[fi],ax=F[0],sg=F[1],ua=F[2],va=F[3],fv=sg>0?hi[ax]:lo[ax];
+      var pp=(pt===3&&ax===1)?Math.max(per,.08):per;
+      var uc=(pt===1||pt===3)&&pp>0?vcuts(lo[ua],hi[ua],pp):[lo[ua],hi[ua]];
+      var vc=(pt===2||pt===3)&&pp>0?vcuts(lo[va],hi[va],pp):[lo[va],hi[va]];
+      var cyc=((ua+1)%3===va),flip=(cyc?1:-1)*sg<0;
+      for(var iu=0;iu<uc.length-1;iu++)for(var iv=0;iv<vc.length-1;iv++){
+        var col=c1;
+        if(pt){var mu=Math.floor((uc[iu]+uc[iu+1])/2/pp+1e-9),mv=Math.floor((vc[iv]+vc[iv+1])/2/pp+1e-9);if((((pt===1?mu:(pt===2?mv:mu+mv))&1)===0))col=c2}
+        var cr=(col>>16&255)/255,cg=(col>>8&255)/255,cb=(col&255)/255;
+        var us=[uc[iu],uc[iu+1],uc[iu+1],uc[iu]],vs=[vc[iv],vc[iv],vc[iv+1],vc[iv+1]],ord=flip?[3,2,1,0]:[0,1,2,3];
+        for(var k=0;k<4;k++){var p=[0,0,0],j=ord[k];p[ax]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);var n=[0,0,0];n[ax]=sg;N.push(n[0],n[1],n[2]);C.push(cr,cg,cb)}
+        I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
+      }
+    }
+  }
+  return {P:P,N:N,C:C,I:I};
+}
+function voxGeo(a,key){
+  if(key&&GEOC[key])return GEOC[key];
+  var r=voxArr(a),g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(r.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(r.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(r.C,3));g.setIndex(r.I);
+  if(key)GEOC[key]=g;return g;
+}
+function vLevel(id,d){
+  if(BLD[id]||WSLIM[id]||id==='galpao')return Math.min(3,(d&&d.lv)||1);
+  return 1;
+}
+/* oficinas e galpão: antes o visual dependia do nível do jogador; agora cada uma tem o próprio nível (começa em 1) */
+function wsMigrate(){
+  if(S.wsv)return;S.wsv=1;var L=level().l;
+  function old(id){if(id==='galpao')return L>=26?3:(L>=18?2:1);return Math.max(1,Math.min(3,WSLIM[id].filter(function(l){return L>=l}).length))}
+  S.deco.concat(S.stor||[]).forEach(function(d){if((WSLIM[d.id]||d.id==='galpao')&&d.lv===undefined)d.lv=old(d.id)});
+}
+var WSUPL={lagop:[16,24],moinho:[18,26],padaria:[20,28],queijaria:[22,30],composteira:[25,33],galpao:[18,26]};
+function wsUpCost(id,lv){return Math.round(DECO[id].cost*(lv===1?1:2.2)/50)*50}
+function upgradeWs(d){
+  var lv=d.lv||1,O=DECO[d.id];if(lv>=3)return;
+  var rq=WSUPL[d.id][lv-1],c=wsUpCost(d.id,lv);
+  if(level().l<rq){say('Evoluir exige o nível '+rq+'.');return}
+  var miss=S.coins<c;
+  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):'Visual melhor')}]}),[{t:'⬆️ Evoluir',f:function(){
+    if(S.coins<c){say('Faltam '+(c-S.coins)+' Koins para evoluir.');return}
+    if(d.id==='lagop'&&!pondRoom(d)){say('Não há espaço livre ao redor do lago. Mova ou guarde o que está encostado nele.');return}
+    if(SV.on){SV.upgrade(d);return}
+    S.coins-=c;S.st.spent+=c;d.lv=lv+1;rebuildDeco();save();hud();
+    var gg=DG[S.deco.indexOf(d)];if(gg)buildFx(d,gg);
+  }}]);
+}
+/* utilidades de blocos (BMD): remove blocos por índice / extrai blocos deslocados */
+function bxDrop(a,idx){var s={},o=[],i,k;for(k=0;k<idx.length;k++)s[idx[k]]=1;for(i=0;i<a.length;i+=10)if(!s[i/10])for(k=0;k<10;k++)o.push(a[i+k]);return o}
+
+/* ===== Animações das construções em voxel — parte pura (estado em função do tempo, sem three) =====
+   BFXD[id+nível]: sm = índices dos blocos de fumaça parada no modelo (removidos e trocados por fumaça animada) · ch = chaminés [x,y,z]
+   vn = cata-vento {i: bloco da seta antiga (removido), p: centro do cata-vento [x,y,z]} · ft = penas [x0,x1,z0,z1,y] · hy = palha [x0,x1,z0,z1,topo]
+   fl = moscas [cx,cy,cz,rx,rz] · bb = bolhas/vapor [x0,x1,z0,z1,y] · sp = brilhos [x,y,z,deslize]
+   Coordenadas = unidades do modelo (BMD/1000). make(k).step(t,act,vento,rot) preenche g[i].a = n×7 floats: x,y,z,sx,sy,sz,rotY (tamanho 0 = oculto). */
+var BFXD={
+ casa1:{sm:[56,57,58],ch:[[-0.603,2.16,-0.37]]},
+ casacampo1:{sm:[55,56,57],ch:[[-0.885,2.11,-0.35]]},
+ casagrande1:{sm:[77,78,79,82,83,84],ch:[[-0.58,3.11,-0.7],[0.52,3.06,-0.2]]},
+ padaria1:{sm:[60,61,62],ch:[[0.545,2.21,-0.325]]},
+ padaria2:{sm:[60,61,62,68,69,70],ch:[[0.475,2.21,-0.315],[1.145,1.29,-0.115]]},
+ padaria3:{sm:[94,95,96,102,103,104],ch:[[0.575,2.66,-0.38],[1.245,1.29,-0.18]]},
+ queijaria1:{sm:[59,60,61],ch:[[-0.755,2.06,-0.31]],sp:[[.675,.23,.79],[.525,.13,.84]]},
+ queijaria2:{sm:[59,60,61],ch:[[-1.037,2.06,-0.31]],sp:[[.392,.33,.79],[.242,.13,.84]]},
+ queijaria3:{sm:[59,60,61],ch:[[-1.037,2.76,-0.31]],sp:[[.392,.33,.79],[.242,.13,.84]]},
+ galinheiro1:{ft:[-.7,.7,.4,.8,.85]},
+ galinheiro2:{ft:[-.8,.8,.4,.85,.85]},
+ galinheiro3:{ft:[-.8,.8,.45,.9,.85],vn:{i:28,p:[.065,2.32,-.125]}},
+ chiqueiro1:{fl:[0,.42,.4,.75,.4]},
+ chiqueiro2:{fl:[-.15,.5,.4,.8,.45]},
+ chiqueiro3:{fl:[-.15,.5,.4,.8,.45]},
+ celeiro1:{hy:[[-.9,-.5,.6,.9,.3],[-.35,-.05,.69,.91,.22]]},
+ celeiro2:{hy:[[-1.05,-.65,.7,1,.52],[-.55,-.25,.72,.98,.24]]},
+ celeiro3:{hy:[[-1.125,-.725,.725,1.025,.52],[-.645,-.305,.745,1.005,.26]],vn:{i:80,p:[-.025,2.87,-.225]}},
+ composteira1:{bb:[[-.28,.5,-.26,.13,.28]],st:.55},
+ composteira2:{bb:[[.04,.53,-.3,.07,.28],[-.58,-.1,-.3,.07,.28]],st:.55},
+ composteira3:{bb:[[.32,.68,-.26,.02,.28],[-.18,.18,-.26,.02,.28],[-.68,-.32,-.26,.02,.28]],st:.35},
+ galpao1:{sp:[[-.87,.25,.855]]},
+ galpao2:{sp:[[-1.17,.25,.865],[.63,.23,.865],[1.13,.25,.315]]},
+ galpao3:{sp:[[-1.17,.25,.79],[1.13,.25,.24],[-.64,1.4,.7,.66]]}
+};
+/* cata-vento: 4 pás coloridas (vermelha, amarela, azul e verde) em volta de um miolo claro; blocos em milésimos, eixo no centro, pás no plano x-y */
+var VANEB=[34,189,0,88,-16,16,15222060,0,0,0,-88,0,34,189,-16,16,15911244,0,0,0,-189,-34,-88,0,-16,16,4165590,0,0,0,0,88,-189,-34,-16,16,6076462,0,0,0,-35,35,-35,35,-40,40,16183520,0,0,0];
+var BFX=(function(){
+  function H(a,b){var v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)}
+  function fr(x){return x-Math.floor(x)}
+  function ss(u){u=u<0?0:u>1?1:u;return u*u*(3-2*u)}
+  function sz(a,i,x,y,z,sx,sy,sz2,ry){var k=i*7;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=sx;a[k+4]=sy;a[k+5]=sz2;a[k+6]=ry}
+  function make(key){
+    var D=BFXD[key];if(!D)return null;
+    var g=[],fn=[];
+    function add(c,n,l,f){var o={c:c,n:n,l:l||0,a:new Float32Array(n*7)};g.push(o);fn.push(f(o.a));return o}
+    if(D.ch)add(0xe9ecf0,D.ch.length*5,0,function(a){return function(t,act,wd,cs,sn){
+      var NP=5,P=3.7,e=.72+.28*act,nv=act>.5?5:2;
+      D.ch.forEach(function(c,ci){for(var i=0;i<NP;i++){
+        var u=fr(t/P+i/NP+ci*.37),k=ci*NP+i;
+        if(i>=nv){sz(a,k,0,0,0,0,0,0,0);continue}
+        var s=(.08+.1*u)*e*(1-ss((u-.62)/.38)),w=(.04+.3*u*u)*wd,wob=.05*Math.sin(6.283*(t*.35+i*.21+u*1.2)),
+            dx=w*.7071+wob*.7071,dz=-w*.7071-wob*.7071;
+        sz(a,k,c[0]+dx*cs-dz*sn,c[1]+.02+.95*u*(.7+.3*act),c[2]+dx*sn+dz*cs,s,s,s,i*1.7+u*2.2+ci)
+      }})}});
+    if(D.ft)add(0xfffbe8,3,0,function(a){return function(t,act,wd,cs,sn){
+      var r=D.ft,P=6.5;
+      for(var j=0;j<3;j++){
+        var q=t/P+j/3,kk=Math.floor(q),u=q-kk,x0=r[0]+(r[1]-r[0])*H(j,kk),z0=r[2]+(r[3]-r[2])*H(j+7,kk),
+            wx=.35*wd*u,wz=-.2*wd*u,x=x0+.1*Math.sin(u*13+j*2)+wx*cs-wz*sn,z=z0+.07*Math.cos(u*10+j)+wx*sn+wz*cs,y=r[4]-(r[4]-.04)*u,s=.095*(1-ss((u-.88)/.12))*ss(u/.06);
+        sz(a,j,x,y,z,s,s*.3,s*.6,u*9+j)
+      }}});
+    if(D.hy)add(0xe3bf5f,D.hy.length*3,0,function(a){return function(t,act,wd,cs,sn){
+      for(var ri=0;ri<D.hy.length;ri++){var r=D.hy[ri];for(var j=0;j<3;j++){
+        var id=ri*3+j,P=4.2+j*.8+ri*.5,q=t/P+j*.31+ri*.17,kk=Math.floor(q),u=q-kk,x0=r[0]+(r[1]-r[0])*H(id,kk),z0=r[2]+(r[3]-r[2])*H(id+9,kk),
+            wx=.8*wd*u,wz=-.45*wd*u,x=x0+.04*Math.sin(u*17+id)+wx*cs-wz*sn,z=z0+wx*sn+wz*cs,y=r[4]+.05+.5*(4*u*(1-u))*(.6+.4*H(id+3,kk)),s=.08*ss(u/.08)*(1-ss((u-.9)/.1));
+        sz(a,id,x,y,z,s,s*.4,s*.8,u*8+id)
+      }}}});
+    if(D.fl)add(0x2b2b2b,3,0,function(a){return function(t,act,wd,cs,sn){
+      var r=D.fl;
+      for(var j=0;j<3;j++){
+        var x=r[0]+r[3]*Math.sin(t*1.9+j*2.1)*Math.cos(t*.7+j)+.012*Math.sin(t*31+j),z=r[2]+r[4]*Math.sin(t*2.3+j*1.4)+.012*Math.cos(t*27+j),y=r[1]+.07*Math.sin(t*6.5+j*3)+.03*Math.sin(t*23+j);
+        sz(a,j,x,y,z,.05,.04,.05,t*5+j)
+      }}});
+    if(D.bb){
+      var nb=D.bb.length;
+      add(0xa8d86e,nb*3,0,function(a){return function(t,act,wd,cs,sn){
+        for(var ri=0;ri<nb;ri++){var r=D.bb[ri];for(var j=0;j<3;j++){
+          var id=ri*3+j,P=2.3+H(id,3)*1.1,q=t/P+H(id,5),kk=Math.floor(q),u=q-kk,x=r[0]+(r[1]-r[0])*(.1+.8*H(id+kk*3,11)),z=r[2]+(r[3]-r[2])*(.1+.8*H(id+kk*5,13)),
+              s=u<.8?(.015+.075*ss(u/.8)):0;
+          sz(a,id,x,r[4]+s*.5,z,s,s,s,0)
+        }}}});
+      add(0xeaf5dc,nb*2,0,function(a){return function(t,act,wd,cs,sn){
+        var hh=D.st;
+        for(var ri=0;ri<nb;ri++){var r=D.bb[ri];for(var j=0;j<2;j++){
+          var id=ri*2+j,P=3.4,u=fr(t/P+j*.5+H(id,7)),wx=.25*wd*u*u,wz=-.12*wd*u*u,x=(r[0]+r[1])/2+(j?.08:-.08)+.03*Math.sin(u*9+id)+wx*cs-wz*sn,z=(r[2]+r[3])/2+wx*sn+wz*cs,
+              s=(.05+.07*u)*(1-ss((u-.55)/.45));
+          sz(a,id,x,r[4]+.05+hh*u,z,s,s,s,u*3+id)
+        }}}});
+    }
+    if(D.sp)add(0xfff3b0,D.sp.length,1,function(a){return function(t,act,wd,cs,sn){
+      for(var i=0;i<D.sp.length;i++){
+        var p=D.sp[i],per=3.2+i*.7,q=fr(t/per+i*.29),v=q<.22?Math.sin(q/.22*3.1416):0,sw=p[3]?p[3]*(q/.22):0,x=p[0]+sw,s=.12*v;
+        sz(a,i,x,p[1]+.03*v,p[2],s,s,s,t*2.5+i)
+      }}});
+    var S={g:g,vane:D.vn||null,step:function(t,act,wd,rot){
+      var cs=Math.cos(rot||0),sn=Math.sin(rot||0); /* vento do mundo → local: x_l = cosθ·x_w − sinθ·z_w ; z_l = sinθ·x_w + cosθ·z_w, θ = rotação Y do grupo */
+      for(var i=0;i<fn.length;i++)fn[i](t,act===undefined?1:act,wd===undefined?1:wd,cs,sn);
+      S.vaneRot=D.vn?(t*1.7+.8*Math.sin(t*.37)):0;
+    },vaneRot:0};
+    return S;
+  }
+  return {make:make};
+})();
+
+/* adaptador three: fumaça, cata-vento e demais efeitos das construções (InstancedMesh por cor; o cata-vento é um grupo que fica virado para a câmera e gira) */
+function bfxAttach(g,k){
+  var X=BFXD[k],s=BFX.make(k);if(!s)return;dnInit();
+  var ims=[],pg=null,sp=null,fz=false;
+  s.g.forEach(function(G){
+    var im=new THREE.InstancedMesh(DNG.box,G.l?new THREE.MeshBasicMaterial({color:G.c}):new THREE.MeshLambertMaterial({color:G.c}),G.n);
+    im.frustumCulled=false;im.visible=false;g.add(im);ims.push(im);
+  });
+  if(X.vn){pg=new THREE.Group();pg.position.set(X.vn.p[0],X.vn.p[1],X.vn.p[2]);sp=new THREE.Group();var vm=new THREE.Mesh(voxGeo(VANEB,'vane'),VMAT);vm.castShadow=true;sp.add(vm);pg.add(sp);g.add(pg)}
+  g.userData.an=function(ts){
+    if(pg)pg.rotation.y=Math.atan2(CAMDIR.x,CAMDIR.z)-g.rotation.y;
+    var on=cfg('bfx');
+    if(!on&&fz)return;
+    fz=!on;
+    var t=on?ts/1000:1.7,d=g.userData.dd,act=1,i,j,a,im,q;
+    if(d&&WS[d.id])act=(d.jobs||[]).some(function(jb){return !jobDone(jb)})?1:.35;
+    s.step(t,act,.7+.4*WIND.uA.value,g.rotation.y);
+    for(i=0;i<ims.length;i++){
+      a=s.g[i].a;im=ims[i];
+      for(j=0;j<s.g[i].n;j++){q=j*7;DNO.position.set(a[q],a[q+1],a[q+2]);DNO.rotation.y=a[q+6];DNO.scale.set(a[q+3],a[q+4],a[q+5]);DNO.updateMatrix();im.setMatrixAt(j,DNO.matrix)}
+      im.instanceMatrix.needsUpdate=true;im.visible=true;
+    }
+    DNO.rotation.y=0;
+    if(sp)sp.rotation.z=s.vaneRot;
+  };
+  g.userData.an(1700);
+}
+function voxMesh(id,lv){
+  var g=new THREE.Group(),M=BMD[id],D=M[Math.min(lv,M.length)-1],k=id+(Math.min(lv,M.length)),X=BFXD[k],ab=D.b;
+  if(!VMAT)VMAT=new THREE.MeshLambertMaterial({vertexColors:true});
+  if(X){var dr=(X.sm||[]).slice();if(X.vn)dr.push(X.vn.i);ab=bxDrop(D.b,dr)}
+  var m=new THREE.Mesh(voxGeo(ab,X?k+'f':k),VMAT);m.castShadow=true;m.receiveShadow=true;g.add(m);
+  if(D.sa){var sg=new THREE.Group();sg.position.set(D.hub[0]/1000,D.hub[1]/1000,D.hub[2]/1000);var sm=new THREE.Mesh(voxGeo(D.sa,k+'s'),VMAT);sm.castShadow=true;sg.add(sm);g.add(sg);MILLBL.push(sg)}
+  if(X)bfxAttach(g,k);
+  return g;
+}
+/* Decorações em blocos (voxel), no estilo das construções: flores, árvores, espantalhos, poço e adereços de fazenda.
+   Cada uma: u=tamanho do bloco, c=centro [x,z], p=paleta, q=[direção(eixo*2+sinal), plano, u, v, largura, altura, cor] */
+CROPS.forEach(function(c){DECO['tf_'+c.id]={e:'🏆',n:'Troféu: '+c.n,cost:0,w:1,h:1,trophy:c.id}});
