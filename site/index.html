@@ -2096,7 +2096,7 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.qcp .mqpb{height:13px}#modal.qcp .mqpb span{font-size:9.5px;line-height:9px}
 #modal.qcp .qvf{font-size:11px}
 #modal.qcp .qve{padding:24px 14px}#modal.qcp .qve .qvem{font-size:34px}</style>
-<div id="topr">
+<style id="npccss2">#modal.nq .mqc .mqb .ohint2{white-space:normal;text-align:right;max-width:200px;line-height:1.1}</style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
     <div id="topb">
@@ -11151,6 +11151,7 @@ function saCalc(el){
   if(el.getClientRects().length>0&&!el.closest('[hidden]')){var cs=getComputedStyle(el);vo=/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2;ho=/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2}
   if(el.id==='mb'&&el.closest('#modal.pn')){vo=false;ho=false}
   if(el.id==='mb'&&el.querySelector('.hb')){vo=false;ho=false}
+  if(el.id==='mb'&&el.closest('#modal.nq,#modal.qcp')){vo=false;ho=false}
   if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf'))){vo=false;ho=false}
   return [vo,ho];
 }
@@ -13020,7 +13021,7 @@ function mqDialog(npc){
     else if(e.st==='done')btn='<div class="ap">✅ Concluída hoje</div>';
     h+='<div class="mqb">'+btn+'</div></div>';
   });
-  showModal('',h,[]);var mqm=document.getElementById('modal');mqm.classList.add('q');mqm.classList.add('nq');mqm.setAttribute('data-gw','460x'+Math.min(580,86+Math.max(1,es.length)*(es.length&&es[0].st==='offer'?160:104)));
+  showModal('',h,[]);var mqm=document.getElementById('modal');mqm.classList.add('q');mqm.classList.add('nq');mqm.setAttribute('data-gw','460x'+Math.min(620,118+Math.max(1,es.length)*(es.length&&es[0].st==='offer'?170:116)));
   document.querySelectorAll('#mb button[data-mqa]').forEach(function(b){b.onclick=function(){mqDo('fm_mq_accept',b.getAttribute('data-mqa'),npc)}});
   document.querySelectorAll('#mb button[data-mqd]').forEach(function(b){b.onclick=function(){mqDo('fm_mq_decline',b.getAttribute('data-mqd'),npc)}});
   document.querySelectorAll('#mb button[data-mqe]').forEach(function(b){b.onclick=function(){mqDeliver(b.getAttribute('data-mqe'),npc)}});
@@ -13097,7 +13098,7 @@ function pzNpcFree(){
 /* painel de missões do menu */
 function openQuests(){
   document.getElementById('shop').hidden=true;
-  function show(h){showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','480x'+Math.min(600,Math.max(330,(window.__qn||2)*132+162)));mq.classList.add('qcp');bindQT()}
+  function show(h){showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','480x'+Math.min(640,Math.max(360,(window.__qn||2)*138+190)));mq.classList.add('qcp');bindQT()}
   if(!SV.on){show(qTabs('q')+'<div class="mqc"><p>As missões dos NPCs precisam da sua conta online.</p></div>');return}
   mqLoad(function(j){
     if(!j){say('Não foi possível carregar as missões agora.');return}
