@@ -2069,6 +2069,33 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.fr .frpg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;color:#ffe9b0;font-weight:800;font-size:12px}
 #modal.fr .frpg .pgb{border:2px solid #4a2d14;border-radius:10px;background:#f6e3b0;color:#5a3a1a;font:800 12px "Baloo 2",sans-serif;padding:2px 12px;cursor:pointer;box-shadow:0 2px 0 #3b2510}
 #modal.fr .frpg .pgb:disabled{opacity:.45;cursor:default}</style>
+<style id="npccss">#modal.nq .mbox{padding:10px!important}
+#modal.nq .mqh{margin:0 28px 8px 0;gap:10px}#modal.nq .mqh .mqe{font-size:30px;width:44px;height:44px;border-radius:12px;background:#fff6df;border:3px solid #4a2d14;display:flex;align-items:center;justify-content:center;flex:none}
+#modal.nq .mqh b{font-size:19px;color:#ffe9b0;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1}#modal.nq .mqh small{color:#f3dfae;font-size:12px}
+#modal.nq .mqc{display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:center;padding:7px 10px 8px;margin:0 0 6px;border-width:2px;border-radius:12px}
+#modal.nq .mqc>*{grid-column:1/-1}
+#modal.nq .mqc h4{font-size:15px;margin:0;grid-column:1;grid-row:1}
+#modal.nq .mqc .mqb{grid-column:2;grid-row:1;justify-self:end;flex-wrap:nowrap;gap:5px}
+#modal.nq .mqc .mqb:has(.act+.act){grid-column:1/-1;grid-row:auto;justify-self:stretch;margin-top:3px}#modal.nq .mqc .mqb:has(.act+.act) .act{flex:1}
+#modal.nq .mqc .mqb .act{padding:2px 12px!important;font-size:13px!important;min-height:0;height:auto}
+#modal.nq .mqc .mqb .ohint2,#modal.nq .mqc .mqb .ap{font-size:11px;padding:0;margin:0;white-space:nowrap}
+#modal.nq .mqc p{font-size:12.5px;margin:0;line-height:1.25}
+#modal.nq .mqc .mqo{margin:0;gap:5px;font-size:12px}
+#modal.nq .mqrw{margin:2px 0 0;gap:4px}#modal.nq .mqrw small{font-size:10px}
+#modal.nq .mqp{font-size:12px;padding:0 7px;border-width:2px;border-radius:9px;line-height:17px}
+#modal.nq .mqpb{height:13px;margin:2px 0}#modal.nq .mqpb span{font-size:9.5px;line-height:9px}
+#modal.qcp .qvhd{padding:5px 10px;margin:4px 0 6px;gap:8px;border-width:2px;border-radius:12px}
+#modal.qcp .qvhi{font-size:24px}#modal.qcp .qvhd b{font-size:16px}#modal.qcp .qvhd small{display:none}
+#modal.qcp .qvc{font-size:11px;padding:0 7px;border-width:2px}
+#modal.qcp .qvg{grid-template-columns:1fr!important;gap:6px}
+#modal.qcp .qv{gap:3px;padding:6px 9px 7px;border-width:2px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#modal.qcp .qva{width:34px;height:34px;font-size:20px;box-shadow:0 0 0 2px #c9955a}
+#modal.qcp .qvt b{font-size:14px}#modal.qcp .qvt small{font-size:11px}#modal.qcp .qvs{font-size:10px;padding:0 7px}
+#modal.qcp .qvo{min-height:0;font-size:12px;gap:5px}
+#modal.qcp .qrp{font-size:12px;padding:0 7px;border-width:2px;border-radius:9px;line-height:17px}
+#modal.qcp .mqpb{height:13px}#modal.qcp .mqpb span{font-size:9.5px;line-height:9px}
+#modal.qcp .qvf{font-size:11px}
+#modal.qcp .qve{padding:24px 14px}#modal.qcp .qve .qvem{font-size:34px}</style>
 <div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
@@ -11064,7 +11091,7 @@ function showModal(title,html,btns){
   document.getElementById('mb').innerHTML=html;
   var bx=document.getElementById('mbtns');bx.innerHTML='';
   var prim=false;btns.forEach(function(b){var el=document.createElement('button'),k='';if(b.f){k='act';if(/^(vender|remover|apagar|resetar|excluir|descartar|soltar tudo)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' dng';else if(prim||/^(cancelar|fechar|voltar|n[aã]o)/i.test(b.t.replace(/^[^A-Za-zÀ-ú]+/,'')))k+=' sec';else prim=true}else k='link';el.className=k;el.textContent=b.t;el.onclick=function(){m.hidden=true;if(b.f)b.f()};bx.appendChild(el)});
-  MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.classList.remove('pn');m.classList.remove('fr');m.classList.remove('sm');m.removeAttribute('data-gw');m.onclick=function(e){if(e.target===m)m.hidden=true};
+  MID++;m.querySelector('.mbox').classList.toggle('nt',!title);document.getElementById('mx').hidden=false;m.classList.remove('q');m.classList.remove('w');m.classList.remove('ww');m.classList.remove('m2');m.classList.remove('mkw');m.classList.remove('fzw');m.classList.remove('pn');m.classList.remove('fr');m.classList.remove('sm');m.classList.remove('nq');m.classList.remove('qcp');m.removeAttribute('data-gw');m.onclick=function(e){if(e.target===m)m.hidden=true};
   m.classList.add('gw');m.hidden=false;Promise.resolve().then(function(){gwFit();gwInit();gwPage()});
 }
 /* ===== janelas padronizadas + setas de rolagem ===== */
@@ -12993,7 +13020,7 @@ function mqDialog(npc){
     else if(e.st==='done')btn='<div class="ap">✅ Concluída hoje</div>';
     h+='<div class="mqb">'+btn+'</div></div>';
   });
-  showModal('',h,[]);document.getElementById('modal').classList.add('q');
+  showModal('',h,[]);var mqm=document.getElementById('modal');mqm.classList.add('q');mqm.classList.add('nq');mqm.setAttribute('data-gw','460x'+Math.min(580,86+Math.max(1,es.length)*(es.length&&es[0].st==='offer'?160:104)));
   document.querySelectorAll('#mb button[data-mqa]').forEach(function(b){b.onclick=function(){mqDo('fm_mq_accept',b.getAttribute('data-mqa'),npc)}});
   document.querySelectorAll('#mb button[data-mqd]').forEach(function(b){b.onclick=function(){mqDo('fm_mq_decline',b.getAttribute('data-mqd'),npc)}});
   document.querySelectorAll('#mb button[data-mqe]').forEach(function(b){b.onclick=function(){mqDeliver(b.getAttribute('data-mqe'),npc)}});
@@ -13070,7 +13097,7 @@ function pzNpcFree(){
 /* painel de missões do menu */
 function openQuests(){
   document.getElementById('shop').hidden=true;
-  function show(h){showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','880x512');bindQT()}
+  function show(h){showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','480x'+Math.min(600,Math.max(330,(window.__qn||2)*132+162)));mq.classList.add('qcp');bindQT()}
   if(!SV.on){show(qTabs('q')+'<div class="mqc"><p>As missões dos NPCs precisam da sua conta online.</p></div>');return}
   mqLoad(function(j){
     if(!j){say('Não foi possível carregar as missões agora.');return}
@@ -13090,6 +13117,7 @@ function openQuests(){
       });
     });
     cards.sort(function(x,y){return (y.ok?1:0)-(x.ok?1:0)});
+    window.__qn=cards.length;
     var h=qTabs('q')+'<div class="qvhd"><div class="qvhi">📜</div><div><b>Suas missões</b><small>Converse com os NPCs na praça para pegar novas missões</small></div><div class="qvcn"><span class="qvc ok">✅ '+nr+' pronta'+(nr===1?'':'s')+'</span><span class="qvc">⏳ '+na+' em andamento</span></div></div>';
     if(cards.length)h+='<div class="qvg">'+cards.map(function(c){return c.h}).join('')+'</div>';
     else h+='<div class="qve"><div class="qvem">👵 👨‍🍳 🧓</div><b>Nenhuma missão ativa</b><p>Converse com os NPCs na praça para ver o que eles precisam.</p></div>';
