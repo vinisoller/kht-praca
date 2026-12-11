@@ -292,7 +292,7 @@ renderer.domElement.addEventListener('click',function(e){
   var an=animalAt(tx,ty);
   if(an){if(dist(an)<1.7){interactAnimal(an);return}pending={a:an};target={x:an.x+.5,y:Math.min(H-.3,an.y+1.4)};return}
   var dc=decoAt(tx,ty);
-  if(dc){if(dc.id==='porteira'){gateToggle(dc);return}decoDialog(dc);return}
+  if(dc){decoDialog(dc);return}
   var p=plotAt(tx,ty);
   if(p){
     if(dist(p)<1.7){interact(p);return}

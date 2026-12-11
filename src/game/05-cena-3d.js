@@ -101,7 +101,7 @@ var DECO={
  casacampo:{e:'🏡',n:'Casa de campo',cost:450,w:5,h:3,lvl:4},
  casagrande:{e:'🏘️',n:'Casa grande',cost:1200,w:5,h:5,lvl:9},
  cerca:{e:'🪵',n:'Cerca',cost:5,w:1,h:1},
- porteira:{e:'🚪',n:'Porteira',cost:30,w:1,h:1},
+ porteira:{e:'🚪',n:'Porteira',cost:30,w:2,h:1},
  arvore:{e:'🌳',n:'Árvore',cost:20,w:1,h:1},
  flores:{e:'🌷',n:'Flores do campo',cost:8,w:1,h:1},
  banco:{e:'🪑',n:'Banco',cost:25,w:1,h:1},

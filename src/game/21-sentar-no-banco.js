@@ -399,30 +399,36 @@ function fenceMesh(x,y,r,self){
   });
   return g;
 }
-function gateAxis(x,y,r,self){var h=fenceAt(x+1,y,self)||fenceAt(x-1,y,self),v=fenceAt(x,y+1,self)||fenceAt(x,y-1,self);if(h&&!v)return 0;if(v&&!h)return 1;return (r||0)%2?1:0}
+function gateAxis(x,y,r,self){return (r||0)%2}
+/* porteira dupla (2 espaços): duas folhas presas nos postes das pontas, abrem para o mesmo lado */
 function gateBuild(g,ax,open){
   var B=THREE.BoxGeometry;
-  function add(su,sy,sv,c,u,y,v){return g.add(mesh(new B(ax?sv:su,sy,ax?su:sv),c,ax?v:u,y,ax?u:v))}
-  [-.42,.42].forEach(function(u){add(.15,.84,.15,0x6b4423,u,.42,0);add(.2,.05,.2,0x4a2d14,u,.86,0)});
-  if(!open){
-    [.2,.42,.64].forEach(function(y){add(.7,.07,.06,0xe0b878,0,y,0)});
-    var br=mesh(new B(ax?.05:.8,.06,ax?.8:.05),0xc99a5c,0,.42,0);if(ax)br.rotation.x=.52;else br.rotation.z=.52;g.add(br);
-    add(.05,.5,.07,0xc99a5c,.18,.42,0);
-  }else{
-    [.2,.42,.64].forEach(function(y){add(.06,.07,.46,0xe0b878,-.42,y,.27)});
-    add(.06,.5,.05,0xc99a5c,-.42,.42,.5);
-  }
+  function at(o,su,sy,sv,c,u,y,v){return o.add(mesh(new B(ax?sv:su,sy,ax?su:sv),c,ax?v:u,y,ax?u:v))}
+  [-.96,.96].forEach(function(u){at(g,.16,.9,.16,0x6b4423,u,.45,0);at(g,.22,.05,.22,0x4a2d14,u,.92,0)});
+  var L=[];
+  [-1,1].forEach(function(s){
+    var pv=new THREE.Group();pv.position.set(ax?0:s*.9,0,ax?s*.9:0);
+    [.22,.44,.66].forEach(function(y){at(pv,.84,.07,.06,0xe0b878,-s*.43,y,0)});
+    var br=mesh(new B(ax?.05:.92,.06,ax?.92:.05),0xc99a5c,ax?0:-s*.43,.44,ax?-s*.43:0);if(ax)br.rotation.x=s*.48;else br.rotation.z=-s*.48;pv.add(br);
+    at(pv,.07,.58,.07,0xc99a5c,-s*.83,.44,0);
+    g.add(pv);L.push([pv,s]);
+  });
+  g.userData.gate={L:L,ax:ax,k:0};gateSet(g,open?1:0);
   return g;
 }
+function gateSet(g,k){var G=g.userData.gate;if(!G)return;G.k=k;var e=k*k*(3-2*k);G.L.forEach(function(a){a[0].rotation.y=(G.ax?-1:1)*a[1]*e*1.45})}
 function gateMesh(x,y,r,self,open){return gateBuild(new THREE.Group(),gateAxis(x,y,r,self),open)}
-function gateToggle(d){
-  var open=!d.open;
-  if(!open&&Math.floor(S.px)===d.x&&Math.floor(S.py)===d.y){say('Saia da porteira antes de fechar.');return}
-  function ap(v){if(v)d.open=1;else delete d.open;rebuildDeco()}
-  ap(open);say(open?'Porteira aberta.':'Porteira fechada.');
-  if(SV.on)SV.act('fm_gate_set',{p_x:d.x,p_y:d.y,p_open:open},null,function(){ap(!open)});
-  else save();
+/* abre sozinha quando o personagem chega perto e fecha quando ele se afasta */
+var GTK=0;
+function gateTick(){
+  var now=performance.now(),dt=Math.min(.1,(now-(GTK||now))/1000);GTK=now;
+  try{DG.forEach(function(g){var G=g.userData&&g.userData.gate,d=g.userData&&g.userData.dd;if(!G||!d||d.id!=='porteira')return;
+    var o=fp(d),near=Math.hypot(S.px-(d.x+o.w/2),S.py-(d.y+o.h/2))<1.9,t=near?1:0;if(G.k===t)return;
+    var k=Math.max(0,Math.min(1,G.k+(t>G.k?1:-1)*dt*3.2));gateSet(g,k);
+    if((k>.5)!==!!d.open){if(k>.5)d.open=1;else delete d.open}})}catch(e){}
+  requestAnimationFrame(gateTick);
 }
+requestAnimationFrame(gateTick);
 function ghostify(o){o.traverse(function(m){if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.65;m.castShadow=false}})}
 var pv=null,lastT=null,curRot=0,confirmT=null,lastPtr='mouse';
 function fp(d){var o=DECO[d.id],x=d.id==='lagop'?Math.max(0,Math.min(2,(d.lv||1)-1)):0,w=o.w+x,h=o.h+x;return (d.r||0)%2?{w:h,h:w}:{w:w,h:h}}

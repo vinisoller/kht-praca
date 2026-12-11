@@ -51,7 +51,7 @@ function bootLoad(){
     finish();
   }
 }
-[xpMigrate,wsMigrate,rebuildDeco,rebuildAnimals,rebuildTiles,ensureQuests,achInit,function(){if(S.g)migrateChar()},applyChar,function(){if(!S.g)setTimeout(chooseChar,250);else if(!S.fn)setTimeout(askNames,250)},ensureOrders,hud].forEach(function(f){try{f()}catch(e){reportErr(e)}});requestAnimationFrame(frame);setInterval(save,5000);
+[xpMigrate,gateMigrate,wsMigrate,rebuildDeco,rebuildAnimals,rebuildTiles,ensureQuests,achInit,function(){if(S.g)migrateChar()},applyChar,function(){if(!S.g)setTimeout(chooseChar,250);else if(!S.fn)setTimeout(askNames,250)},ensureOrders,hud].forEach(function(f){try{f()}catch(e){reportErr(e)}});requestAnimationFrame(frame);setInterval(save,5000);
 (function(){if(S.tut===undefined){S.tut=((S.st&&(S.st.harv>0||S.st.earned>0))||S.xp>0||(S.plots&&S.plots.length>2))?'done':0}setTimeout(tutShow,900)})();
 setTimeout(function(){try{bootLoad()}catch(e){var b=document.getElementById('boot');if(b)b.remove();BOOTING=false}},30);
 (function(){

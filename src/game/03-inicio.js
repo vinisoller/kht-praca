@@ -12,7 +12,7 @@ var BLOCK={};
 TREES.forEach(function(t){BLOCK[t[0]+','+t[1]]=1});
 
 
-function fresh(){return{xpc:2,coins:40,xp:0,plots:[{x:6,y:4,c:null,t:0},{x:7,y:4,c:null,t:0},{x:6,y:5,c:null,t:0},{x:7,y:5,c:null,t:0}],px:5,py:4,deco:[{id:'lago',x:11,y:1,r:0}],rem:['4,3','9,6','10,3','3,6'],animals:[],exp:0,mv:3,st:{time:0,harv:0,earned:0,spent:0}}}
+function fresh(){return{gt:2,xpc:2,coins:40,xp:0,plots:[{x:6,y:4,c:null,t:0},{x:7,y:4,c:null,t:0},{x:6,y:5,c:null,t:0},{x:7,y:5,c:null,t:0}],px:5,py:4,deco:[{id:'lago',x:11,y:1,r:0}],rem:['4,3','9,6','10,3','3,6'],animals:[],exp:0,mv:3,st:{time:0,harv:0,earned:0,spent:0}}}
 function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 var PZ={on:false};
 function save(){try{if(VISIT||window.KHT&&KHT.block)return;S.ls=Date.now();var _pz=PZ.on,_a,_b;if(_pz){_a=S.px;_b=S.py;S.px=PZ.fx;S.py=PZ.fy}try{var _raw=JSON.stringify(S);if(window.KHT&&KHT.on)KHT.mem=_raw;else localStorage.setItem(KEY,_raw)}finally{if(_pz){S.px=_a;S.py=_b}}if(window.KHT)KHT.saved()}catch(e){}}
@@ -36,6 +36,8 @@ S.fw=S.fw||14+S.exp;S.fh=S.fh||10+S.exp;S.tox=S.tox||0;S.toy=S.toy||0;W=S.fw;H=S
 var XPN=[45,430,1200,2200,5200,7100,9600,13000,16000,21000,27000,34000,43000,53000,67000,83000,100000,130000,160000,190000,220000,250000,280000,310000,350000,390000,430000,470000,520000,570000,620000,680000,730000,800000,850000,890000,930000,970000,1000000,1100000,1100000,1100000,1200000,1200000,1300000,1300000,1400000,1400000,1500000,1500000,1600000,1600000,1700000,1700000,1800000,1800000,1900000,1900000,2000000,2000000,2100000,2200000,2200000,2300000,2300000,2400000,2500000,2500000,2600000,2600000,2700000,2800000,2800000,2900000,3000000,3000000,3100000,3200000,3200000,3300000,3400000,3400000,3500000,3600000,3600000,3700000,3800000,3900000,3900000,4000000,4100000,4200000,4200000,4300000,4400000,4500000,4500000,4600000,4700000];
 function need(l){return l<=99?XPN[Math.max(1,l)-1]:Math.round(4700000*Math.pow(1.02,l-99))}
 /* conversão do XP salvo para a curva nova (mantém o nível) */
+/* porteira passou a ocupar 2 espaços: as antigas voltam para o estoque de decorações */
+function gateMigrate(){if(S.gt===2)return;S.stor=S.stor||[];S.deco=(S.deco||[]).filter(function(d){if(d.id==='porteira'){S.stor.push({id:'porteira'});return false}return true});S.gt=2}
 function xpMigrate(){if(S.xpc===2)return;var x=Math.max(0,S.xp||0),lo=Math.max(1,Math.floor((1+Math.sqrt(1+x/5))/2)),fr=(x-20*lo*(lo-1))/(40*lo),n=0;for(var i=1;i<lo;i++)n+=need(i);S.xp=Math.round(n+fr*need(lo));S.xpc=2}
 function level(){var l=1,x=S.xp;while(x>=need(l)){x-=need(l);l++}return{l:l,cur:x,max:need(l)}}
 function crop(id){return CROPM[id]}
