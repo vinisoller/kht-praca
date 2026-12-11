@@ -2096,7 +2096,19 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.qcp .mqpb{height:13px}#modal.qcp .mqpb span{font-size:9.5px;line-height:9px}
 #modal.qcp .qvf{font-size:11px}
 #modal.qcp .qve{padding:24px 14px}#modal.qcp .qve .qvem{font-size:34px}</style>
-<style id="npccss2">#modal.nq .mqc .mqb .ohint2{white-space:normal;text-align:right;max-width:200px;line-height:1.1}</style><div id="topr">
+<style id="npccss2">#modal.nq .mqc .mqb .ohint2{white-space:normal;text-align:right;max-width:200px;line-height:1.1}
+.qv.qdn{opacity:.62;filter:saturate(.7)}
+.qv .qtb{margin-left:auto;padding:4px 16px;font:800 14px "Baloo 2",sans-serif}
+.qv.qbx{border-style:dashed}
+.qv.qwk{border-color:#b07a3a;background:linear-gradient(#fff6df,#f6e3b3)}
+.qsec{margin:10px 2px 6px;font:800 15px "Baloo 2",sans-serif;color:#ffe9b0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#modal.qcp .qsec{margin:8px 2px 4px;font-size:13px}
+.qv.qrest{flex-direction:row;justify-content:center;padding:10px;font-weight:800;opacity:.8}
+.qv .qrr{position:static!important;flex:none;width:30px;height:30px;border-radius:9px;border:2px solid #c9955a;background:#fff3d6;font-size:15px;padding:0;cursor:pointer}
+.qv .qvo .oc{background:#fff;border-radius:10px}
+.qv .qhint{margin-left:auto}
+.qev{margin:0 2px 6px;padding:4px 10px;border-radius:10px;background:rgba(255,214,90,.18);border:2px dashed rgba(255,214,90,.55);color:#ffe9b0;font-weight:800;font-size:12px}
+</style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
     <div id="topb">
@@ -3252,7 +3264,7 @@ SV.claimQuest=function(i){
     SV.bz[k]=0;var rw=j.rw||{};
     sfx('claim');rewardFx({c:rw.c},1);
     say('Recompensa: +'+rw.c+' Koins, +'+rw.xp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
-    openQuests();
+    openToday();
   },function(){SV.bz[k]=0});
 };
 SV.chestTxt=function(r){
@@ -3278,7 +3290,7 @@ SV.chest=function(){
 SV.claimWeekly=function(){
   if(SV.bz.wk)return;SV.bz.wk=1;
   SV.act('fm_wq_claim',{p_g:S.g||'f'},function(j){
-    SV.bz.wk=0;SV.rewFx(j.rw,j.lvUp);showRew('Baú da semana aberto!',j.rw,function(){openQuests()});
+    SV.bz.wk=0;SV.rewFx(j.rw,j.lvUp);showRew('Baú da semana aberto!',j.rw,function(){openToday()});
   },function(){SV.bz.wk=0});
 };
 SV.claimDaily=function(){
@@ -6266,7 +6278,7 @@ function genOrder(){
   return{av:cu[0],nm:cu[1],items:items,gold:Math.round(gold*gm),xp:Math.round(xp*(hg?.8:.6))};
 }
 var ORDMAX=5,ORDLV=10;
-function ordOn(){return level().l>=ORDLV}
+function ordOn(){return false}
 var RRMAX=3;
 function ordDay(){if(SV.on){if(!S.od)S.od={day:today(),n:0,rr:0};if(!S.od.rr)S.od.rr=0;return S.od}var t=today();if(!S.od||S.od.day!==t)S.od={day:t,n:0,rr:0};if(!S.od.rr)S.od.rr=0;return S.od}
 function rerollOrder(i){
@@ -6322,7 +6334,7 @@ function ordAdd(id){
 }
 function qTabsOld(a){var n=ordReady(),g=pgReady();function T(k,ic,t,b){return '<button class="tab'+(a===k?' on':'')+'" data-qt="'+k+'"><span>'+ic+'</span>'+t+(b?'<em>'+b+'</em>':'')+'</button>'}
   return '<div class="tabs mt4">'+T('q','📜','Missões',0)+T('o','🧑‍🌾','Pedidos',n)+T('d','📅','Check-in',lgState().st!=='done'?1:0)+(pgDone()?'':T('p','🧭','Jornada',g))+'</div>'}
-function bindQT(){document.querySelectorAll('#mb .tab[data-qt]').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-qt');if(t==='q')openQuests();else if(t==='o')openOrders();else if(t==='p')openProg();else openDaily()}})}
+function bindQT(){document.querySelectorAll('#mb .tab[data-qt]').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-qt');if(t==='q')openQuests();else if(t==='h')openToday();else if(t==='o')openOrders();else if(t==='p')openProg();else openDaily()}})}
 function ordChip(it,full){var hv=ordHave(it);return '<span class="oc'+(hv>=it.n?' ok':'')+'" title="'+esc(stockName(it.k))+'">'+stockIcon(it.k,full?22:18)+(full?'<span>'+esc(stockName(it.k))+'</span>':'')+'<b>'+hv+'/'+it.n+'</b></span>'}
 function openOrdersOld(){
   if(SV.on&&!SV.ordOk){return SV.orders(function(){SV.ordOk=1;try{openOrders()}finally{SV.ordOk=0}})}
@@ -10053,6 +10065,34 @@ function qSplit(t){var m=String(t).match(/^(\S+)\s+([\s\S]*)$/);return m?[m[1],m
 function qCard(ic,nm,pct,txt,rw,st,wide){
   return '<div class="quest qc'+(st.cls||'')+(wide?' qw':'')+'"'+(wide?' style="grid-column:span '+wide+'"':'')+'><div class="qi">'+ic+'</div><div class="qm"><div class="qn">'+esc(nm)+'</div><div class="qr">'+rw+'</div></div><div class="apb"><i style="width:'+pct+'%"></i><span>'+txt+'</span></div>'+(st.done?'<div class="ap">'+st.done+'</div>':st.btn||'')+'</div>';
 }
+/* aba Hoje: missões do dia, baú do dia e meta da semana */
+function openToday(){
+  if(SV.on&&SV.qNeed()){SV.call('fm_quests',{}).then(function(j){if(j&&j.ok)openToday();else SV.err(j)});return}
+  if(SV.on&&(!S.q.list.length||!S.wq.list.length)){say('Não foi possível carregar as missões de hoje. Tente de novo em instantes.');return}
+  ensureQuests();ensureWeekly();document.getElementById('shop').hidden=true;
+  var now=nowD(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),wl=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(7-(now.getDay()+6)%7));
+  function chip(t){return '<span class="qrp">'+t+'</span>'}
+  function card(ic,ti,sub,pct,tx,rw,st,btn,cls){
+    var lab=st==='done'?'✅ Resgatada':st==='ok'?'🎁 Pronta':'⏳ Em andamento';
+    return '<div class="qv'+(st==='ok'?' ok':'')+(st==='done'?' qdn':'')+(cls||'')+'"><div class="qvh"><div class="qva">'+ic+'</div><div class="qvt"><b>'+ti+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><span class="qvs">'+lab+'</span></div>'+
+      '<div class="mqpb"><i style="width:'+Math.min(100,pct)+'%"></i><span>'+tx+'</span></div><div class="qvr">'+rw+(btn||'')+'</div></div>';
+  }
+  var n=S.q.list.length,nd=0,nr=0,h='',c='';
+  S.q.list.forEach(function(q,i){
+    var ok=q.prog>=q.target,t=qSplit(qText(q)),st=q.claimed?'done':ok?'ok':'go';if(q.claimed)nd++;else if(ok)nr++;
+    c+=card(t[0],t[1],'Missão do dia',Math.round(q.prog/q.target*100),Math.min(q.prog,q.target)+'/'+q.target,chip('🪙 '+NF(q.gold))+chip('⭐ '+NF(q.xp)),st,st==='ok'?'<button class="act qtb" data-q="'+i+'">Resgatar</button>':'');
+  });
+  var allc=n&&nd===n,cst=S.q.chest?'done':allc?'ok':'go';if(cst==='ok')nr++;
+  c+=card('🎁','Baú do dia','Resgate as '+n+' missões para abrir',n?Math.round(nd/n*100):0,nd+'/'+n,chip('🪙 Koins')+chip('⭐ XP')+chip('🌱 Adubo'),cst,cst==='ok'?'<button class="act qtb" id="chestbtn">Abrir baú</button>':'',' qbx');
+  var wq=S.wq.list[0],wok=wq.prog>=wq.target,wr=wReward(),wt=qSplit(wText(wq)),wst=S.wq.claimed?'done':wok?'ok':'go';if(wst==='ok')nr++;
+  var wc=card(wt[0],wt[1],'Meta da semana · reinicia em '+fmtDur((wl-now)/1000),Math.round(wq.prog/wq.target*100),Math.min(wq.prog,wq.target)+'/'+wq.target,chip('🪙 '+NF(wr.c))+chip('⭐ '+NF(wr.xp))+chip('🌱 Adubos'),wst,wst==='ok'?'<button class="act qtb" id="wkbtn">Abrir baú</button>':'',' qwk');
+  h=qTabs('h')+'<div class="qvhd"><div class="qvhi">☀️</div><div><b>Hoje na fazenda</b><small>Novas missões em '+fmtDur((mid-now)/1000)+'</small></div><div class="qvcn"><span class="qvc ok">🎁 '+nr+' para resgatar</span><span class="qvc">✅ '+nd+'/'+n+' do dia</span></div></div>'+
+    (function(){try{var ec=crop(eventCrop());return '<div class="qev">🎉 Evento da semana: <b>'+esc(ec.n)+'</b> rende +25% de Koins'+(ec.lvl>level().l?' (libera no nível '+ec.lvl+')':'')+'</div>'}catch(e){return ''}})()+
+    '<div class="qvg">'+c+'</div><div class="qsec">🏆 Meta da semana</div><div class="qvg">'+wc+'</div>';
+  showModal('',h,[]);var mq=document.getElementById('modal');mq.classList.add('q');mq.classList.add('pn');mq.setAttribute('data-gw','480x640');mq.classList.add('qcp');bindQT();
+  var cb=document.getElementById('chestbtn');if(cb)cb.onclick=claimChest;var wb=document.getElementById('wkbtn');if(wb)wb.onclick=claimWeekly;
+  document.querySelectorAll('#mb button[data-q]').forEach(function(b){b.onclick=function(){claimQuest(+b.getAttribute('data-q'))}});
+}
 function openQuestsOld(){
   if(SV.on&&SV.qNeed()){SV.call('fm_quests',{}).then(function(j){if(j&&j.ok)openQuests();else SV.err(j)});return}
   if(SV.on&&(!S.q.list.length||!S.wq.list.length)){say('Não foi possível carregar as missões agora. Tente de novo em instantes.');return}
@@ -10078,7 +10118,7 @@ function claimQuest(i){
   if(SV.on)return SV.claimQuest(i);
   var before=level().l;
   q.claimed=true;S.coins+=q.gold;S.xp+=q.xp;S.st.earned+=q.gold;
-  save();hud();openQuests();sfx('claim');rewardFx({c:q.gold},1);
+  save();hud();openToday();sfx('claim');rewardFx({c:q.gold},1);
   say('Recompensa: +'+q.gold+' Koins, +'+q.xp+' XP.'+(level().l>before?' Subiu para o nível '+level().l+'!':''));
 }
 
@@ -10221,7 +10261,7 @@ function chestShow(r,lv){
     var btns='<button class="act" id="rok">Continuar</button>';
     if(r.deco)btns='<button class="act" id="rplace">📍 Colocar agora</button><button class="act sec" id="rok" style="margin-top:6px">Guardar para depois</button>';
     res.innerHTML='<div class="rwin">🎉 Você ganhou</div><div class="rprize">'+r.txt+'</div><div class="rxp">⭐ '+r.xp+' XP'+(r.deco?'<br><small>Guardada nos seus itens (abra o Galpão para usar depois)</small>':'')+'</div>'+btns;
-    var ok=document.getElementById('rok');if(ok)ok.onclick=function(){openQuests()};
+    var ok=document.getElementById('rok');if(ok)ok.onclick=function(){openToday()};
     var pl=document.getElementById('rplace');if(pl)pl.onclick=function(){document.getElementById('modal').hidden=true;var it=S.stor.filter(function(x){return x.id===r.deco}).pop();setMode({type:'deco',id:r.deco,stored:it});say('Escolha onde colocar: '+DECO[r.deco].n+'.')};
   },dur+250);
 }
@@ -10249,7 +10289,7 @@ function wReward(){var L=level().l;return{c:r5(400+200*L),xp:60+30*L,items:[['p:
 function claimWeekly(){
   ensureWeekly();var q=S.wq.list[0];if(S.wq.claimed||!q||q.prog<q.target)return;
   if(SV.on)return SV.claimWeekly();
-  var r=wReward();S.wq.claimed=true;grantRew(r);showRew('Baú da semana aberto!',r,function(){openQuests()});
+  var r=wReward();S.wq.claimed=true;grantRew(r);showRew('Baú da semana aberto!',r,function(){openToday()});
 }
 
 /* ===== enciclopédia (coleção) ===== */
@@ -10355,6 +10395,7 @@ function encBind(){
    AO MUDAR OU CRIAR UM SISTEMA: atualizar o tópico correspondente em HELPT e
    acrescentar uma entrada nova no topo de HELP_NEW (o selo ! volta a aparecer no botão ?). */
 var HELP_NEW=[
+ {v:116,d:'11/12/2026',t:['Nova aba ☀️ Hoje na janela de Missões: missões do dia, Baú do dia e Meta da semana voltaram, com o evento da semana no topo','Missões do dia completas e não resgatadas agora são creditadas sozinhas na virada do dia','Os pedidos de clientes saíram do jogo']},
  {v:115,d:'06/12/2026',t:['Construções de animais: o texto da loja e do botão Evoluir agora diz exatamente quem cabe (ex.: chiqueiro "cabem 4 porcos", celeiro "vacas e ovelhas")']},
  {v:114,d:'06/12/2026',t:['Lago de pesca: o balde agora cabe inteiro na janela, com os botões Soltar e Guardar dentro de cada card. Mestre Zeca: o peixe na lista de venda ficou centralizado no quadro.']},
  {v:113,d:'06/12/2026',t:['Peixes novos: os 10 peixes agora são em voxel, no estilo do jogo (Lambari, Acará, Tilápia, Bagre, Carpa, Traíra, Pacu, Tucunaré, Dourado e Pirarucu). Eles aparecem no Livro de peixes, no balde, nas missões e no perfil de pesca, e nadam (animados) na luta, no resultado da pesca, no perfil e no troféu.']},
@@ -10479,7 +10520,7 @@ function hDock(hl){
   return '<div class="himg" style="align-items:center"><div class="hdock">'+L.map(function(x){return '<figure style="width:78px">'+hBtn(x[0],hl===x[0],x[1])+'<br>'+(hl===x[0]?'<b style="color:#d62839">'+x[1]+'</b>':x[1])+'</figure>'}).join('')+'</div></div>';
 }
 function hTop(hl){
-  var L=[['helpbtn','Ajuda'],['questbtn','Missões e pedidos'],['achbtn','Conquistas']];
+  var L=[['helpbtn','Ajuda'],['questbtn','Missões'],['achbtn','Conquistas']];
   return '<div class="himg" style="align-items:center">'+L.map(function(x){return '<figure>'+hBtn(x[0],hl===x[0],x[1])+'<br>'+x[1]+'</figure>'}).join('')+'</div>';
 }
 var HSPC={};
@@ -10508,13 +10549,13 @@ var HELPT=[
   +hSt(6,'<b>Ganhe Koins e XP.</b> Koin é o dinheiro do jogo (🪙). Koins compram sementes e itens. O XP faz você subir de nível e liberar plantas, animais e construções novas. A barra de XP fica no topo da tela.')
   +hSt(7,'<b>Vá à loja.</b> Compre animais, construções, decorações, roupas e expanda a fazenda. Itens bloqueados mostram o nível que os libera.')+hDock('shopbtn')
   +hSt(8,'<b>Próximos objetivos.</b> No nível '+hLv('galpao')+' libera o <b>Galpão</b>, que guarda suas colheitas. Depois vêm o '+DECO.moinho.n+', a '+DECO.padaria.n+' e muito mais. Veja os outros tópicos desta ajuda.')
-  +hNote('Dica: faça as <b>missões diárias</b> e atenda os <b>pedidos</b> dos visitantes para ganhar Koins e XP extras.');
+  +hNote('Dica: faça as <b>missões diárias</b> (Missões → aba Hoje) e as missões dos NPCs na praça para ganhar Koins e XP extras.');
  }},
  {id:'plant',ic:'🌱',t:'Plantar e colher',f:function(){
   return '<p>Toda planta tem um nível mínimo, um custo de semente, um tempo de crescimento e um preço de venda. Tudo aparece no menu de plantar.</p>'
   +hUl(['<b>Plantar:</b> toque num canteiro vazio e escolha a semente (há busca e o nível de cada planta). Com uma semente escolhida, toque ou arraste sobre os canteiros vazios para plantar vários. O personagem se agacha e planta de verdade.','<b>Colher:</b> toque numa planta pronta, ou segure e arraste por cima de várias. O personagem se abaixa, pega a planta e a levanta na mão (em árvores, ele alcança o fruto).','<b>Plantar tudo:</b> abre o menu de sementes; a que você escolher é plantada em todos os canteiros vazios.','<b>Colher tudo:</b> o personagem anda e coleta sozinho plantas prontas, colmeias, oficinas e animais (soltos ou dentro das construções).','<b>Crescimento:</b> as plantas continuam crescendo com o jogo fechado.'])
   +hGrow('cenoura')
-  +'<p><b>Bônus:</b></p>'+hUl(['<b>Colheita dourada:</b> 4% de chance de render 2 unidades e XP em dobro.','<b>Evento da semana:</b> uma planta rende +25% de Koins e muda a cada semana (veja em Pedidos).','<b>Prestígio:</b> ao plantar ou colher a mesma planta '+PTH.join(', ')+' vezes você sobe de prestígio (até 4). Cada nível reduz o tempo de crescimento e aumenta o lucro.'])
+  +'<p><b>Bônus:</b></p>'+hUl(['<b>Colheita dourada:</b> 4% de chance de render 2 unidades e XP em dobro.','<b>Evento da semana:</b> uma planta rende +25% de Koins e muda a cada semana (veja em Missões → aba Hoje).','<b>Prestígio:</b> ao plantar ou colher a mesma planta '+PTH.join(', ')+' vezes você sobe de prestígio (até 4). Cada nível reduz o tempo de crescimento e aumenta o lucro.'])
   +hNote('Categorias de plantas: folhosas, raízes, legumes, grãos, ervas, frutas, flores, especiais e mágicas. As mágicas são as últimas a liberar, custam muito e rendem muito.');
  }},
  {id:'trees',ic:'🌳',t:'Árvores',f:function(){
@@ -10554,15 +10595,10 @@ var HELPT=[
   return h+hDock('fertbtn')
   +hUl(['<b>Como usar:</b> toque no <b>saco de adubo</b>, escolha o adubo e toque ou arraste sobre as plantas que estão crescendo.','Plantas adubadas ganham um <b>brilho no chão</b>: verde-limão (simples), laranja (rico), dourado e roxo (elixir).','Você pode <b>produzir</b> adubos na Composteira com colheitas, produtos de animais, mel e geleia real, ou <b>comprar</b> lá mesmo, com limite por dia.','Os adubos caros valem mais a pena em plantas caras do fim do jogo.']);
  }},
- {id:'orders',ic:'🧾',t:'Pedidos e visitantes',f:function(){
-  return '<p>A partir do <b>nível '+ORDLV+'</b>, visitantes passeiam pela fazenda querendo itens. Toque neles (ou abra Missões e vá na aba Pedidos) para ver o que querem.</p>'
-  +hUl(['Você atende até <b>'+ORDMAX+' pedidos por dia</b>. Depois, os clientes voltam no dia seguinte.','Achou um pedido difícil? Toque em <b>🎲 Trocar pedido</b>: cada pedido pode ser trocado <b>1 vez</b>, e no máximo <b>'+RRMAX+' trocas por dia</b>.','Entregue os itens do estoque do galpão para receber Koins e XP.','Os pedidos só pedem coisas que você consegue produzir (plantas liberadas, animais e oficinas que você tem).','Os clientes com pedido aparecem andando pela fazenda; toque neles para atender.'])
-  +hNote('Evento da semana: uma planta rende +25% de Koins. Veja qual é na janela de Pedidos.');
- }},
  {id:'quests',ic:'📜',t:'Missões e conquistas',f:function(){
-  return hTop('questbtn')+'<p><b>Missões diárias:</b> todo dia você recebe 3 missões (4 a partir do nível 5), como colher, plantar uma planta específica, ganhar Koins ou coletar de animais. Complete e toque para resgatar Koins e XP. Ao resgatar todas, abra o <b>🎁 Baú do dia</b>: uma roleta gira e sorteia um prêmio (Koins são o mais comum; também podem sair adubos, plantas, decorações, roupas e, raramente, PKoin).</p>'
-  +'<p><b>Meta da semana:</b> uma meta maior (colher, plantar, ganhar Koins, atender pedidos, coletar de animais ou produzir nas oficinas) que reinicia toda segunda-feira e dá um baú com Koins, XP e adubos.</p>'
-  +'<p><b>Check-in (aba 📅 Check-in):</b> um calendário do mês com um prêmio por dia (Koins, adubos e, nos dias 7, 14, 21 e 28, uma roupa). Toque em um dia para ver o prêmio e faça o check-in todo dia: dias perdidos não podem ser resgatados. Em cada mês o calendário recomeça.</p><p><b>Jornada (aba 🧭 Jornada):</b> 30 missões de progressão, do nível 1 ao 30, que guiam a sua evolução (construir, criar animais, expandir a fazenda...) e dão prêmios ligados a cada passo. Você vê uma missão por vez: ao resgatar, a próxima aparece. Ao concluir todas, a aba some.</p><p><b>Pedido da semana (aba Pedidos):</b> uma encomenda grande, uma vez por semana, com mais itens e prêmio maior, que cresce com o seu nível. Ao voltar ao jogo, um resumo mostra o que ficou pronto enquanto você estava fora.</p>'
+  return hTop('questbtn')+'<p>A janela de Missões tem três abas: <b>📜 Missões</b> (as missões dos NPCs da praça), <b>☀️ Hoje</b> (missões do dia, Baú do dia e Meta da semana) e <b>📅 Check-in</b>.</p><p><b>Missões dos NPCs:</b> converse com os moradores na praça para pegar missões. Quando terminar, volte até eles para entregar e receber o prêmio.</p><p><b>Missões diárias (aba ☀️ Hoje):</b> todo dia você recebe 3 missões (4 a partir do nível 5), como colher, plantar uma planta específica, ganhar Koins ou coletar de animais. Complete e toque em <b>Resgatar</b> para ganhar Koins e XP. Se esquecer de resgatar uma missão completa, ela é creditada sozinha na virada do dia. Ao resgatar todas, abra o <b>🎁 Baú do dia</b>: uma roleta gira e sorteia um prêmio (Koins são o mais comum; também podem sair adubos, plantas, decorações, roupas e, raramente, PKoin).</p>'
+  +'<p><b>Meta da semana:</b> uma meta maior (colher, plantar, ganhar Koins, coletar de animais ou produzir nas oficinas) que reinicia toda segunda-feira e dá um baú com Koins, XP e adubos.</p>'
+  +'<p><b>Check-in (aba 📅 Check-in):</b> um calendário do mês com um prêmio por dia (Koins, adubos e, nos dias 7, 14, 21 e 28, uma roupa). Toque em um dia para ver o prêmio e faça o check-in todo dia: dias perdidos não podem ser resgatados. Em cada mês o calendário recomeça.</p>'
   +hTop('achbtn')+'<p><b>Conquistas (🏆):</b> têm três abas. O seu perfil fica no cartão com a sua foto e o nível, no canto da tela: lá estão a aba <b>Perfil</b> (seus números e até <b>5 insígnias favoritas</b> para exibir) e a aba <b>Pesca</b>.</p>'
   +hUl(['<b>Conquistas:</b> metas gerais (plantar, colher, produzir, construir, criar animais, colmeias, adubar...) com vários níveis e recompensas.','<b>Insígnias:</b> uma série de medalhas para <b>cada planta</b> e cada categoria, com Koins e XP ao completar.','<b>Coleção:</b> o registro de tudo o que você já descobriu no jogo.']);
  }},
@@ -10625,7 +10661,7 @@ function openHelp(id){
     var nw=HELP_NEW[0];
     h+=ic2({ic:'<span>❓</span>',name:'Como jogar',tags:[HELPT.length+' assuntos','v'+HELP_VER],extra:'<div class="ic2s">Esta ajuda se atualiza quando o jogo ganha novidades</div>'});
     h+='<button class="htop big hnews" data-h="news"><i>🆕</i><span>Novidades<small>Atualizado em '+nw.d+' · versão '+HELP_VER+'</small></span>'+(unread?'<u class="hnw">NOVO</u>':'')+'</button>';
-    [['🚀 Comece por aqui',['start','controls']],['🌾 Fazenda',['plant','trees','animals','barn','bees']],['🏭 Produção e pedidos',['workshops','fert','orders']],['📈 Progresso',['quests','encyc','shop']]].forEach(function(g){
+    [['🚀 Comece por aqui',['start','controls']],['🌾 Fazenda',['plant','trees','animals','barn','bees']],['🏭 Produção',['workshops','fert']],['📈 Progresso',['quests','encyc','shop']]].forEach(function(g){
       h+='<div class="pfh gsh">'+g[0]+'</div><div class="hgrid">'+g[1].map(ht).join('')+'</div>'});
     h+='<div style="margin-top:10px"><button class="act" id="tutredo" style="width:100%">🎓 Rever o mini tutorial</button></div>';
   }else{
@@ -13129,9 +13165,10 @@ function openQuests(){
 
 function qTabs(a){
   var n=mqReady();function T(k,ic,t,b){return '<button class="tab'+(a===k?' on':'')+'" data-qt="'+k+'"><span>'+ic+'</span>'+t+(b?'<em>'+b+'</em>':'')+'</button>'}
-  return '<div class="tabs mt4">'+T('q','📜','Missões',n)+T('d','📅','Check-in',lgState().st!=='done'?1:0)+'</div>';
+  var hn=0;try{if(S.q&&S.q.list){hn=S.q.list.filter(function(q){return !q.claimed&&q.prog>=q.target}).length;if(!S.q.chest&&S.q.list.length&&S.q.list.every(function(q){return q.claimed}))hn++}if(S.wq&&S.wq.list&&S.wq.list[0]&&!S.wq.claimed&&S.wq.list[0].prog>=S.wq.list[0].target)hn++}catch(e){}
+  return '<div class="tabs mt4">'+T('q','📜','Missões',n)+T('h','☀️','Hoje',hn)+T('d','📅','Check-in',lgState().st!=='done'?1:0)+'</div>';
 }
-function openOrders(){openQuests()}
+function openOrders(){openToday()}
 function openProg(){openQuests()}
 function openQuestsV1(){
   document.getElementById('shop').hidden=true;
@@ -15212,8 +15249,8 @@ else if(window.KHT){
   FM.rv=Math.floor(Math.random()*1000000);
   KHT.onpush=function(){if(FM.on&&MPT.mode==='ws'){FM.rv=(FM.rv+1)%1000000;mpPres({rv:FM.rv})}};
 }
-setInterval(save,5000);setInterval(function(){ensureQuests();ensureOrders();if(SV.on&&(S.ord||[]).some(function(o){return o&&o.wait&&Date.now()>=o.wait}))SV.orders();hud()},20000);
-if(SV.on)setTimeout(function(){SV.orders()},1500);
+setInterval(save,5000);setInterval(function(){ensureQuests();hud()},20000);
+
 </script>
 <script>/* v269: icones padronizados (voxel) */
 (function(){try{
