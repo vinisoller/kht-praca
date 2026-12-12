@@ -368,3 +368,7 @@ BPRV.centro=[124,112,"@@IMG:centro.webp@@"];
   BLEAK[id]=BMD[id].map(function(D){var b=D.b,a=[1e9,-1e9,1e9,-1e9];for(var i=0;i<b.length;i+=10){if(b[i]>=b[i+1])continue;a[0]=Math.min(a[0],b[i]);a[1]=Math.max(a[1],b[i+1]);a[2]=Math.min(a[2],b[i+4]);a[3]=Math.max(a[3],b[i+5])}
     function r(v){return Math.round(Math.max(0,v)*100)/100}return [r(-a[0]/1000*sc-o.w/2),r(a[1]/1000*sc-o.w/2),r(-a[2]/1000*sc-o.h/2),r(a[3]/1000*sc-o.h/2)]});
 });COLR=null}catch(e){console.error('colisão',e)}})();
+
+/* corações subindo do Centro de Cruzamento enquanto há casal cruzando */
+(function(){try{if(!BMD.centro)return;BMD.centro.forEach(function(D,l){var b=D.b,my=0;for(var i=0;i<b.length;i+=10){if(b[i]<b[i+1])my=Math.max(my,b[i+3])}
+  var k='centro'+(l+1);BFXD[k]=BFXD[k]||{};BFXD[k].ht=[[-.3,my/1000*.9,.15],[.3,my/1000*.9,-.1]]})}catch(e){console.error('corações',e)}})();

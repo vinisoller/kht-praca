@@ -226,7 +226,7 @@ function shrinkComp(){
   S.deco.forEach(function(d){if(d.id!=='composteira')return;var odd=(d.r||0)%2,ow=odd?3:5,oh=odd?5:3,nw=odd?2:3,nh=odd?3:2;d.x=Math.round(d.x+ow/2-nw/2);d.y=Math.round(d.y+oh/2-nh/2)});
   try{save()}catch(e){}
 }
-function rebuildDeco(){if(S.fpv===2)shrinkComp();if(S.fpv!==4)migrateFP();COLR=null;WATERA=[];DANI=[];LAMPL=[];DG.forEach(function(g){scene.remove(g)});DG=[];BA=[];MILLBL=[];HIVEB=[];S.deco.forEach(function(d){var o=fp(d),g=d.id==='cerca'?fenceMesh(d.x,d.y,d.r||0,d):d.id==='porteira'?gateMesh(d.x,d.y,d.r||0,d,d.open):offWrap(d.id,dnTrack(BLD[d.id]?buildingMesh(d):decoMesh(d.id,d)));if(d.id==='colmeia'&&HIVEB.length)HIVEB[HIVEB.length-1].d=d;if(g.userData)g.userData.dd=d;if(d.id!=='cerca'&&d.id!=='porteira'){g.rotation.y=-(d.r||0)*Math.PI/2;g.scale.setScalar(SCL(d.id))}g.position.set(d.x+o.w/2,0,d.y+o.h/2);scene.add(g);DG.push(g);lampReg(g,d,o)})}
+function rebuildDeco(){if(S.fpv===2)shrinkComp();if(S.fpv!==4)migrateFP();COLR=null;WATERA=[];DANI=[];LAMPL=[];WINB=[];DG.forEach(function(g){scene.remove(g)});DG=[];BA=[];MILLBL=[];HIVEB=[];S.deco.forEach(function(d){var o=fp(d),g=d.id==='cerca'?fenceMesh(d.x,d.y,d.r||0,d):d.id==='porteira'?gateMesh(d.x,d.y,d.r||0,d,d.open):offWrap(d.id,dnTrack(BLD[d.id]?buildingMesh(d):decoMesh(d.id,d)));if(d.id==='colmeia'&&HIVEB.length)HIVEB[HIVEB.length-1].d=d;if(g.userData)g.userData.dd=d;if(d.id!=='cerca'&&d.id!=='porteira'){g.rotation.y=-(d.r||0)*Math.PI/2;g.scale.setScalar(SCL(d.id))}g.position.set(d.x+o.w/2,0,d.y+o.h/2);scene.add(g);DG.push(g);lampReg(g,d,o)})}
 var ghost=new THREE.Mesh(new THREE.BoxGeometry(1,.3,1),new THREE.MeshBasicMaterial({color:0x44dd55,transparent:true,opacity:.5}));ghost.visible=false;scene.add(ghost);
 var TG={};
 var TGO={};

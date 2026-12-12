@@ -179,8 +179,8 @@ function lifeStep(ts,dt){
     if(ts>GL.t){GL.t=ts+400;var sg=glSig();if(sg!==GL.sg){GL.sg=sg;glRefresh()}}
     GL.uT.value=ts/1000;if(GL.uP.value)GL.uP.value.set(S.px,0,S.py);
   }
-  var rn=1-Math.min(1,RAIN.int*2),night=ff?Math.max(0,Math.min(1,(.8-LUM)/.14))*rn:0,day=lf?Math.max(0,Math.min(1,(LUM-.9)/.1))*rn:0,ln=(cfg('lamp')&&LAMPL.length)?lampNight():0;
-  if(night<.02&&day<.02&&ln<.02){if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return}
+  var rn=1-Math.min(1,RAIN.int*2),night=ff?Math.max(0,Math.min(1,(.8-LUM)/.14))*rn:0,day=lf?Math.max(0,Math.min(1,(LUM-.9)/.1))*rn:0,ln=(cfg('lamp')&&LAMPL.length)?lampNight():0,wn=(typeof WINB!=="undefined"&&WINB.length)?lampNight():0;
+  if(night<.02&&day<.02&&ln<.02&&wn<.02){if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return}
   var cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
   GL.shown=true;GL.cx.clearRect(0,0,cv.width,cv.height);
@@ -189,6 +189,7 @@ function lifeStep(ts,dt){
   flyDraw(GL.cx,t,night,camF.x,camF.z,proj,sc);
   leafDraw(GL.cx,t,day,cv.width,cv.height,sc);
   lampDraw(GL.cx,t,LAMPL,ln,proj,sc);
+  if(typeof winDraw==='function')winDraw(GL.cx,t,wn,proj);
 }
 /* relógio do jogo: a hora acompanha as cores do céu (ver TINTK): manhã e tarde com luz cheia, entardecer laranja, noite azul */
 var CKA=[[0,6],[.55,17.5],[.63,19],[.71,20.5],[.88,28.5],[.95,29.5],[1,30]],CKT=0,CKS='';
