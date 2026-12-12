@@ -2023,4 +2023,8 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 @keyframes pendp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .anh{margin:10px 0 2px;font-size:15px}
 #mkroot .mkt3 .tab{font-size:13px}
-#mkroot .mktr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mkroot .mktr .mkc{padding:3px 10px;min-height:0}
+.mkfil>*{flex-shrink:0}
+.mktr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.mktr .mkcat{padding:0;text-align:center;font-size:13px;color:#fff}
+.mktr .mkcat[data-atr="2"]{border-color:#5fae3f}.mktr .mkcat[data-atr="3"]{border-color:#3d86d8}.mktr .mkcat[data-atr="4"]{border-color:#9b5bd6}.mktr .mkcat[data-atr="5"]{border-color:#f2b61f}
+.mktr .mkcat.on[data-atr="2"]{background:#5fae3f}.mktr .mkcat.on[data-atr="3"]{background:#3d86d8}.mktr .mkcat.on[data-atr="4"]{background:#9b5bd6}.mktr .mkcat.on[data-atr="5"]{background:#f2b61f;color:#3b2a14}

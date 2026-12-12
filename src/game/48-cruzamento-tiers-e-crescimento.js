@@ -295,15 +295,15 @@ function mkAnLoad(){
 function mkAnRow(o){var A=ANIMALS[o.a];if(!A)return '';
   return '<button type="button" class="mkit mks'+(MK.asel===o.id?' sel':'')+'" data-ank="'+o.id+'"><span class="mki2">'+pvimg(o.a,A.e,36)+'</span><span class="mkn2"><b>'+esc(A.n)+' '+anSexBadge(o)+' '+anTierChip(o.tr)+'</b><small>Animal vivo · produz '+brdMult(o.tr)+'x'+(o.mine?' · seu anúncio':'')+'</small><span class="mkpx">🪙 '+NF(o.p)+'</span></span></button>'}
 function mkAnTierFil(){
-  var h='<div class="mktr">';
-  [[0,'Todos os tiers'],[2],[3],[4],[5]].forEach(function(t){h+='<button type="button" class="mkc'+((MK.atr||0)===t[0]?' on':'')+'" data-atr="'+t[0]+'" title="'+(t[0]?'Tier '+t[0]+' · produz '+brdMult(t[0])+'x':'Todos os tiers')+'">'+(t[0]?anTierChip(t[0]):t[1])+'</button>'});
-  return h+'</div>';
+  var h='<div class="mktrf"><h4>TIER DO ANIMAL</h4><div class="mktr">';
+  [2,3,4,5].forEach(function(t){h+='<button type="button" class="mkcat'+(MK.atr===t?' on':'')+'" data-atr="'+t+'" title="Tier '+t+' · produz '+brdMult(t)+'x'+(MK.atr===t?' (toque de novo para mostrar todos)':'')+'">T'+t+'</button>'});
+  return h+'</div></div>';
 }
 function mkAnGrid(){
   if(!SV.on)return '';
   if(!MKA.ok){mkAnLoad();return '<div class="mks2" style="margin:0 0 6px">⏳ Carregando animais à venda…</div>'}
   var L=MKA.list.filter(function(o){var A=ANIMALS[o.a],q=(MK.q||'').trim().toLowerCase();return A&&(!MK.atr||o.tr===MK.atr)&&(!q||A.n.toLowerCase().indexOf(q)>=0)&&(!MK.afford||o.mine||o.p<=S.coins)});
-  return mkAnTierFil()+'<div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>🐾 Animais vivos: '+L.length+'</span><span style="font-weight:700;opacity:.85">'+(MK.atr?'Só Tier '+MK.atr:'Tier 2 a 5')+' · adultos</span></div>'
+  return '<div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>🐾 Animais vivos: '+L.length+'</span><span style="font-weight:700;opacity:.85">'+(MK.atr?'Só Tier '+MK.atr:'Tier 2 a 5')+' · adultos</span></div>'
     +(L.length?'<div class="mkitl">'+L.map(mkAnRow).join('')+'</div>':'<div class="mkemp" style="margin-bottom:8px">Nenhum animal vivo à venda agora.</div>')
     +'<div class="mks2" style="margin:10px 0 6px"><span>🥚 Produtos de animais</span></div>';
 }
@@ -328,7 +328,7 @@ function mkAnMine(){
 function mkAnBind(){
   var R=document.getElementById('mkroot');if(!R)return;
   if(!R.__an){R.__an=1;R.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-k]');if(t)MK.asel=null},true)}
-  [].forEach.call(R.querySelectorAll('[data-atr]'),function(b){b.onclick=function(){MK.atr=+b.getAttribute('data-atr');MK.asel=null;mkRender(true)}});
+  [].forEach.call(R.querySelectorAll('[data-atr]'),function(b){b.onclick=function(){var t=+b.getAttribute('data-atr');MK.atr=MK.atr===t?0:t;MK.asel=null;mkRender(true)}});
   [].forEach.call(R.querySelectorAll('[data-ank]'),function(b){b.onclick=function(){MK.asel=+b.getAttribute('data-ank');MK.sel=null;mkRender(true)}});
   [].forEach.call(R.querySelectorAll('[data-anb]'),function(b){b.onclick=function(){var o=MKA.list.filter(function(q){return q.id===+b.getAttribute('data-anb')})[0];if(!o)return;
     if(S.coins<o.p){say('Faltam '+NF(o.p-S.coins)+' Koins.');return}

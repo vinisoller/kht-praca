@@ -158,6 +158,7 @@ function mkBrowse(){
   var h='<div class="mkl2"><div class="mkfil">'
     +'<div><input class="mkq" id="mkq" type="search" placeholder="🔎 Buscar…" aria-label="Buscar produto" value="'+esc(MK.q||'')+'"></div>'
     +'<div><h4>CATEGORIA</h4><div class="mkcats">'+ch+'</div></div>'
+    +(MK.cat==='n'?mkAnTierFil():'')
     +'<div><h4>PREÇO (UN.)</h4><div class="mkpr"><input id="mkpmin" type="number" min="0" placeholder="mín" aria-label="Preço mínimo" value="'+(MK.pmin||'')+'"><span>–</span><input id="mkpmax" type="number" min="0" placeholder="máx" aria-label="Preço máximo" value="'+(MK.pmax||'')+'"></div></div>'
     +'<div><h4>ORDENAR POR</h4><select id="mksort" aria-label="Ordenar por">'+so2+'</select></div>'
     +'<div><h4>MOSTRAR</h4><label class="mkck"><input type="checkbox" id="mkaff"'+(MK.afford?' checked':'')+'>Só o que posso pagar</label><label class="mkck" style="margin-top:7px"><input type="checkbox" data-mall="1"'+(MK.all?' checked':'')+'>Itens sem ofertas</label></div>'
