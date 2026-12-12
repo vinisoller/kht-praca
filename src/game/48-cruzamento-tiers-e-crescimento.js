@@ -289,25 +289,44 @@ function mkAnLoad(){
   if(MKA.busy||!SV.on)return;MKA.busy=1;
   SV.call('mk_an_list',{},true).then(function(j){MKA.busy=0;if(!j||!j.ok)return;MKA.list=j.list||[];MKA.mine=j.mine||[];MKA.ok=1;
     if(j.pend){S.pend=pendX(j.pend,SV.T);pendBtn()}
-    var md=document.getElementById('modal');if(md&&!md.hidden&&MK.tab==='a'&&document.getElementById('mkroot'))mkRender(true)},function(){MKA.busy=0});
+    var md=document.getElementById('modal');if(md&&!md.hidden&&document.getElementById('mkroot')&&((MK.tab==='m'&&MK.cat==='n')||MK.tab==='o'))mkRender(true)},function(){MKA.busy=0});
 }
-function mkAnBody(){
-  if(!SV.on)return '<div class="mkmsg">O mercado de animais funciona no jogo online.</div>';
-  if(!MKA.ok){mkAnLoad();return '<div class="mut">Carregando os animais à venda…</div>'}
-  var now=Date.now(),L=MKA.list,h='<div class="mut sm">Animais Tier 2 a 5, adultos. Para vender, toque num animal seu solto no mapa e escolha <b>Anunciar no mercado</b>. Taxa de 5% na venda.</div>';
-  h+='<h4 class="anh">À venda</h4>'+(L.length?L.map(function(o){var A=ANIMALS[o.a];if(!A)return '';var left=Math.max(0,o.exp-now);
-    return '<div class="ic2a"><span class="ai">'+pvimg(o.a,A.e,30)+'</span><b>'+A.n+' '+anSexBadge(o)+' '+anTierChip(o.tr)+'<small> · '+brdMult(o.tr)+'x · '+fmtDur(Math.ceil(left/1000))+'</small></b>'+
-      (o.mine?'<span class="mut sm">Seu anúncio</span>':'<button data-anb="'+o.id+'"'+(S.coins<o.p?' class="dg"':'')+'>Comprar 🪙 '+NF(o.p)+'</button>')+'</div>'}).join(''):'<div class="mut">Nenhum animal à venda agora.</div>');
-  var Mn=MKA.mine;
-  h+='<h4 class="anh">Meus anúncios</h4>'+(Mn.length?Mn.map(function(o){var A=ANIMALS[o.a];if(!A)return '';var st={open:'À venda',sold:'✅ Vendido',cancel:'Cancelado',exp:'Vencido (voltou)'}[o.st]||o.st;
-    return '<div class="ic2a"><span class="ai">'+pvimg(o.a,A.e,30)+'</span><b>'+A.n+' '+anSexBadge(o)+' '+anTierChip(o.tr)+'<small> · 🪙 '+NF(o.p)+' · '+st+'</small></b>'+(o.st==='open'?'<button class="dg" data-anc="'+o.id+'">Cancelar</button>':'')+'</div>'}).join(''):'<div class="mut">Você não tem anúncios de animais.</div>');
-  return h;
+/* animais vivos aparecem na aba Mercado, no filtro 🐾 Animais; meus anúncios ficam em Minhas ordens */
+function mkAnRow(o){var A=ANIMALS[o.a];if(!A)return '';
+  return '<button type="button" class="mkit mks'+(MK.asel===o.id?' sel':'')+'" data-ank="'+o.id+'"><span class="mki2">'+pvimg(o.a,A.e,36)+'</span><span class="mkn2"><b>'+esc(A.n)+' '+anSexBadge(o)+' '+anTierChip(o.tr)+'</b><small>Animal vivo · produz '+brdMult(o.tr)+'x'+(o.mine?' · seu anúncio':'')+'</small><span class="mkpx">🪙 '+NF(o.p)+'</span></span></button>'}
+function mkAnGrid(){
+  if(!SV.on)return '';
+  if(!MKA.ok){mkAnLoad();return '<div class="mks2" style="margin:0 0 6px">⏳ Carregando animais à venda…</div>'}
+  var L=MKA.list.filter(function(o){var A=ANIMALS[o.a],q=(MK.q||'').trim().toLowerCase();return A&&(!q||A.n.toLowerCase().indexOf(q)>=0)&&(!MK.afford||o.mine||o.p<=S.coins)});
+  return '<div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>🐾 Animais vivos: '+L.length+'</span><span style="font-weight:700;opacity:.85">Tier 2 a 5 · adultos</span></div>'
+    +(L.length?'<div class="mkitl">'+L.map(mkAnRow).join('')+'</div>':'<div class="mkemp" style="margin-bottom:8px">Nenhum animal vivo à venda agora.</div>')
+    +'<div class="mks2" style="margin:10px 0 6px"><span>🥚 Produtos de animais</span></div>';
+}
+function mkAnDetail(){
+  var o=MKA.list.filter(function(q){return q.id===MK.asel})[0];if(!o)return '<div class="mkd" style="text-align:center;padding:18px 10px"><b>Esse anúncio não está mais disponível.</b></div>';
+  var A=ANIMALS[o.a],left=Math.max(0,o.exp-Date.now());
+  return '<div class="mkd"><div style="text-align:center">'+pvimg(o.a,A.e,64)+'</div><div style="text-align:center;font-size:16px"><b>'+esc(A.n)+'</b> '+anSexBadge(o)+' '+anTierChip(o.tr)+'</div>'
+    +'<div class="mks2" style="margin-top:6px;line-height:1.6">'+A.prod+' Produz <b>'+brdMult(o.tr)+' '+esc(A.pn)+'</b> a cada '+fmtDur(A.time)+'<br>'+((o.tr||1)>=5?'🔒 Tier 5: não cruza':'💞 Pode cruzar no Centro')+'<br>⏳ Anúncio vence em '+fmtDur(Math.ceil(left/1000))+'</div>'
+    +(o.mine?'<div class="mkemp">Esse anúncio é seu. Cancele em <b>📋 Minhas ordens</b>.</div>':'<button type="button" class="act" data-anb="'+o.id+'" style="width:100%;margin-top:8px">Comprar · 🪙 '+NF(o.p)+'</button>')
+    +'<small style="display:block;margin-top:6px;opacity:.8">Depois de comprar, toque em 🐣 para colocar o animal na sua fazenda.</small></div>';
+}
+function mkAnMine(){
+  if(!SV.on)return '';
+  if(!MKA.ok){mkAnLoad();return ''}
+  var Mn=MKA.mine.filter(function(o){return MK.osub==='h'?o.st!=='open':o.st==='open'});
+  if(!Mn.length)return '';
+  return '<div class="mks2" style="margin:10px 0 6px"><b>🐾 Animais anunciados</b></div>'+Mn.map(function(o){var A=ANIMALS[o.a];if(!A)return '';
+    var st={open:'À venda',sold:'✅ Vendido',cancel:'✖ Cancelado',exp:'⌛ Venceu (voltou para você)'}[o.st]||o.st;
+    return '<div class="mko"><div>'+pvimg(o.a,A.e,34)+'</div><div><span class="mtg s">VENDA</span><b>'+esc(A.n)+'</b> '+anSexBadge(o)+' '+anTierChip(o.tr)+' · 🪙 '+NF(o.p)+'<small style="display:block">'+st+'</small></div>'
+      +(o.st==='open'?'<button type="button" class="act dng" data-anc="'+o.id+'">Cancelar<small>o animal volta</small></button>':'')+'</div>'}).join('');
 }
 function mkAnBind(){
   var R=document.getElementById('mkroot');if(!R)return;
+  if(!R.__an){R.__an=1;R.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-k]');if(t)MK.asel=null},true)}
+  [].forEach.call(R.querySelectorAll('[data-ank]'),function(b){b.onclick=function(){MK.asel=+b.getAttribute('data-ank');MK.sel=null;mkRender(true)}});
   [].forEach.call(R.querySelectorAll('[data-anb]'),function(b){b.onclick=function(){var o=MKA.list.filter(function(q){return q.id===+b.getAttribute('data-anb')})[0];if(!o)return;
     if(S.coins<o.p){say('Faltam '+NF(o.p-S.coins)+' Koins.');return}
-    SV.act('mk_an_buy',{p_id:o.id},function(){say('🐾 '+ANIMALS[o.a].n+' comprado! Toque em 🐣 para colocá-lo na fazenda.');MKA.ok=0;mkAnLoad();pendBtn()},function(){MKA.ok=0;mkAnLoad()})}});
+    SV.act('mk_an_buy',{p_id:o.id},function(){say('🐾 '+ANIMALS[o.a].n+' comprado! Toque em 🐣 para colocá-lo na fazenda.');MK.asel=null;MKA.ok=0;mkAnLoad();pendBtn()},function(){MKA.ok=0;mkAnLoad()})}});
   [].forEach.call(R.querySelectorAll('[data-anc]'),function(b){b.onclick=function(){
     SV.act('mk_an_cancel',{p_id:+b.getAttribute('data-anc')},function(){say('Anúncio cancelado. O animal voltou: toque em 🐣 para colocá-lo na fazenda.');MKA.ok=0;mkAnLoad()})}});
 }

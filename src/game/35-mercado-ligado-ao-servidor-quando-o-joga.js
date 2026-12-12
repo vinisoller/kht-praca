@@ -163,8 +163,8 @@ function mkBrowse(){
     +'<div><h4>MOSTRAR</h4><label class="mkck"><input type="checkbox" id="mkaff"'+(MK.afford?' checked':'')+'>Só o que posso pagar</label><label class="mkck" style="margin-top:7px"><input type="checkbox" data-mall="1"'+(MK.all?' checked':'')+'>Itens sem ofertas</label></div>'
     +'<button type="button" class="mkclr" data-mclr="1">LIMPAR FILTROS</button>'
     +'</div>'
-    +'<div id="mkgrid"><div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>'+tot+' ite'+(tot===1?'m':'ns')+'</span><span style="font-weight:700;opacity:.85">preço = menor oferta</span></div>'+(tot?'<div class="mkitl">'+gh+'</div>'+(np>1?'<div class="mkpg"><button type="button" data-pg="-1" aria-label="Página anterior"'+(MK.pg<=0?' disabled':'')+'>◀</button><span>Página '+(MK.pg+1)+' de '+np+'</span><button type="button" data-pg="1" aria-label="Próxima página"'+(MK.pg>=np-1?' disabled':'')+'>▶</button></div>':''):'<div class="mkemp">Nenhuma oferta com esses filtros agora. Que tal criar uma ordem?</div>')+'</div>'
-    +'<div id="mkdet">'+(MK.sel?mkDetail(MK.sel):'<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">🏪</div><b>Escolha um produto</b><br><small>Veja quem está vendendo e quem quer comprar, e feche negócio com outros jogadores.</small></div>')+'</div></div>';
+    +'<div id="mkgrid">'+(MK.cat==='n'?mkAnGrid():'')+'<div class="mks2" style="margin:0 0 6px;display:flex;justify-content:space-between"><span>'+tot+' ite'+(tot===1?'m':'ns')+'</span><span style="font-weight:700;opacity:.85">preço = menor oferta</span></div>'+(tot?'<div class="mkitl">'+gh+'</div>'+(np>1?'<div class="mkpg"><button type="button" data-pg="-1" aria-label="Página anterior"'+(MK.pg<=0?' disabled':'')+'>◀</button><span>Página '+(MK.pg+1)+' de '+np+'</span><button type="button" data-pg="1" aria-label="Próxima página"'+(MK.pg>=np-1?' disabled':'')+'>▶</button></div>':''):'<div class="mkemp">Nenhuma oferta com esses filtros agora. Que tal criar uma ordem?</div>')+'</div>'
+    +'<div id="mkdet">'+(MK.cat==='n'&&MK.asel?mkAnDetail():MK.sel?mkDetail(MK.sel):'<div class="mkd" style="text-align:center;padding:18px 10px"><div style="font-size:30px">🏪</div><b>Escolha um produto</b><br><small>Veja quem está vendendo e quem quer comprar, e feche negócio com outros jogadores.</small></div>')+'</div></div>';
   return h;
 }
 function mkRow(o,k,kind){
@@ -249,18 +249,19 @@ function mkOrders(){
       +(o.status==='open'?'<button type="button" class="act dng" data-cancel="'+o.id+'">Cancelar<small>'+(sell?'devolve ×'+o.left:'devolve 🪙 '+NF(o.left*o.price))+'</small></button>':'')+'</div>';
   });
   h+=mkPgr(onp);
+  h+=mkAnMine();
   return h+'<div class="mkfoot">Ordens de venda guardam os itens e ordens de compra guardam as Koins até fechar negócio. Cancelar ou expirar devolve o que sobrou.</div>';
 }
 function mkRender(keep){
   var mb0=document.getElementById('mb'),sc=keep&&mb0?mb0.scrollTop:0,m=mkS();
-  var T=[['m','🏪 Mercado',''],['n','➕ Nova<span class="mkx"> ordem</span>',''],['o','📋 Minhas<span class="mkx"> ordens</span>',''],['a','🐾 Animais','']],side='';
+  var T=[['m','🏪 Mercado',''],['n','➕ Nova<span class="mkx"> ordem</span>',''],['o','📋 Minhas<span class="mkx"> ordens</span>','']],side='';
   T.forEach(function(t){var n=t[0]==='o'?mkOpenMine().length:0;side+='<button type="button" class="tab'+(MK.tab===t[0]?' on':'')+'" data-mt="'+t[0]+'"><span>'+t[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
-  var body=MK.tab==='a'?mkAnBody():(MK.tab==='m'?mkBrowse():(MK.tab==='n'?mkNovo():mkOrders()));
+  var body=MK.tab==='m'?mkBrowse():(MK.tab==='n'?mkNovo():mkOrders());
   var lock=mkNote()+(level().l<MKMINLV?'<div class="mkmsg bad">🔒 O Mercado abre no nível '+MKMINLV+' (você está no '+level().l+'). Dá para espiar, mas ainda não dá para negociar.</div>':'');
   var h='<div id="mkroot"><div class="mkhd"><div class="mkttl">🏪 MERCADO DA FEIRA</div><div class="mkpill k" title="Seus Koins">🪙 '+NF(S.coins)+'</div><div class="mkpill p" title="PKoin">💵 '+NF(S.pk||0)+' PKoin</div></div><div class="tabs mkt3">'+side+'</div><div class="mkbody">'+lock+(MK.msg?'<div class="mkmsg'+(MK.bad?' bad':'')+'" role="status">'+MK.msg+'</div>':'')+body+'</div></div>';
   showModal('',h,[]);var md=document.getElementById('modal');md.classList.add('w');md.classList.add('mkw');
   var mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
-  mkBind();if(MK.tab==='n')mkFormUpd();if(MK.tab==='a')mkAnBind();
+  mkBind();if(MK.tab==='n')mkFormUpd();mkAnBind();
   mkFit();if(!window.__mkfit){window.__mkfit=1;addEventListener('resize',mkFit)}
 }
 function mkFit(){
