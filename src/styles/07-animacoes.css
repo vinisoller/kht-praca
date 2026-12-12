@@ -55,6 +55,28 @@ button:active:not(:disabled),.tab:active,.sc:active{scale:.94}
 .kx-glow{animation:kxGlow .6s var(--kx-out)}
 
 /* --- movimento reduzido: respeita o sistema e a opção "Efeitos" do jogo --- */
+/* ===== Etapa 2: recompensas e mundo ===== */
+/* faísca em estrela de 4 pontas, misturada às bolinhas */
+.pt.ps{width:10px;height:10px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:brightness(1.15)}
+/* anel de impacto com brilho suave */
+.kxr{position:fixed;opacity:0;border-radius:50%;pointer-events:none;border:3px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 8px var(--c);background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent) 0,transparent 62%)}
+/* subir de nível: clarão e raios de luz */
+.kxlf{position:fixed;opacity:0;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),rgba(255,236,150,.55) 0,rgba(255,214,90,.22) 22%,transparent 55%)}
+.kxrays{position:fixed;opacity:0;width:min(80vmin,520px);aspect-ratio:1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,240,170,.55) 0 9deg,transparent 9deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+/* janela de nível novo: estrela entra com pulo e raios girando atrás */
+.lvup .lvb{position:relative;display:inline-block;animation:kxStar .7s var(--kx-back) both}
+.lvup .lvb::before{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;translate:-50% -50%;z-index:-1;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,214,80,.45) 0 10deg,transparent 10deg 26deg);
+  -webkit-mask:radial-gradient(circle,#000 22%,transparent 70%);mask:radial-gradient(circle,#000 22%,transparent 70%);animation:kxSpin 9s linear infinite}
+@keyframes kxStar{0%{scale:.2;rotate:-25deg;opacity:0}60%{scale:1.2;rotate:8deg;opacity:1}100%{scale:1;rotate:0deg}}
+@keyframes kxSpin{to{rotate:360deg}}
+.lvup .lvi{animation:kxPopIn var(--kx-s) var(--kx-back) both}
+.lvup .lvi:nth-child(2){animation-delay:.05s}.lvup .lvi:nth-child(3){animation-delay:.1s}.lvup .lvi:nth-child(4){animation-delay:.15s}
+.lvup .lvi:nth-child(5){animation-delay:.2s}.lvup .lvi:nth-child(6){animation-delay:.25s}.lvup .lvi:nth-child(7){animation-delay:.3s}.lvup .lvi:nth-child(8){animation-delay:.35s}
+body.kx-off .lvup .lvb,body.kx-off .lvup .lvb::before,body.kx-off .lvup .lvi{animation:none!important}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

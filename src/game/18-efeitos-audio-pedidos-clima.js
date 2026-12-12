@@ -59,7 +59,7 @@ function xpFly(x,y){
   if(!cfg('fx'))return;var fx=document.getElementById('fx');if(fx.childElementCount>45)return;
   var b=document.getElementById('xpring').getBoundingClientRect(),tx=b.left+b.width/2,ty=b.top+b.height/2;
   var d=document.createElement('div');d.className='cf';d.textContent='⭐';d.style.left=x+'px';d.style.top=y+'px';d.style.fontSize='15px';fx.appendChild(d);
-  d.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:'translate(calc(-50% + '+((Math.random()-.5)*30)+'px),calc(-50% - 26px)) scale(1)',opacity:1,offset:.3},{transform:'translate(calc(-50% + '+(tx-x)+'px),calc(-50% + '+(ty-y)+'px)) scale(.4)',opacity:.9}],{duration:850,delay:80,easing:'cubic-bezier(.5,0,.8,.6)',fill:'backwards'}).onfinish=function(){d.remove()};
+  d.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:'translate(calc(-50% + '+((Math.random()-.5)*30)+'px),calc(-50% - 26px)) scale(1)',opacity:1,offset:.3},{transform:'translate(calc(-50% + '+(tx-x)+'px),calc(-50% + '+(ty-y)+'px)) scale(.4)',opacity:.9}],{duration:850,delay:80,easing:'cubic-bezier(.5,0,.8,.6)',fill:'backwards'}).onfinish=function(){d.remove();if(typeof kxClass==='function')kxClass(document.getElementById('xpring'),'kx-glow',650)};
 }
 function rewardFx(r,small){
   if(!cfg('fx'))return;var x=innerWidth/2,y=innerHeight*.42;
@@ -114,10 +114,16 @@ function floatText(html,x,y,col){
 }
 function burst(x,y,cols,n,spread,dur){
   var fx=document.getElementById('fx');if(fx.childElementCount>60)return;
+  var rich=typeof kxOn==='function'&&kxOn();
+  if(rich&&n>=8&&typeof kxRing==='function')kxRing(x,y,cols[0],spread);
   for(var i=0;i<n;i++){
-    var d=document.createElement('div');d.className='pt';d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[Math.floor(Math.random()*cols.length)];fx.appendChild(d);
-    var an=Math.random()*6.283,r=spread*(.5+Math.random()*.7);
-    (function(d){d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(an)*r+'px),calc(-50% + '+(Math.sin(an)*r-spread*.5)+'px)) scale(.3)',opacity:0}],{duration:(dur||600)+Math.random()*250,easing:'ease-out'}).onfinish=function(){d.remove()}})(d);
+    var d=document.createElement('div');d.className='pt'+(rich&&i%3===0?' ps':'');d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[Math.floor(Math.random()*cols.length)];fx.appendChild(d);
+    var an=Math.random()*6.283,r=spread*(.5+Math.random()*.7),dx=Math.cos(an)*r,dy=Math.sin(an)*r-spread*.5;
+    (function(d){var a;
+      /* "game feel": sai rápido, faz um arco e cai com a gravidade, girando */
+      if(rich)a=d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:'translate(calc(-50% + '+dx*.7+'px),calc(-50% + '+(dy*.7-spread*.12)+'px)) scale(1.15) rotate('+(Math.random()*180)+'deg)',opacity:1,offset:.38},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+(dy+spread*.38)+'px)) scale(.2) rotate('+(180+Math.random()*180)+'deg)',opacity:0}],{duration:(dur||600)+Math.random()*250,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});
+      else a=d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.3)',opacity:0}],{duration:(dur||600)+Math.random()*250,easing:'ease-out'});
+      a.onfinish=function(){d.remove()}})(d);
   }
 }
 function coinsFly(x,y,n){
@@ -145,7 +151,7 @@ function lvlUpShow(){
   var mm=document.getElementById('modal');mm.classList.add('sm');mm.setAttribute('data-gw','460x'+(it.length>3?600:520));try{gwFit()}catch(e){}
 }
 function levelFx(l){try{if(typeof rebuildDeco==='function'&&S.deco&&S.deco.length)setTimeout(rebuildDeco,0)}catch(e){}
-  sfx('level');buzz([20,40,20,40,60]);var x=innerWidth/2,y=innerHeight*.38;floatText('⭐ Nível '+l+'!',x,y,'#ffd93b');burst(x,y,['#ffd93b','#fff3a0','#ff9ecb','#8fd3ff'],26,100,900)}
+  sfx('level');buzz([20,40,20,40,60]);var x=innerWidth/2,y=innerHeight*.38;if(typeof kxLevelFlash==='function')kxLevelFlash(x,y);floatText('⭐ Nível '+l+'!',x,y,'#ffd93b');burst(x,y,['#ffd93b','#fff3a0','#ff9ecb','#8fd3ff'],26,100,900)}
 function fxPlant(p,c){
   POP[p.x+','+p.y]=performance.now();actT=performance.now();pAct('plant',c.id,p.x,p.y,c.tree);tutAdv(1);
   var s=w2s(p.x+.5,.05,p.y+.5);burst(s.x,s.y,['#8a5a33','#6e4524','#a9743f','#5c3a1c'],9,30,520);
@@ -167,10 +173,14 @@ function stockIcon(k,px){if(k.indexOf('p:isca_')===0&&BAITIMG[k.slice(7)])return
 function stockValue(){var v=0;for(var k in (S.inv||{}))if(S.inv[k]>0)v+=S.inv[k]*unitPrice(k);return v}
 function itemFly(html,sx,sy){
   var g=S.deco.filter(function(d){return d.id==='galpao'})[0];if(!g)return;
-  var o=DECO.galpao,t=w2s(g.x+(o.w||1)/2,.6,g.y+(o.h||1)/2);
-  if(t.x<-40||t.x>innerWidth+40||t.y<-40||t.y>innerHeight+40)return;
+  var o=DECO.galpao,t=w2s(g.x+(o.w||1)/2,.6,g.y+(o.h||1)/2),btn=null;
+  if(t.x<-40||t.x>innerWidth+40||t.y<-40||t.y>innerHeight+40){
+    btn=document.getElementById('galbtn');var br=btn&&btn.getBoundingClientRect();
+    if(!br||!br.width||typeof kxOn!=='function'||!kxOn())return;t={x:br.left+br.width/2,y:br.top+br.height/2};
+  }
   var d=document.createElement('div');d.className='cf';d.innerHTML=html;d.style.left=sx+'px';d.style.top=sy+'px';document.getElementById('fx').appendChild(d);
-  d.animate([{transform:'translate(-50%,-50%) scale(.7)',opacity:1},{transform:'translate(-50%,-90%) scale(1.1)',opacity:1,offset:.25},{transform:'translate(calc(-50% + '+(t.x-sx)+'px),calc(-50% + '+(t.y-sy)+'px)) scale(.4)',opacity:.85}],{duration:800,easing:'ease-in-out'}).onfinish=function(){d.remove()};
+  d.animate([{transform:'translate(-50%,-50%) scale(.7)',opacity:1},{transform:'translate(-50%,-90%) scale(1.1)',opacity:1,offset:.25},{transform:'translate(calc(-50% + '+(t.x-sx)+'px),calc(-50% + '+(t.y-sy)+'px)) scale(.4)',opacity:.85}],{duration:800,easing:'ease-in-out'}).onfinish=function(){d.remove();
+    if(typeof kxOn!=='function'||!kxOn())return;if(btn)kxClass(btn,'kx-bump',420);else kxRing(t.x,t.y,'#ffe27a',26)};
 }
 function sellStock(k,n){
   var have=(S.inv&&S.inv[k])||0;n=Math.min(n,have);if(n<=0)return 0;

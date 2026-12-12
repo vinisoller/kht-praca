@@ -64,3 +64,23 @@ function kxCount(el,to,fmt){if(!el)return;fmt=fmt||function(v){return NF(v)};var
 function kxInit(){kxBody();kxHookAll();kxWatch('lvlbadge','kx-glow');kxWatch('fertn');kxWatch('pcoins','kx-bump')}
 try{kxInit()}catch(e){console.error('animações',e)}
 setTimeout(function(){try{kxHookAll();kxBody()}catch(e){}},1500);
+
+/* ===== Etapa 2: recompensas e mundo =====
+   kxRing: anel + brilho no ponto de impacto (colher, coletar, plantar, construir, recompensa).
+   kxLevelFlash: clarão dourado com raios girando ao subir de nível. */
+function kxRing(x,y,col,spread){
+  if(!kxOn())return;var fx=document.getElementById('fx');if(!fx||fx.childElementCount>60)return;
+  var sz=Math.max(34,Math.min(170,(spread||40)*1.5)),d=document.createElement('div');d.className='kxr';
+  d.style.cssText='left:'+x+'px;top:'+y+'px;width:'+sz+'px;height:'+sz+'px;--c:'+(col||'#ffe27a');fx.appendChild(d);
+  var a=d.animate([{transform:'translate(-50%,-50%) scale(.15)',opacity:.95},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:460,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+  a.onfinish=function(){d.remove()};
+}
+function kxLevelFlash(x,y){
+  if(!kxOn())return;var fx=document.getElementById('fx');if(!fx)return;
+  var f=document.createElement('div');f.className='kxlf';f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');fx.appendChild(f);
+  f.animate([{opacity:0},{opacity:1,offset:.18},{opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'}).onfinish=function(){f.remove()};
+  var r=document.createElement('div');r.className='kxrays';r.style.left=x+'px';r.style.top=y+'px';fx.appendChild(r);
+  r.animate([{transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(40deg)',opacity:.9,offset:.25},{transform:'translate(-50%,-50%) scale(1.15) rotate(120deg)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=function(){r.remove()};
+  kxRing(x,y,'#ffd93b',150);
+  setTimeout(function(){kxClass(document.getElementById('lvlbadge'),'kx-glow',650);kxClass(document.getElementById('xpring'),'kx-bump',420)},350);
+}
