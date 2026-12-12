@@ -253,14 +253,14 @@ function mkOrders(){
 }
 function mkRender(keep){
   var mb0=document.getElementById('mb'),sc=keep&&mb0?mb0.scrollTop:0,m=mkS();
-  var T=[['m','🏪 Mercado',''],['n','➕ Nova<span class="mkx"> ordem</span>',''],['o','📋 Minhas<span class="mkx"> ordens</span>','']],side='';
+  var T=[['m','🏪 Mercado',''],['n','➕ Nova<span class="mkx"> ordem</span>',''],['o','📋 Minhas<span class="mkx"> ordens</span>',''],['a','🐾 Animais','']],side='';
   T.forEach(function(t){var n=t[0]==='o'?mkOpenMine().length:0;side+='<button type="button" class="tab'+(MK.tab===t[0]?' on':'')+'" data-mt="'+t[0]+'"><span>'+t[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
-  var body=MK.tab==='m'?mkBrowse():(MK.tab==='n'?mkNovo():mkOrders());
+  var body=MK.tab==='a'?mkAnBody():(MK.tab==='m'?mkBrowse():(MK.tab==='n'?mkNovo():mkOrders()));
   var lock=mkNote()+(level().l<MKMINLV?'<div class="mkmsg bad">🔒 O Mercado abre no nível '+MKMINLV+' (você está no '+level().l+'). Dá para espiar, mas ainda não dá para negociar.</div>':'');
   var h='<div id="mkroot"><div class="mkhd"><div class="mkttl">🏪 MERCADO DA FEIRA</div><div class="mkpill k" title="Seus Koins">🪙 '+NF(S.coins)+'</div><div class="mkpill p" title="PKoin">💵 '+NF(S.pk||0)+' PKoin</div></div><div class="tabs mkt3">'+side+'</div><div class="mkbody">'+lock+(MK.msg?'<div class="mkmsg'+(MK.bad?' bad':'')+'" role="status">'+MK.msg+'</div>':'')+body+'</div></div>';
   showModal('',h,[]);var md=document.getElementById('modal');md.classList.add('w');md.classList.add('mkw');
   var mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
-  mkBind();if(MK.tab==='n')mkFormUpd();
+  mkBind();if(MK.tab==='n')mkFormUpd();if(MK.tab==='a')mkAnBind();
   mkFit();if(!window.__mkfit){window.__mkfit=1;addEventListener('resize',mkFit)}
 }
 function mkFit(){

@@ -334,7 +334,7 @@ function nextPlant(){
   if(dist(best)<1.7){if(!plantAt(best,PSEED))PA=false;return}
   pending=best;target={x:bt.x+.5,y:bt.y+.5};ppathFor=null;
 }
-function animalReady(an){var A=ANIMALS[an.id];return !!A&&(Date.now()-an.t)/1000>=A.time}
+function animalReady(an){var A=ANIMALS[an.id];return !!A&&!an.bs&&!(an.ad&&an.ad>Date.now())&&(Date.now()-an.t)/1000>=A.time}
 function bldReady(d){return !!BLD[d.id]&&(d.an||[]).some(animalReady)}
 function decoReady(d){return (d.id==='lagop'&&pondReady(d))||(d.id==='colmeia'&&hiveReady(d))||(!!WS[d.id]&&(d.jobs||[]).some(jobDone))||bldReady(d)}
 var RDX=0;

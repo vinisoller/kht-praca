@@ -187,7 +187,7 @@ SV.animal=function(an,a){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
     an.t=SV.T(j.t);qAdd('animal',1);colAdd('a:'+an.id);if(!j.hg)qAdd('earn',j.gn);sfx('a:'+an.id);
-    say(a.prod+' '+a.pn+(j.hg?' guardado no galpão: +':' coletado: +'+j.gn+' Koins, +')+j.gxp+' XP.');
+    say(((j.n||1)>1?j.n+'× ':'')+a.prod+' '+a.pn+(j.hg?' guardado no galpão: +':' coletado: +'+j.gn+' Koins, +')+j.gxp+' XP.');
     if(j.lvUp)lvlUpShow();
     save();hud();
   });
@@ -200,7 +200,7 @@ SV.bldTap=function(d){
   SV.call('fm_bld_collect',{p_req:SV.uuid(),p_x:d.x,p_y:d.y}).then(function(j){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
-    var an0=d.an||[];d.an=(j.an||[]).map(function(a,i){var o=an0[i]||{id:a.id},nt=SV.T(a.t);if(o.t!==nt){qAdd('animal',1);colAdd('a:'+a.id)}o.id=a.id;o.t=nt;return o});
+    var an0=d.an||[];d.an=(j.an||[]).map(function(a,i){var o=an0[i]||{id:a.id},nt=SV.T(a.t);if(o.t!==nt){qAdd('animal',1);colAdd('a:'+a.id)}o.id=a.id;o.t=nt;if(a.u){o.u=a.u;o.sx=a.sx;o.tr=a.tr||1}return o});
     if(!j.hg)qAdd('earn',j.gn);
     sfx('a:'+((d.an||[])[0]||{}).id);
     say(j.hg?'Coletou '+j.units+' produto(s) para o galpão: +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''):'Coletou '+j.cnt+' produto(s): +'+j.gn+' Koins, +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));

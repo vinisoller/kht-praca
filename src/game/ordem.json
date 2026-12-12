@@ -10,6 +10,7 @@
  "09-dados-dvx.js",
  "10-inicio.js",
  "11-vento-nas-decoracoes-e-chama-do-lampiao.js",
+ "11b-centro-cruzamento-dados.js",
  "12-plantacoes-em-voxel-gerador-procedural-2.js",
  "13-dados-colors.js",
  "14-plantacoes-em-voxel-nucleo-puro-grade-pr.js",
@@ -45,5 +46,6 @@
  "44-nivel-1-banca.js",
  "45-perfil-aba-pesca.js",
  "46-tela-de-carregamento-prepara-imagens-e-m.js",
- "47-fazenda-ao-vivo-o-dono-e-quem-visita-se-.js"
+ "47-fazenda-ao-vivo-o-dono-e-quem-visita-se-.js",
+ "48-cruzamento-tiers-e-crescimento.js"
 ]

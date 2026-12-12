@@ -30,7 +30,7 @@ function voxGeo(a,key){
   if(key)GEOC[key]=g;return g;
 }
 function vLevel(id,d){
-  if(BLD[id]||WSLIM[id]||id==='galpao')return Math.min(3,(d&&d.lv)||1);
+  if(BLD[id]||WSLIM[id]||id==='galpao'||id==='centro')return Math.min(3,(d&&d.lv)||1);
   return 1;
 }
 /* oficinas e galpão: antes o visual dependia do nível do jogador; agora cada uma tem o próprio nível (começa em 1) */

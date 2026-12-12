@@ -142,8 +142,9 @@ function rebuildAnimals(){
   AG.forEach(function(o){scene.remove(o.g)});AG=[];
   S.animals.forEach(function(a){
     var g=new THREE.Group(),m=animalMesh(a.id);m.rotation.y=a.r!=null?-a.r*Math.PI/2:((a.x*3+a.y*5)%4)*Math.PI/2;m.scale.setScalar(SCLA*(ANIMALS[a.id].sc||1));g.add(m);
-    g.position.set(a.x+.5,0,a.y+.5);scene.add(g);AG.push({g:g,m:m,a:a});
+    g.position.set(a.x+.5,0,a.y+.5);scene.add(g);var oo={g:g,m:m,a:a};AG.push(oo);anDress(oo);
   });
+  if(typeof brdLayout==='function')brdLayout();
 }
 var ZZT=null;
 function zzTex(){
@@ -224,7 +225,7 @@ function sellAnimal(an){if(SV.on)return SV.sellAnimal(an);
 }
 function interactAnimal(an){
   var a=ANIMALS[an.id];
-  if((Date.now()-an.t)/1000>=a.time){
+  if(!an.bs&&!anBaby(an)&&(Date.now()-an.t)/1000>=a.time){
     if(SV.on)return SV.animal(an,a);
     var before=level().l;
     var hg=hasGalpao();S.xp+=a.xp;S.st.prod=(S.st.prod||0)+1;qAdd('animal',1);colAdd('a:'+an.id);an.t=Date.now();sfx('a:'+an.id);
@@ -248,10 +249,23 @@ function showInfo(html,btns){
 }
 function ic2Tick(fn){var my=MID;clearInterval(infoT);fn();infoT=setInterval(function(){var m=document.getElementById('modal');if(m.hidden||my!==MID){clearInterval(infoT);return}fn()},500)}
 function animalInfo(an){
-  var a=ANIMALS[an.id];
-  var html=ic2({ic:pvimg(an.id,a.e,56),name:a.n,tags:['Nv '+a.lvl,'🌾 Solto no mapa'],bar:1,cols:2,tiles:[{e:a.prod,l:'Produz',v:a.pn},{e:'🪙',l:'Vende por',v:NF(a.sell)},{e:'⭐',l:'XP ao coletar',v:'+'+a.xp},{e:'⌛',l:'A cada',v:fmtDur(a.time)}]});
-  showInfo(html,[{t:'🏠 Mover para o '+DECO[a.home].n,f:function(){moveIntoBld(an)}},{t:'↻ Girar',f:function(){rotAnimal(an);animalInfo(an)}},{t:'✋ Mover',f:function(){startMove(an)}},{t:'💰 Vender animal (+'+NF(Math.floor(a.cost/2))+' Koins)',f:function(){sellAnimal(an)}}]);
-  ic2Tick(function(){var left=Math.max(0,Math.ceil(a.time-(Date.now()-an.t)/1000));ic2Bar((Date.now()-an.t)/1000/a.time,left>0?'⏳ '+a.pn+' em '+fmtDur(left):'✅ '+a.pn+' pronto!',left<=0)});
+  var a=ANIMALS[an.id],tr=an.tr||1,bb=anBaby(an),br=!!an.bs,m=brdMult(tr),c=brdCfg();
+  var tags=[anTierTag(tr),bb?'🍼 Bebê crescendo':(br?'💞 No Centro de Cruzamento':'🌾 Solto no mapa')];if(tr===5)tags.push('🔒 Não cruza');
+  var html=ic2({ic:pvimg(an.id,a.e,56),name:a.n+' '+anSexBadge(an),tags:tags,bar:1,cols:2,tiles:[
+    {e:a.prod,l:bb?'Produz (adulto)':'Produz',v:m+' '+a.pn+(m>1?' ('+m+'x)':'')},{e:an.sx==='m'?'♂':'♀',l:'Sexo',v:an.sx==='m'?'Macho':'Fêmea'},
+    {e:'💞',l:'Cruzamento',v:tr>=5?'Nunca':(bb?'Quando adulto':(br?'Cruzando agora':'Pode cruzar'))},{e:'⌛',l:'A cada',v:fmtDur(a.time)}],
+    extra:bb?'<div class="anote">Enquanto é bebê, não produz, não cruza e não pode ser vendido.</div>':''});
+  var B=[];
+  if(!bb&&!br){B.push({t:'🏠 Mover para o '+DECO[a.home].n,f:function(){moveIntoBld(an)}})}
+  B.push({t:'↻ Girar',f:function(){rotAnimal(an);animalInfo(an)}});B.push({t:'✋ Mover',f:function(){startMove(an)}});
+  if(!bb&&!br&&tr>=2&&SV.on)B.push({t:'🏪 Anunciar no mercado',f:function(){mkAnSell(an)}});
+  if(!bb&&!br)B.push({t:'💰 Vender animal (+'+NF(Math.round(Math.floor(a.cost/2)*anSellF(an)))+' Koins)',f:function(){sellAnimal(an)}});
+  showInfo(html,B);
+  ic2Tick(function(){
+    var now=Date.now();
+    if(bb){var tot=(c.grow[tr-1]||900)*1000,lf=Math.max(0,an.ad-now);if(lf<=0){ic2Bar(1,'✅ Já é adulto!',true);return}ic2Bar(1-lf/tot,'🍼 Vira adulto em '+fmtDur(Math.ceil(lf/1000)),false);return}
+    if(br){var b0=brdOf(an.u);if(b0){var tl=Math.max(0,b0.t1-now);ic2Bar(1-tl/Math.max(1,b0.t1-b0.t0),tl>0?'💞 Filhote em '+fmtDur(Math.ceil(tl/1000)):'🐣 Filhote pronto no Centro!',tl<=0)}return}
+    var left=Math.max(0,Math.ceil(a.time-(now-an.t)/1000));ic2Bar((now-an.t)/1000/a.time,left>0?'⏳ '+(m>1?m+'× ':'')+a.pn+' em '+fmtDur(left):'✅ '+a.pn+' pronto!',left<=0)});
 }
 
 var qmT=0;

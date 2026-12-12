@@ -281,7 +281,7 @@ function buildingMesh(d){
   (d.an||[]).forEach(function(a,i){
     var m=animalMesh(a.id),k2=Math.min(i,SL.length/2-1),x=SL[k2*2]/1000,z=SL[k2*2+1]/1000,sc2=ASC[a.id]*SCLA/SCL(d.id);
     m.scale.set(sc2,sc2,sc2);m.position.set(x,0,z);m.rotation.y=-Math.PI/2+((i*37)%7-3)*.12;
-    g.add(m);BA.push({m:m,a:a,ph:i});
+    g.add(m);BA.push({m:m,a:a,ph:i});anDress({m:m,g:null,a:a});
   });
   return g;
 }
@@ -367,8 +367,8 @@ function buyAnimalIn(k){if(SV.on)return SV.buyAnimalIn(k);
 }
 function bldDialog(d){
   var b=BLD[d.id],o=DECO[d.id],lv=d.lv||1,cap=b.cap[lv-1],an=d.an||[];
-  var gs={},ids=[];an.forEach(function(a){if(!gs[a.id]){gs[a.id]=0;ids.push(a.id)}gs[a.id]++});
-  var lst=ids.map(function(id,i){var A=ANIMALS[id];return '<div class="ic2a"><span class="ai">'+pvimg(id,A.e,30)+'</span><b>'+A.n+' ×'+gs[id]+'</b><button data-r="'+i+'">Soltar</button><button class="dg" data-s="'+i+'">Vender +'+NF(Math.floor(A.cost/2))+'</button></div>'}).join('');
+  var gs={},ks=[],ids=[];an.forEach(function(a){var k=a.id+'|'+(a.sx||'')+'|'+(a.tr||1);if(!gs[k]){gs[k]={a:a,n:0};ks.push(k);ids.push(a.u||a.id)}gs[k].n++});
+  var lst=ks.map(function(k,i){var g=gs[k],A=ANIMALS[g.a.id];return '<div class="ic2a"><span class="ai">'+pvimg(g.a.id,A.e,30)+'</span><b>'+A.n+' '+anSexBadge(g.a)+' '+anTierChip(g.a.tr||1)+' ×'+g.n+'</b><button data-r="'+i+'">Soltar</button><button class="dg" data-s="'+i+'">Vender +'+NF(Math.round(Math.floor(A.cost/2)*anSellF(g.a)))+'</button></div>'}).join('');
   var html=ic2({ic:pvimg(d.id,o.e,56),name:o.n,tags:['Nível '+lv+' de '+b.cap.length,'🐾 Abriga '+b.houses],bar:an.length?1:0,cols:3,tiles:[{e:'🐾',l:'Animais',v:an.length+'/'+cap},{e:'📈',l:'Rendimento',k:'up',v:'+'+Math.round((b.mult[lv-1]-1)*100)+'%'},{e:'⏳',l:'Próximo produto',v:'<span id="ic2nx">—</span>'}],extra:lst});
   var btns=[];
   if(lv<b.cap.length)btns.push({t:'⬆️ Evoluir: cabem '+b.cap[lv]+' '+b.houses+' · '+NF(b.upCost[lv-1])+' 🪙 · nível '+b.upLvl[lv-1],f:function(){upgradeBld(d)}});

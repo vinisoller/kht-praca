@@ -320,6 +320,7 @@ function decoDialog(d){
   if(BLD[d.id]){bldTap(d);return}
   if(d.id==='banco'){var sn=SIT&&SIT.d===d;quickMenu(d,{open:true,oi:sn?'🧍':'🪑',ol:sn?'Levantar':'Sentar',openFn:sn?standUp:sitOnBench,rotate:true,store:true,sell:true});return}
   if(d.id==='lagop'){if(SV.on&&pondReady(d)){pondCollect(d);return}var ef=!(d.fi||[]).length;quickMenu(d,{open:SV.on,oi:'🐟',ol:'Peixes',openFn:pondDialog,rotate:true,up:true,store:ef,sell:ef});return}
+  if(d.id==='centro'){centroTap(d);return}
   if(d.id==='lago'){quickMenu(d,{});return}
   quickMenu(d,{rotate:true,store:true,sell:true});
 }

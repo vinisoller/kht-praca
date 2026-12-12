@@ -1994,3 +1994,32 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .fvx.f-tucunare{background-image:url(@@IMG:img-8.png@@)}
 .fvx.f-dourado{background-image:url(@@IMG:img-9.png@@)}
 .fvx.f-pirarucu{background-image:url(@@IMG:img-10.png@@)}
+/* ===== cruzamento, sexo e tier dos animais ===== */
+.sxb{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:800 13px/1 "Baloo 2",sans-serif;vertical-align:middle;box-shadow:0 0 0 2px #3b2a14}
+.sxb.m{background:#3d86d8}.sxb.f{background:#d4537e}
+.tchip{display:inline-block;border-radius:7px;padding:1px 6px;font:800 12px/1.3 "Baloo 2",sans-serif;color:#fff;vertical-align:middle;background:#9aa3ad;box-shadow:0 0 0 2px #3b2a14}
+.tchip.t2{background:#5fae3f}.tchip.t3{background:#3d86d8}.tchip.t4{background:#9b5bd6}.tchip.t5{background:#f2b61f;color:#3b2a14}
+.anote{font-size:12px;color:#3b2a14;opacity:.85;margin-top:6px}
+.brdc{background:#fff8e6;border:3px solid #d9c79a;border-radius:12px;padding:8px 10px;margin-top:8px;color:#3b2a14}
+.brdc.dash{border-style:dashed}
+.brdr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}.brdr>b{font-size:14px}.brdr.off{opacity:.65}
+.brdr .hrt{font-size:17px}.brdch{margin-left:auto;font-size:13px}
+.brdb{position:relative;height:20px;background:#5b4423;border-radius:10px;overflow:hidden;margin-top:6px}
+.brdb>i{position:absolute;left:0;top:0;bottom:0}.brdb>span{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px}
+.brdgo{margin-top:6px;width:100%;border:0;border-radius:10px;background:#6abf3a;color:#fff;font:800 14px "Baloo 2",sans-serif;padding:6px;cursor:pointer}
+.mut{color:#3b2a14;opacity:.75;font-size:13px}.mut.sm{font-size:12px}
+.ppcols{display:flex;gap:8px;margin-top:8px}
+.ppc{flex:1;min-width:0;background:#fff8e6;border:3px solid #d9c79a;border-radius:12px;padding:8px;color:#3b2a14;max-height:300px;overflow:auto}
+.pph{display:block;font-size:14px;margin-bottom:4px}
+.ppr{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;border-radius:10px;padding:4px 6px;margin-top:3px;cursor:pointer;text-align:left;font:inherit;color:#3b2a14}
+.ppr .ppn{flex:1;min-width:0;font-size:13px;line-height:1.15}
+.ppr.on{background:#ffe7a6;outline:3px solid #e8932b}.ppr:hover:not(.off){background:#fff1c9}
+.ppr.off{opacity:.45;cursor:default}
+.ppw{font-size:11px;margin:0 0 2px 8px;color:#3b2a14;opacity:.85}
+.ppok{font-size:13px;line-height:1.7}.ppst{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:2px}
+#pendbtn{position:fixed;left:14px;bottom:96px;z-index:5;width:58px;height:58px;border-radius:50%;border:3px solid #6e4524;background:#fff1d6;box-shadow:0 4px 0 #6e4524;font-size:28px;cursor:pointer;display:grid;place-items:center;animation:pendp 1.6s ease-in-out infinite}
+#pendbtn[hidden]{display:none}
+#pendbtn em{position:absolute;right:-6px;top:-6px;background:#e24b4a;color:#fff;font:800 13px/20px "Baloo 2",sans-serif;font-style:normal;min-width:20px;height:20px;border-radius:10px;padding:0 5px}
+@keyframes pendp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.anh{margin:10px 0 2px;font-size:15px}
+#mkroot .mkt3 .tab{font-size:13px}

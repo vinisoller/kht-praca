@@ -113,11 +113,11 @@ SV.refresh=function(){
     var P={};S.plots.forEach(function(p){P[p.x+','+p.y]=p});
     (j.plots||[]).forEach(function(sp){var p=P[sp.x+','+sp.y];if(p)SV.plot(p,sp)});
     var A={};S.animals.forEach(function(a){A[a.x+','+a.y+','+a.id]=a});
-    (j.animals||[]).forEach(function(sa){var a=A[sa.x+','+sa.y+','+sa.id];if(a)a.t=SV.T(sa.t)});
+    (j.animals||[]).forEach(function(sa){var a=A[sa.x+','+sa.y+','+sa.id];if(a)anX(sa,SV.T,a)});if(j.brd)S.brd=brdX(j.brd,SV.T);if(j.pend)S.pend=pendX(j.pend,SV.T);
     var D={};S.deco.forEach(function(d){D[d.id+'|'+d.x+'|'+d.y]=d});
     (j.deco||[]).forEach(function(sd){var d=D[sd.id+'|'+sd.x+'|'+sd.y];if(!d)return;
       if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){return{r:q.r,t:SV.T(q.t)}});
-      if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return{id:a.id,t:SV.T(a.t)}});if(sd.id==='lagop')pondApply(d,(sd.extra&&sd.extra.fi)||[])});
+      if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return anX(a,SV.T)});if(sd.id==='lagop')pondApply(d,(sd.extra&&sd.extra.fi)||[])});
     SV.ordApply(j);save();hud();
   });
 };
@@ -132,7 +132,7 @@ SV.mapDeco=function(d){
   if(d.t)e.t=SV.T(d.t);if(d.last)e.last=d.last;
   if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
   if(d.id==='porteira'&&d.extra&&d.extra.open)e.open=1;
-  if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return{id:a.id,t:SV.T(a.t)}});
+  if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return anX(a,SV.T)});
   if(d.id==='lagop')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}});
   return e;
 };
@@ -145,7 +145,8 @@ SV.applyLay=function(l){
   }
   if(l.deco)S.deco=l.deco.filter(function(d){return DECO[d.id]}).map(SV.mapDeco);
   if(l.stor){S.stor=[];l.stor.forEach(function(q){if(!DECO[q.id])return;for(var i=0;i<q.qty;i++)S.stor.push(q.lv>1?{id:q.id,lv:q.lv}:{id:q.id})})}
-  if(l.animals)S.animals=l.animals.filter(function(a){return ANIMALS[a.id]}).map(function(a){var e={id:a.id,x:a.x,y:a.y,t:SV.T(a.t)};if(a.r!=null)e.r=a.r;return e});
+  if(l.animals)S.animals=l.animals.filter(function(a){return ANIMALS[a.id]}).map(function(a){var e=anX(a,SV.T,{x:a.x,y:a.y});if(a.r!=null)e.r=a.r;return e});
+  if(l.brd)S.brd=brdX(l.brd,SV.T);if(l.pend){S.pend=pendX(l.pend,SV.T);if(typeof pendBtn==='function')pendBtn()}
   if(l.plots){S.plots=l.plots.map(function(p){var e={x:p.x,y:p.y};SV.plot(e,p);return e});TRP=S.plots.some(function(p){return p.tree})}
   if(l.tiles)S.tiles=l.tiles;
   if(chg){applyWorld();buildTrees()}
@@ -157,7 +158,7 @@ SV.resync=function(){
   if(SV.rs)return;SV.rs=1;
   SV.call('fm_get',{},true).then(function(j){
     SV.rs=0;if(!j||!j.ok||j.empty)return;
-    SV.applyLay({world:{exp:j.exp,fw:j.fw,fh:j.fh,tox:j.tox,toy:j.toy,rem:j.rem,own:j.own,hx:j.hx,fb:j.fb},deco:j.deco,stor:j.stor,animals:j.animals,plots:j.plots,tiles:j.tiles});
+    SV.applyLay({world:{exp:j.exp,fw:j.fw,fh:j.fh,tox:j.tox,toy:j.toy,rem:j.rem,own:j.own,hx:j.hx,fb:j.fb},deco:j.deco,stor:j.stor,animals:j.animals,plots:j.plots,tiles:j.tiles,brd:j.brd,pend:j.pend});
     SV.ordApply(j);save();hud();
   });
 };
@@ -240,9 +241,9 @@ SV.store=function(d){
   SV.act('fm_store',{p_x:d.x,p_y:d.y},function(){say(nm+' guardado no galpão.')});
 };
 SV.bldAnimal=function(d,id,sell){
-  var x=d.x,y=d.y,A=ANIMALS[id];
+  var x=d.x,y=d.y,ea=(d.an||[]).filter(function(q){return q.u===id})[0],A=ANIMALS[ea?ea.id:id],pr=Math.round(Math.floor(A.cost/2)*anSellF(ea));
   SV.act('fm_bld_animal',{p_x:x,p_y:y,p_aid:id,p_sell:!!sell},function(){
-    say(sell?A.n+' vendido: +'+Math.floor(A.cost/2)+' Koins.':A.n+' solto no mapa, perto da construção. Toque nele para mover.');
+    say(sell?A.n+' vendido: +'+NF(pr)+' Koins.':A.n+' solto no mapa, perto da construção. Toque nele para mover.');
     SV.reopen(x,y);
   });
 };

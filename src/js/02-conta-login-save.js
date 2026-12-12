@@ -413,6 +413,10 @@ function fmFail(r){
   if(r&&r.err==='auth'){clearAuth();go('login');setErr('Sua sessão expirou. Entre de novo.');return false}
   go('play');setErr('Não foi possível carregar a sua fazenda agora. Confira a internet e tente de novo.');return false;
 }
+/* cruzamento: identidade, sexo, tier e fase de cada animal vindos do servidor */
+function anX(a,T,e){e=e||{};e.id=a.id;e.t=T(a.t);if(a.u)e.u=a.u;if(a.sx)e.sx=a.sx;e.tr=a.tr||1;if(a.ad)e.ad=T(a.ad);else delete e.ad;if(a.bs)e.bs=a.bs;else delete e.bs;return e}
+function brdX(l,T){return (l||[]).map(function(b){return{id:b.id,cx:b.cx,cy:b.cy,a:b.a,tr:b.tr,um:b.um,uf:b.uf,t0:T(b.t0),t1:T(b.t1),fee:b.fee}})}
+function pendX(l,T){return (l||[]).map(function(p){return{u:p.u,id:p.id,sx:p.sx,tr:p.tr,ad:p.ad?T(p.ad):0,t:T(p.t),src:p.src}})}
 function fmGet(){return rpc('fm_get',{}).then(function(r){return r.ok&&r.j&&r.j.ok?{ok:true,j:r.j}:{ok:false,err:r.err}})}
 function fmBuild(raw0,j){
   var o=null;try{o=raw0?JSON.parse(raw0):null}catch(e){o=null}
@@ -430,12 +434,13 @@ function fmBuild(raw0,j){
   o.plots=(j.plots||[]).map(function(p){var e=op[p.x+','+p.y]||{x:p.x,y:p.y};
     e.c=p.c||null;e.t=p.c?T(p.t):0;e.d=p.d||0;e.b=p.b||0;e.pn=p.pn||0;e.fz=p.fz||0;if(p.tree)e.tree=1;else delete e.tree;e.re=p.re?1:0;return e});
   var oa=idx(o.animals,function(e){return e.x+','+e.y+','+e.id});
-  o.animals=(j.animals||[]).map(function(a){var e=oa[a.x+','+a.y+','+a.id]||{id:a.id,x:a.x,y:a.y};e.t=T(a.t);if(a.r!=null)e.r=a.r;else delete e.r;return e});
+  o.animals=(j.animals||[]).map(function(a){var e=oa[a.x+','+a.y+','+a.id]||{id:a.id,x:a.x,y:a.y};anX(a,T,e);if(a.r!=null)e.r=a.r;else delete e.r;return e});
+  o.brd=brdX(j.brd,T);o.pend=pendX(j.pend,T);if(j.breedcfg)o.bcfg=j.breedcfg;
   var od=idx(o.deco,function(e){return e.id+'|'+e.x+'|'+e.y});
   o.deco=(j.deco||[]).map(function(d){var e=od[d.id+'|'+d.x+'|'+d.y]||{id:d.id,x:d.x,y:d.y};
     e.r=d.r||0;if(d.lv>1||e.lv!=null)e.lv=d.lv;if(d.t)e.t=T(d.t);if(d.last)e.last=d.last;
     if((d.jobs&&d.jobs.length)||e.jobs)e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:T(q.t)}});
-    if(d.extra&&d.extra.an)e.an=d.extra.an.map(function(a){return{id:a.id,t:T(a.t)}});
+    if(d.extra&&d.extra.an)e.an=d.extra.an.map(function(a){return anX(a,T)});
     if(d.id==='lagop')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:T(f.t)}});
     return e});
   o.stor=[];(j.stor||[]).forEach(function(q){for(var i=0;i<q.qty;i++)o.stor.push(q.lv>1?{id:q.id,lv:q.lv}:{id:q.id})});
