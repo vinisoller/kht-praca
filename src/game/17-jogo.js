@@ -250,7 +250,7 @@ function rebuildTilesNow(){
     g.setAttribute('color',new THREE.BufferAttribute(r.C,3,true));
     g.setIndex(new THREE.BufferAttribute(r.I,1));
     if(!VMAT)VMAT=new THREE.MeshLambertMaterial({vertexColors:true});
-    var m=new THREE.Mesh(g,VMAT);TVC[ck]=m;TILEG.add(m);
+    var m=new THREE.Mesh(g,(typeof LGP!=='undefined'&&LGP.tmat)?LGP.tmat:VMAT);TVC[ck]=m;TILEG.add(m);
   });
 }
 function paintTile(tx,ty){if(SV.on)return SV.paintTile(tx,ty);
