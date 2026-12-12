@@ -37,6 +37,7 @@
         rm.push(j);if(fu0<=u0&&fu1>=u1&&f.y0<=g.y0&&f.y1>=g.y1){W=s>0?fa0:fa1;fc=f.c}}
       var Wg=s>0?(ax==='x'?g.x0:g.z0):(ax==='x'?g.x1:g.z1),Wb=W===null?Wg:W;W=Wg;
       rm.forEach(function(k){kill(b,k)});
+      if(id==='moinho')continue; /* moinho fica sem janelas */
       /* já tem floreira/enfeite embaixo? */
       var hasBox=false;for(var j=0;j<n;j++){var e=bx(b,j);if(e.x0>=e.x1)continue;var eu0=ax==='x'?e.z0:e.x0,eu1=ax==='x'?e.z1:e.x1,ea0=ax==='x'?e.x0:e.z0,ea1=ax==='x'?e.x1:e.z1;
         if(eu1<u0-20||eu0>u1+20)continue;if(e.y1>g.y0+5||e.y1<g.y0-260)continue;if((s>0&&ea1>W+30)||(s<0&&ea0<W-30)){if(eu1-eu0<(u1-u0)*3)hasBox=true}}
