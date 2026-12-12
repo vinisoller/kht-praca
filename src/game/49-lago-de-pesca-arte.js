@@ -6,7 +6,7 @@ LGP.SP={ /* cor do corpo, costas, barriga, cauda, tamanho, listras */
   lambari:[0xc9d3db,0x8fa1b0,0xeef2f4,0xf2c94c,.15,0],acara:[0x5d7184,0x3e5062,0x8aa0b2,0x4a5d70,.18,0],tilapia:[0x9aa3ab,0x6d7882,0xd7dde2,0xc98b8b,.2,1],
   bagre:[0x6b6256,0x4b4339,0xb7ad9c,0x5a5248,.24,0],carpa:[0xf08a2c,0xc8641a,0xffd08a,0xf5a64b,.24,0],traira:[0x7a7342,0x575229,0xc8c08a,0x6b6438,.24,1],
   pacu:[0x7d8790,0x56606a,0xf0a050,0x606a74,.22,0],tucunare:[0xd9c23a,0x8fa33a,0xf2e28a,0xd9862c,.25,2],dourado:[0xf2b632,0xd4941a,0xffe08a,0xf28a2c,.26,0],pirarucu:[0x5a6068,0x3a4048,0x9aa0a6,0xc23a2a,.4,0]};
-LGP.L=[null,{W:5,H:4,cx:0,cz:.22,A:2.12,B:1.38,CH:1.0},{W:6,H:5,cx:0,cz:.28,A:2.62,B:1.78,CH:1.2},{W:7,H:6,cx:0,cz:.33,A:3.12,B:2.18,CH:1.4}];
+LGP.L=[null,{W:5,H:4,cx:0,cz:.22,A:2.12,B:1.38,CH:1.9},{W:6,H:5,cx:0,cz:.28,A:2.62,B:1.78,CH:2.2},{W:7,H:6,cx:0,cz:.33,A:3.12,B:2.18,CH:2.5}];
 LGP.WS=-.05;LGP.BD=-.27;
 function lgpRs(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function lgpIn(x,z,P,k){var e=2.6,u=Math.abs((x-P.cx)/(P.A*k)),v=Math.abs((z-P.cz)/(P.B*k));return Math.pow(u,e)+Math.pow(v,e)<1}
@@ -183,7 +183,7 @@ function lgpMesh(dd){
 }
 (function(){var _dm=decoMesh;decoMesh=function(id,dd){if(id==='lagop'){try{return lgpMesh(dd)}catch(e){console.error('lago novo',e)}}return _dm(id,dd)}})();
 /* miniatura do lago na loja e na tela de pesca */
-BPRV.lagop=[176,108,"@@IMG:lagop.webp@@"];
+BPRV.lagop=[154,112,"@@IMG:lagop.webp@@"];
 
 /* se o jogo montou as construções antes deste módulo, refaz para o lago novo aparecer sem precisar mover */
 try{if(typeof DG!=='undefined'&&DG.length&&S&&S.deco&&S.deco.some(function(d){return d.id==='lagop'}))rebuildDeco()}catch(e){}
