@@ -146,6 +146,85 @@
     return add;
   }
 
+  /* ---------- empenas: os degraus do triângulo usam a cor e as tábuas da parede de baixo ---------- */
+  function gables(b){
+    var n=nB(b),walls=[];
+    for(var i=0;i<n;i++){var w=bx(b,i);if(w.x0>=w.x1)continue;if(w.y0<=220&&w.y1-w.y0>=500&&w.x1-w.x0>1000&&w.z1-w.z0>600)walls.push(i)}
+    walls.forEach(function(wi){var W=bx(b,wi),k=wi*10,c1=b[k+6],pt=b[k+7],c2=b[k+8],per=b[k+9],r0=hx(c1);
+      for(var i=0;i<n;i++){if(i===wi)continue;var g=bx(b,i);if(g.x0>=g.x1||g.y0<W.y1-40||g.y0>W.y1+1500)continue;
+        var thinX=g.x1-g.x0<=70,thinZ=g.z1-g.z0<=70;if(!thinX&&!thinZ)continue;
+        var onX=thinX&&(Math.abs(g.x0-W.x1)<=60||Math.abs(g.x1-W.x0)<=60)&&g.z0>=W.z0-60&&g.z1<=W.z1+60;
+        var onZ=thinZ&&(Math.abs(g.z0-W.z1)<=60||Math.abs(g.z1-W.z0)<=60)&&g.x0>=W.x0-60&&g.x1<=W.x1+60;
+        if(!onX&&!onZ)continue;var rg=hx(g.c);if(Math.abs(rg[0]-r0[0])>45||Math.abs(rg[1]-r0[1])>45||Math.abs(rg[2]-r0[2])>45)continue;
+        var q=i*10;b[q+6]=c1;b[q+7]=pt;b[q+8]=c2;b[q+9]=per;
+      }});
+  }
+
+  /* ---------- celeiro mais raso: a parede da frente recua e o quintal cresce (a cerca e o que está no quintal não mudam) ---------- */
+  function shrinkBarn(D,key){
+    var b=D.b,n=nB(b),wall=null;
+    for(var i=0;i<n;i++){var w=bx(b,i);if(w.x0<w.x1&&w.y0<=220&&w.y1-w.y0>=500&&w.x1-w.x0>1000&&w.z1-w.z0>600){wall=w;break}}
+    if(!wall)return;
+    var z0=wall.z0,zF=wall.z1,nzF=zF-330,k=(nzF-z0)/(zF-z0);
+    function mp(z){return Math.round(z0+(z-z0)*k)}
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1)continue;
+      var cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2,thin=(q.x1-q.x0<=60||q.z1-q.z0<=60);
+      var fence=q.y1<=270&&thin&&(Math.abs(cx)>=1100||Math.abs(cz)>=1050);
+      if(fence||q.z0<z0-200&&q.z1<z0)continue;
+      var high=q.y0>=wall.y1-120,tall=q.y1>=900&&q.z0>=zF-40;
+      if(tall){b[i*10+4]+=nzF-zF;b[i*10+5]+=nzF-zF;continue}
+      if(!high&&q.z1>zF+160)continue;
+      b[i*10+4]=mp(q.z0);b[i*10+5]=mp(q.z1);
+    }
+    D.__yard0=nzF;
+    var X=BFXD[key];if(X&&X.vn&&X.vn.p)X.vn.p[2]=mp(X.vn.p[2]*1000)/1000;
+  }
+
+  /* ---------- currais (chiqueiro e celeiro): enfeites encostados na cerca e animais em fileiras no espaço livre ---------- */
+  function corral(D){
+    var b=D.b,sl=D.sl;if(!sl||!sl.length)return [];
+    var n=nB(b),N=sl.length/2,xs=[],zs=[];for(var i=0;i<sl.length;i+=2){xs.push(sl[i]);zs.push(sl[i+1])}
+    var rowsZ=zs.filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,c){return a-c}),R=rowsZ.length;
+    var zF=-1e9;for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1)continue;if(q.x1-q.x0<=70&&q.z1-q.z0<=70&&q.y1>=200&&q.y0<=10&&q.z0>Math.max.apply(null,zs))zF=Math.max(zF,q.z0)}
+    if(zF<-5e8)return [];
+    var xL=Math.min.apply(null,xs)-200,xR=Math.max.apply(null,xs)+200,zH=Math.min.apply(null,zs)-170,zT=zF-15;
+    function inYard(q){var cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2;return cx>xL-150&&cx<xR+150&&cz>zH&&cz<zF}
+    var movable=[],fixed=[],used={};
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1||q.y0>10||q.y1<50||!inYard(q))continue;if(q.x1-q.x0<=70&&q.z1-q.z0<=70)continue;
+      if(q.y1<=460&&q.x1-q.x0<=800&&q.z1-q.z0<=500){var grp=[i];used[i]=1;
+        for(var j=0;j<n;j++){if(used[j])continue;var e=bx(b,j);if(e.x0>=e.x1||e.y0<=10||e.y1>700)continue;var ex=(e.x0+e.x1)/2,ez=(e.z0+e.z1)/2;if(ex>=q.x0-20&&ex<=q.x1+20&&ez>=q.z0-20&&ez<=q.z1+20){grp.push(j);used[j]=1}}
+        movable.push({g:grp,x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1})}
+      else fixed.push(q)}
+    /* celeiro (quintal raso): enfeites ficam; animais vão para os pontos livres, espalhados */
+    if(D.__spread){if(D.__yard0!=null){zH=D.__yard0+40;xL=-930;xR=930}var ob=movable.map(function(m){return [m.x0,m.x1,m.z0,m.z1]}).concat(fixed.map(function(f){return [f.x0,f.x1,f.z0,f.z1]}));
+      for(var cl=240;cl>=90;cl-=25){var cand=[];for(var zz=zH+60;zz<=zF-90;zz+=60)for(var xx=xL;xx<=xR;xx+=75){if(!ob.some(function(q){return q[0]<xx+cl&&q[1]>xx-cl&&q[2]<zz+cl*.8&&q[3]>zz-cl*.8}))cand.push([xx,zz])}
+        if(cand.length<N)continue;var pick=[cand[Math.floor(cand.length/2)]];
+        while(pick.length<N){var best=null,bd=-1;cand.forEach(function(c){if(pick.indexOf(c)>-1)return;var m=1e12;pick.forEach(function(p2){var d=(p2[0]-c[0])*(p2[0]-c[0])+(p2[1]-c[1])*(p2[1]-c[1])*2;if(d<m)m=d});if(m>bd){bd=m;best=c}});pick.push(best)}
+        var o2=[];pick.sort(function(a,c){return a[1]-c[1]||a[0]-c[0]}).forEach(function(p2){o2.push(p2[0],p2[1])});D.sl=o2;return []}
+      return []}
+    if(!movable.length)return [];
+    /* faixa na frente, perto da cerca */
+    movable.sort(function(a,c){return (c.x1-c.x0)-(a.x1-a.x0)});
+    var cur=xL+30,placed=[],bandZ=zT;
+    movable.forEach(function(m){var w=m.x1-m.x0,d=m.z1-m.z0,tries=0;
+      while(tries++<40){var nx0=cur,nx1=cur+w,nz0=zT-d,nz1=zT;
+        var hit=fixed.some(function(f){return f.x0<nx1+20&&f.x1>nx0-20&&f.z0<nz1+20&&f.z1>nz0-20})||placed.some(function(p){return p[0]<nx1+30&&p[1]>nx0-30});
+        if(!hit&&nx1<=xR+150)break;cur+=60}
+      if(tries>=40||cur+w>xR+150)return;
+      var dx=cur-m.x0,dz=(zT-d)-m.z0;m.g.forEach(function(j){var k=j*10;b[k]+=dx;b[k+1]+=dx;b[k+4]+=dz;b[k+5]+=dz});
+      placed.push([cur,cur+w]);bandZ=Math.min(bandZ,zT-d);cur+=w+50;});
+    /* fileiras de animais */
+    var za=Math.max(zH,Math.min.apply(null,zs)-70),zb=bandZ-160,per=Math.ceil(N/R),out=[];
+    if(zb-za<120)return [];
+    for(var r=0;r<R;r++){var zz=R===1?(za+zb)/2:za+(zb-za)*r/(R-1);
+      var iv=[[xL+60,xR-60]];
+      fixed.forEach(function(f){if(f.z0>zz+150||f.z1<zz-150)return;var a=f.x0-170,c=f.x1+170,nv=[];iv.forEach(function(t){if(c<=t[0]||a>=t[1])nv.push(t);else{if(a>t[0])nv.push([t[0],a]);if(c<t[1])nv.push([c,t[1]])}});iv=nv});
+      var L=iv.reduce(function(s2,t){return s2+t[1]-t[0]},0),k=Math.min(per,N-out.length/2);if(L<=0)continue;
+      for(var q2=0;q2<k;q2++){var pos=L*(q2+.5)/k,acc=0;for(var t=0;t<iv.length;t++){var len=iv[t][1]-iv[t][0];if(pos<=acc+len){out.push(Math.round(iv[t][0]+pos-acc),Math.round(zz));break}acc+=len}}}
+    if(out.length===sl.length)D.sl=out;
+    return [];
+  }
+
   /* ---------- celeiro: alçapão de feno com telhadinho, viga e corda ---------- */
   function hayDoor(b){
     var n=nB(b),add=[];
@@ -257,8 +336,11 @@
     Object.keys(BMD).forEach(function(id){BMD[id].forEach(function(D,l){
       try{
       var b=D.b,key=id+(l+1),add=[];
+      if(id==='celeiro'){D.__spread=1;shrinkBarn(D,key)}
       if(id!=='galinheiro')add=add.concat(windows(id,b));
       add=add.concat(chimneys(key,b));
+      gables(b);
+      if(id==='chiqueiro'||id==='celeiro')corral(D);
       if(id==='chiqueiro'){add=add.concat(pigDoor(b));add=add.concat(pigMud(b))}
       if(id==='celeiro')add=add.concat(hayDoor(b));
       if(add.length)D.b=b.concat(add);

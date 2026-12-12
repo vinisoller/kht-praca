@@ -362,3 +362,9 @@ SV.store=function(d){if(busy(d)){say('Termine os cruzamentos antes de guardar o 
 
 // miniatura do Centro na loja (definida no fim para não trocar o emoji 💞 dos textos)
 BPRV.centro=[124,112,"@@IMG:centro.webp@@"];
+
+/* colisão acompanha o formato novo (galinheiro, chiqueiro, celeiro): quanto o modelo passa da área ocupada em cada lado */
+(function(){try{['galinheiro','chiqueiro','celeiro'].forEach(function(id){if(!BMD[id]||!DECO[id])return;var o=DECO[id],sc=SCL(id);
+  BLEAK[id]=BMD[id].map(function(D){var b=D.b,a=[1e9,-1e9,1e9,-1e9];for(var i=0;i<b.length;i+=10){if(b[i]>=b[i+1])continue;a[0]=Math.min(a[0],b[i]);a[1]=Math.max(a[1],b[i+1]);a[2]=Math.min(a[2],b[i+4]);a[3]=Math.max(a[3],b[i+5])}
+    function r(v){return Math.round(Math.max(0,v)*100)/100}return [r(-a[0]/1000*sc-o.w/2),r(a[1]/1000*sc-o.w/2),r(-a[2]/1000*sc-o.h/2),r(a[3]/1000*sc-o.h/2)]});
+});COLR=null}catch(e){console.error('colisão',e)}})();
