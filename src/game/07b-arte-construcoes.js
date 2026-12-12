@@ -349,7 +349,7 @@
       if(id==='celeiro')add=add.concat(hayDoor(b));
       if(id==='moinho'){for(var i=0;i<nB(b);i++){var q=bx(b,i);if(q.x0<q.x1&&q.y0<=150&&q.y1>=400&&q.y1<=900&&q.z1-q.z0<=80&&lum(q.c)<400&&q.z0>200){fx(key).fd=[q.x0/1000,q.x1/1000,q.z1/1000,(q.z1+500)/1000,.06];break}}}
       if(id==='padaria'){for(var i=0;i<nB(b);i++){var q=bx(b,i);if(q.x0<q.x1&&lum(q.c)<150&&q.x1-q.x0<=80&&q.y1<=500&&q.x0>1000){var zc=(q.z0+q.z1)/2000,yc=(q.y0+q.y1)/2000;
-        fx(key).gw=[[q.x1/1000+.004,yc,zc,.008,(q.y1-q.y0-30)/1000,(q.z1-q.z0-30)/1000]];fx(key).em=[[q.x1/1000+.04,q.y1/1000-.02,zc]];break}}}
+        fx(key).gw=[[q.x1/1000+.004,yc,zc,.008,(q.y1-q.y0-30)/1000,(q.z1-q.z0-30)/1000]];var XK=fx(key);(XK.wl||(XK.wl=[])).push([q.x1/1000+.006,yc,zc,.006,(q.y1-q.y0-30)/1000,(q.z1-q.z0-30)/1000,'#ff5a1a']);fx(key).em=[[q.x1/1000+.04,q.y1/1000-.02,zc]];break}}}
       if(add.length)D.b=b.concat(add);
       }catch(e){console.error('arte '+id+(l+1),e)}
     })});
