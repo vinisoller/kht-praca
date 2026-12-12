@@ -211,21 +211,40 @@ var BFX=(function(){
 /* janelas acesas à noite: desenhadas na camada de brilho (acima do escurecimento), só as que olham para a câmera */
 var WINB=[],_wv=new THREE.Vector3(),_wn=new THREE.Vector3(),_wd=new THREE.Vector3();
 function winInScene(o){while(o){if(o===scene)return true;o=o.parent}return false}
+/* visibilidade por pedaços: cada janela é dividida em células; um raio da câmera confere se a primeira coisa vista é o vidro
+   (colunas, telhados, árvores e pás na frente tapam a luz). Recalcula aos poucos quando a câmera ou a fazenda mudam. */
+var WINR=new THREE.Raycaster(),WINQ={key:'',q:[],t:0,dirty:1},_wo=new THREE.Vector3();
+function winCells(w){var nx=w[3]<.01,uw=nx?w[5]:w[3],vh=w[4];return {nu:Math.max(2,Math.round(uw/.05)),nv:Math.max(2,Math.round(vh/.05)),nx:nx}}
+function winPt(e,w,c,iu,iv,out){var fu=(iu+.5)/c.nu-.5,fv=(iv+.5)/c.nv-.5;
+  if(c.nx)out.set(w[0],w[1]+fv*w[4],w[2]+fu*w[5]);else out.set(w[0]+fu*w[3],w[1]+fv*w[4],w[2]);return e.g.localToWorld(out)}
+function winTargets(){var T=DG.slice();for(var k in TG)T.push(TG[k]);return T}
+function winUpdate(){
+  var me=cam.matrixWorld.elements,pe=cam.projectionMatrix.elements,key=[me[12],me[13],me[14],me[0],me[2],pe[0],pe[5],WINB.length,DG.length].map(function(v){return typeof v==='number'?v.toFixed(3):v}).join(',');
+  if(key!==WINQ.key)WINQ.dirty=1;
+  if(!WINQ.q.length&&(WINQ.dirty||!WINQ.key)){WINQ.key=key;WINQ.dirty=0;WINB.forEach(function(e){e.vis=e.vis||[];e.w.forEach(function(w,i){var c=winCells(w);if(!e.vis[i])e.vis[i]=new Array(c.nu*c.nv).fill(0);for(var iu=0;iu<c.nu;iu++)for(var iv=0;iv<c.nv;iv++)WINQ.q.push([e,i,iu,iv])})})}
+  if(!WINQ.q.length)return;
+  var T=winTargets(),n=Math.min(140,WINQ.q.length);cam.getWorldDirection(_wd);WINR.far=200;
+  for(var k=0;k<n;k++){var it=WINQ.q.shift(),e=it[0],w=e.w[it[1]],c=winCells(w);if(!winInScene(e.g))continue;
+    winPt(e,w,c,it[2],it[3],_wv);_wo.copy(_wv).addScaledVector(_wd,-60);WINR.set(_wo,_wd);
+    var h=WINR.intersectObjects(T,true).filter(function(x){var o=x.object;while(o){if(MILLBL.indexOf(o)>-1)return false;o=o.parent}return true}),vis=!h.length||h[0].distance>=60-.012;e.vis[it[1]][it[2]*c.nv+it[3]]=vis?1:0}
+}
 function winDraw(cx,t,night,proj){
   if(night<.02||!WINB.length)return;
+  WINB=WINB.filter(function(e){return winInScene(e.g)});
+  winUpdate();
   cam.getWorldDirection(_wd);cx.globalCompositeOperation='lighter';
   var gl=typeof lampGlow==='function'?lampGlow():null;
-  WINB=WINB.filter(function(e){return winInScene(e.g)});
-  WINB.forEach(function(e){var g=e.g;
-    e.w.forEach(function(w,i){
-      var nx=w[3]<.01,c=[];
-      _wn.set(nx?Math.sign(w[0]):0,0,nx?0:Math.sign(w[2])).transformDirection(g.matrixWorld);
-      if(_wn.dot(_wd)>-.08)return;
-      var pts=nx?[[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1]]:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]];
-      pts.forEach(function(q){_wv.set(w[0]+q[0]*w[3]/2,w[1]+q[1]*w[4]/2,w[2]+q[2]*w[5]/2);g.localToWorld(_wv);c.push(proj(_wv.x,_wv.y,_wv.z))});
-      var fl=.88+.12*Math.sin(t*2.1+i*1.7)*Math.sin(t*1.3+i);
-      cx.globalAlpha=Math.min(1,.62*night*fl);cx.fillStyle='#ffc865';cx.beginPath();cx.moveTo(c[0][0],c[0][1]);for(var k=1;k<4;k++)cx.lineTo(c[k][0],c[k][1]);cx.closePath();cx.fill();
-      if(gl){var mx=(c[0][0]+c[2][0])/2,my=(c[0][1]+c[2][1])/2,R=Math.max(Math.abs(c[2][0]-c[0][0]),Math.abs(c[2][1]-c[0][1]))*1.1;cx.globalAlpha=Math.min(1,.38*night*fl);cx.drawImage(gl,mx-R,my-R,R*2,R*2)}
+  WINB.forEach(function(e){if(!e.vis)return;
+    e.w.forEach(function(w,i){var V=e.vis[i];if(!V)return;
+      var c=winCells(w),tot=0,fl=.88+.12*Math.sin(t*2.1+i*1.7)*Math.sin(t*1.3+i),du=1/c.nu,dv=1/c.nv;
+      cx.globalAlpha=Math.min(1,.62*night*fl);cx.fillStyle='#ffc865';
+      for(var iu=0;iu<c.nu;iu++)for(var iv=0;iv<c.nv;iv++){if(!V[iu*c.nv+iv])continue;tot++;
+        var P=[];[[0,0],[1,0],[1,1],[0,1]].forEach(function(q){var fu=(iu+q[0])*du-.5,fv=(iv+q[1])*dv-.5;
+          if(c.nx)_wv.set(w[0],w[1]+fv*w[4],w[2]+fu*w[5]);else _wv.set(w[0]+fu*w[3],w[1]+fv*w[4],w[2]);e.g.localToWorld(_wv);P.push(proj(_wv.x,_wv.y,_wv.z))});
+        cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(var k=1;k<4;k++)cx.lineTo(P[k][0],P[k][1]);cx.closePath();cx.fill()}
+      var fr2=tot/(c.nu*c.nv);
+      if(gl&&fr2>.35){winPt(e,w,{nu:1,nv:1,nx:c.nx},0,0,_wv);var pc=proj(_wv.x,_wv.y,_wv.z);_wo.set(w[0],w[1]+w[4]/2,w[2]);e.g.localToWorld(_wo);var pt=proj(_wo.x,_wo.y,_wo.z),R=Math.abs(pt[1]-pc[1])*2.2;
+        cx.globalAlpha=Math.min(1,.34*night*fl*fr2);cx.drawImage(gl,pc[0]-R,pc[1]-R,R*2,R*2)}
     })});
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
 }
