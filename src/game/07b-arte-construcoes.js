@@ -32,6 +32,7 @@
         var fu0=ax==='x'?f.z0:f.x0,fu1=ax==='x'?f.z1:f.x1;
         if(f.y0>g.y1+60||f.y1<g.y0-60||fu0>u1+60||fu1<u0-60)continue;
         var fa0=ax==='x'?f.x0:f.z0,fa1=ax==='x'?f.x1:f.z1;if(fa1<ac-90||fa0>ac+90)continue;
+        if(fa1-fa0>130||fu1-fu0>w+260||f.y1-f.y0>h+260)continue;
         rm.push(j);if(fu0<=u0&&fu1>=u1&&f.y0<=g.y0&&f.y1>=g.y1){W=s>0?fa0:fa1;fc=f.c}}
       var Wg=s>0?(ax==='x'?g.x0:g.z0):(ax==='x'?g.x1:g.z1),Wb=W===null?Wg:W;W=Wg;
       rm.forEach(function(k){kill(b,k)});
@@ -116,6 +117,35 @@
     return add;
   }
 
+  /* ---------- chiqueiro: chão de lodo com poças ---------- */
+  function pigMud(b){
+    var n=nB(b),add=[],obs=[];
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0<q.x1&&q.y1<=140&&q.y0<=5&&(q.x1-q.x0)<900&&(q.z1-q.z0)<900)obs.push(q)}
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1||q.y0>5||q.y1>60||q.x1-q.x0<1500)continue;
+      var k=i*10;b[k+6]=0x6e4c2c;b[k+7]=0;b[k+8]=0;b[k+9]=0;
+      var top=q.y1,W=q.x1-q.x0,D=q.z1-q.z0;
+      function free(cx,cz,rx,rz){return !obs.some(function(o){return o.x0<cx+rx+30&&o.x1>cx-rx-30&&o.z0<cz+rz+30&&o.z1>cz-rz-30})}
+      /* manchas de lodo mais claro/escuro (formas irregulares com 2 caixas cruzadas) */
+      for(var j=0;j<16;j++){var cx=q.x0+W*(.06+.88*vxh(j,1.7,i)),cz=q.z0+D*(.08+.84*vxh(j,4.1,i)),rx=60+90*vxh(j,2.2,i),rz=40+70*vxh(j,7.3,i),col=j%3===0?0x7d5834:(j%3===1?0x5c3d22:0x654527);
+        if(!free(cx,cz,rx,rz))continue;add.push(cx-rx,cx+rx,top,top+3,cz-rz*.55,cz+rz*.55,col,0,0,0);add.push(cx-rx*.6,cx+rx*.6,top,top+3,cz-rz,cz+rz,col,0,0,0)}
+      /* poças: escuras, com reflexo */
+      [[.2,.3,1],[.62,.7,1.25],[.84,.28,.85],[.4,.8,.95],[.1,.72,.75]].forEach(function(pp,j){
+        var cx=q.x0+W*pp[0],cz=q.z0+D*pp[1],rx=170*pp[2],rz=105*pp[2];if(!free(cx,cz,rx,rz))return;
+        add.push(cx-rx,cx+rx,top,top+6,cz-rz*.6,cz+rz*.6,0x3e2a19,0,0,0);
+        add.push(cx-rx*.65,cx+rx*.65,top,top+6,cz-rz,cz+rz,0x3e2a19,0,0,0);
+        add.push(cx-rx*.55,cx+rx*.35,top+6,top+8,cz-rz*.4,cz+rz*.15,0x52392a,0,0,0);
+        add.push(cx-rx*.45,cx-rx*.1,top+8,top+9,cz-rz*.35,cz-rz*.12,0xa8998a,0,0,0);
+        add.push(cx+rx*.05,cx+rx*.2,top+8,top+9,cz-rz*.3,cz-rz*.18,0xa8998a,0,0,0);
+      });
+      /* palhas soltas e respingos */
+      [[.3,.5],[.7,.45],[.55,.2],[.15,.55],[.9,.65]].forEach(function(pp,j){var cx=q.x0+W*pp[0],cz=q.z0+D*pp[1];
+        var hit=obs.some(function(o){return o.x0<cx+60&&o.x1>cx-60&&o.z0<cz+60&&o.z1>cz-60});if(hit)return;
+        add.push(cx-40,cx+40,top,top+8,cz-8,cz+8,0xd9b452,0,0,0);add.push(cx-8,cx+8,top,top+8,cz-30,cz+30,0xc9a446,0,0,0);
+        add.push(cx+70,cx+100,top,top+10,cz+40,cz+70,0x553a22,0,0,0)});
+    }
+    return add;
+  }
+
   /* ---------- celeiro: alçapão de feno com telhadinho, viga e corda ---------- */
   function hayDoor(b){
     var n=nB(b),add=[];
@@ -152,11 +182,12 @@
 
   /* ---------- galinheiro novo: casinha sobre estacas, rampa, ninhos, tela ---------- */
   function coop(lv,orig){
-    var o=[];
+    var o=[],hayDone=0;
     /* mantém cerca, feno e cocho do modelo antigo */
     for(var i=0;i<orig.length;i+=10){var x0=orig[i],x1=orig[i+1],z0=orig[i+4],z1=orig[i+5],cx=(x0+x1)/2,cz=(z0+z1)/2,c=orig[i+6],pt=orig[i+7];
       var fence=(Math.abs(cx)>=960||Math.abs(cz)>=830)&&!isCream(c)&&!isGlass(c),hay=pt===2&&lum(c)>450&&cz>350,trough=cz>560&&orig[i+3]<=140;
-      if(fence||hay||trough)for(var k=0;k<10;k++)o.push(orig[i+k])}
+      if(hay){if(orig[i+2]<=5&&!hayDone){hayDone=1;var hw=orig[i+1]-orig[i],hd=orig[i+5]-orig[i+4];o.push(-940,-940+hw,0,orig[i+3],790-hd,790,c,pt,orig[i+8],orig[i+9])}continue}
+      if(fence||trough)for(var k=0;k<10;k++)o.push(orig[i+k])}
     var S=[{x0:-470,x1:530,z0:-560,z1:180,fy:280,wh:440,rx:-60},{x0:-600,x1:680,z0:-600,z1:200,fy:300,wh:470,rx:-60},{x0:-760,x1:700,z0:-640,z1:220,fy:320,wh:520,rx:320}][lv-1];
     var wd=0xd8a96b,wd2=0xc49558,post=0x7a5230,roof=0xb2412b,roof2=0x9c3624,trim=0xf0e6cf;
     function B(x0,x1,y0,y1,z0,z1,c,pt,c2,per){o.push(x0,x1,y0,y1,z0,z1,c,pt||0,c2||0,per||0)}
@@ -208,19 +239,27 @@
       B(cx-15,cx+15,ry+230,ry+400,zc-15,zc+15,0x333333);
       vi=o.length/10;B(cx-60,cx+60,ry+400,ry+440,zc-20,zc+20,0xf2c94c);vp=[cx/1000,(ry+440)/1000,zc/1000];
     }
-    return {b:o,vi:vi,vp:vp};
+    /* posições das galinhas: grade no quintal livre (sem feno, cocho, rampa) e espalhadas */
+    var ob=[];for(var i=0;i<o.length;i+=10){if(o[i+2]>5||o[i+3]>300)continue;var cx=(o[i]+o[i+1])/2,cz=(o[i+4]+o[i+5])/2;if(Math.abs(cx)>=960||Math.abs(cz)>=830)continue;ob.push([o[i],o[i+1],o[i+4],o[i+5]])}
+    ob.push([dx-110,dx+110,S.z1-20,S.z1+rl+40]);
+    var cand=[];for(var zz=S.z1+120;zz<=800;zz+=85)for(var xx=-870;xx<=870;xx+=105){var ok=!ob.some(function(q){return q[0]<xx+130&&q[1]>xx-130&&q[2]<zz+170&&q[3]>zz-110});if(ok)cand.push([xx,zz])}
+    var need=[5,10,15][lv-1],pick=[];
+    if(cand.length){pick.push(cand.reduce(function(a,c){return Math.abs(c[0])+Math.abs(c[1]-600)<Math.abs(a[0])+Math.abs(a[1]-600)?c:a}));
+      while(pick.length<need&&pick.length<cand.length){var best=null,bd=-1;cand.forEach(function(c){if(pick.indexOf(c)>-1)return;var m=1e9;pick.forEach(function(p){var d=(p[0]-c[0])*(p[0]-c[0])+(p[1]-c[1])*(p[1]-c[1]);if(d<m)m=d});if(m>bd){bd=m;best=c}});pick.push(best)}}
+    var sl=[];pick.sort(function(a,b){return a[1]-b[1]||a[0]-b[0]}).forEach(function(p){sl.push(p[0],p[1])});
+    return {b:o,vi:vi,vp:vp,sl:sl.length===need*2?sl:null};
   }
 
   function apply(){
     if(typeof BMD==='undefined')return;
-    if(BMD.galinheiro)BMD.galinheiro.forEach(function(D,l){var r=coop(l+1,D.b);D.b=r.b;
+    if(BMD.galinheiro)BMD.galinheiro.forEach(function(D,l){var r=coop(l+1,D.b);D.b=r.b;if(r.sl)D.sl=r.sl;
       var key='galinheiro'+(l+1);if(BFXD[key]){if(r.vi>=0)BFXD[key].vn={i:r.vi,p:r.vp};else delete BFXD[key].vn}});
     Object.keys(BMD).forEach(function(id){BMD[id].forEach(function(D,l){
       try{
       var b=D.b,key=id+(l+1),add=[];
       if(id!=='galinheiro')add=add.concat(windows(id,b));
       add=add.concat(chimneys(key,b));
-      if(id==='chiqueiro')add=add.concat(pigDoor(b));
+      if(id==='chiqueiro'){add=add.concat(pigDoor(b));add=add.concat(pigMud(b))}
       if(id==='celeiro')add=add.concat(hayDoor(b));
       if(add.length)D.b=b.concat(add);
       }catch(e){console.error('arte '+id+(l+1),e)}
