@@ -11,12 +11,12 @@ function voxArr(a){
   var P=[],N=[],C=[],I=[],nv=0;
   for(var i=0;i<a.length;i+=10){
     if(a[i]>=a[i+1]||a[i+2]>=a[i+3]||a[i+4]>=a[i+5])continue;
-    var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8],raw=pt===4;if(raw)pt=3;
+    var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8],raw=pt===4,rock=pt===5;if(raw||rock)pt=3;
     var bf=VXART?1+(vxh(i,lo[0]+hi[2],lo[1])-.5)*.07:1;
     for(var fi=0;fi<5;fi++){
       var F=VF[fi],ax=F[0],sg=F[1],ua=F[2],va=F[3],fv=sg>0?hi[ax]:lo[ax];
       var pp=(pt===3&&ax===1)?Math.max(per,.08):per,R=[];
-      if(VXART&&!raw&&pt===3&&pp>0&&ax!==1){
+      if(VXART&&!raw&&!rock&&pt===3&&pp>0&&ax!==1){
         /* tijolos: fileiras na altura, largura 2× com junta desencontrada a cada fileira */
         var bh=Math.max(per,.08),bw=bh*2,vr=vcuts(lo[va],hi[va],bh);
         for(var iv=0;iv<vr.length-1;iv++){var row=Math.floor((vr[iv]+vr[iv+1])/2/bh+1e-9),off=(row&1)?bw/2:0,ur=vcuts(lo[ua]-off,hi[ua]-off,bw);
@@ -27,9 +27,10 @@ function voxArr(a){
         for(var iu=0;iu<uc.length-1;iu++)for(var iv=0;iv<vc.length-1;iv++){
           var col=c1,f=bf;
           if(pt){var mu=Math.floor((uc[iu]+uc[iu+1])/2/pp+1e-9),mv=Math.floor((vc[iv]+vc[iv+1])/2/pp+1e-9),sel=(pt===1?mu:(pt===2?mv:mu+mv));
-            if(VXART&&!raw&&pt===3){var t2=vxh(mu,mv,fv*5.1+i);col=t2<.5?c2:c1;f=1+(vxh(mv,mu,i)-.5)*.2}
+            if(rock){var t3=vxh(mu+fv*3.7,mv,i*.37+ax);col=t3<.34?c1:(t3<.67?c2:vxmix(c1,c2,.5));f=1+(vxh(mv*1.3,mu,i+ax)-.5)*.34}
+            else if(VXART&&!raw&&pt===3){var t2=vxh(mu,mv,fv*5.1+i);col=t2<.5?c2:c1;f=1+(vxh(mv,mu,i)-.5)*.2}
             else{if(((sel&1)===0))col=c2;if(VXART)f=1+(vxh(sel,i,ax)-.5)*.18}}
-          R.push([uc[iu],uc[iu+1],vc[iv],vc[iv+1],col,raw?1:f,VXART&&!raw&&pt&&pp>=.05?1:0]);
+          R.push([uc[iu],uc[iu+1],vc[iv],vc[iv+1],col,raw?1:f,VXART&&!raw&&!rock&&pt&&pp>=.05?1:0]);
         }
       }
       var cyc=((ua+1)%3===va),flip=(cyc?1:-1)*sg<0,J=[];
@@ -219,11 +220,11 @@ function winPt(e,w,c,iu,iv,out){var fu=(iu+.5)/c.nu-.5,fv=(iv+.5)/c.nv-.5;
   if(c.nx)out.set(w[0],w[1]+fv*w[4],w[2]+fu*w[5]);else out.set(w[0]+fu*w[3],w[1]+fv*w[4],w[2]);return e.g.localToWorld(out)}
 function winTargets(){var T=DG.slice();for(var k in TG)T.push(TG[k]);return T}
 function winUpdate(){
-  var me=cam.matrixWorld.elements,pe=cam.projectionMatrix.elements,key=[me[12],me[13],me[14],me[0],me[2],pe[0],pe[5],WINB.length,DG.length].map(function(v){return typeof v==='number'?v.toFixed(3):v}).join(',');
+  var me=cam.matrixWorld.elements,pe=cam.projectionMatrix.elements,key=[me[12],me[13],me[14],me[0],me[2],pe[0],pe[5],WINB.length,DG.length].map(function(v){return typeof v==='number'?v.toFixed(2):v}).join(',');
   if(key!==WINQ.key)WINQ.dirty=1;
   if(!WINQ.q.length&&(WINQ.dirty||!WINQ.key)){WINQ.key=key;WINQ.dirty=0;WINB.forEach(function(e){e.vis=e.vis||[];e.w.forEach(function(w,i){var c=winCells(w);if(!e.vis[i])e.vis[i]=new Array(c.nu*c.nv).fill(0);for(var iu=0;iu<c.nu;iu++)for(var iv=0;iv<c.nv;iv++)WINQ.q.push([e,i,iu,iv])})})}
   if(!WINQ.q.length)return;
-  var T=winTargets(),n=Math.min(140,WINQ.q.length);cam.getWorldDirection(_wd);WINR.far=200;WINR.camera=cam;
+  var T=winTargets(),n=Math.min(40,WINQ.q.length);cam.getWorldDirection(_wd);WINR.far=200;WINR.camera=cam;
   for(var k=0;k<n;k++){var it=WINQ.q.shift(),e=it[0],w=e.w[it[1]],c=winCells(w);if(!winInScene(e.g))continue;
     winPt(e,w,c,it[2],it[3],_wv);_wo.copy(_wv).addScaledVector(_wd,-60);WINR.set(_wo,_wd);
     var h=[];try{h=WINR.intersectObjects(T,true)}catch(er){h=[]}
