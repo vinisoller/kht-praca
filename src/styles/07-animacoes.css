@@ -32,6 +32,8 @@ button:active:not(:disabled),.tab:active,.sc:active{scale:.94}
 #modal.kx-out .mbox{animation:kxPopOut var(--kx-x) var(--kx-in) forwards}
 .panel.kx-in{animation:kxPopIn var(--kx-s) var(--kx-back)}
 .panel.kx-out{animation:kxPopOut var(--kx-x) var(--kx-in) forwards;pointer-events:none}
+/* o menu das construções tinha uma entrada própria (qmin) que tocava de novo quando a nova terminava */
+body:not(.kx-off) #qm{animation:none}
 #qm.kx-in,#fertpop.kx-in{animation:kxPopIn var(--kx-m) var(--kx-back)}
 #qm.kx-out,#fertpop.kx-out{animation:kxPopOut .12s var(--kx-in) forwards;pointer-events:none}
 #atip.kx-in{animation:kxFadeIn .14s var(--kx-out)}

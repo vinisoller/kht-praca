@@ -187,7 +187,7 @@ function lifeStep(ts,dt){
   var r=renderer.domElement.getBoundingClientRect(),cr=cv.getBoundingClientRect(),sc=Math.max(1,ch/700),t=ts/1000;
   var proj=function(x,y,z){_v.set(x,y,z).project(cam);return[r.left-cr.left+(_v.x+1)/2*r.width,r.top-cr.top+(1-_v.y)/2*r.height]};
   flyDraw(GL.cx,t,night,camF.x,camF.z,proj,sc);
-  leafDraw(GL.cx,t,day,cv.width,cv.height,sc);
+  leafDraw(GL.cx,t,day,cv.width,cv.height,sc,proj);
   lampDraw(GL.cx,t,LAMPL,ln,proj,sc);
   if(typeof winDraw==='function')winDraw(GL.cx,t,wn,proj);
 }
@@ -238,6 +238,7 @@ function ambient(ts,dt){
   if(ts>ambient.an){ambient.an=ts+20000+Math.random()*30000;
     var all=S.animals.slice();S.deco.forEach(function(d){(d.an||[]).forEach(function(a){all.push(a)})});
     if(all.length&&!document.hidden)sfx('a:'+all[Math.floor(Math.random()*all.length)].id)}
+  if(typeof birdStep==='function'){birdStep(ts,dt,vis);return}
   if(!BIRD.next)BIRD.next=ts+20000+Math.random()*30000;
   if(!BIRD.on&&vis&&ts>BIRD.next){BIRD.on=true;BIRD.x=-2;BIRD.z=Math.random()*H;BIRD.y=2.6+Math.random()*.8}
   if(BIRD.on){
