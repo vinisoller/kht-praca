@@ -21,11 +21,18 @@ function kxHook(el,outMs){
     set:function(v){v=!!v;var was=KXH.get.call(el);
       if(!v){
         if(closing){clearTimeout(closing);closing=0;el.classList.remove('kx-out');KXH.set.call(el,false);return}
-        KXH.set.call(el,false);if(was)kxClass(el,'kx-in',420);return}
+        KXH.set.call(el,false);if(was)kxShow(el);return}
       if(was||closing)return;
       if(!kxOn()){KXH.set.call(el,true);return}
-      el.classList.remove('kx-in');el.classList.add('kx-out');
+      if(el.__kxr){cancelAnimationFrame(el.__kxr);el.__kxr=0}el.classList.remove('kx-in','kx-pre');el.classList.add('kx-out');
       closing=setTimeout(function(){closing=0;el.classList.remove('kx-out');KXH.set.call(el,true)},outMs)}});
+}
+/* entrada: o conteúdo é montado e pintado primeiro (quase invisível) e a animação só começa no quadro seguinte,
+   assim a montagem pesada (ex.: loja com 200 cards) não "come" o começo da animação nem força layout extra */
+function kxShow(el){
+  if(!kxOn())return;clearTimeout(el.__kxin);if(el.__kxr)cancelAnimationFrame(el.__kxr);
+  el.classList.remove('kx-in');el.classList.add('kx-pre');
+  el.__kxr=requestAnimationFrame(function(){el.__kxr=requestAnimationFrame(function(){el.__kxr=0;el.classList.remove('kx-pre');el.classList.add('kx-in');el.__kxin=setTimeout(function(){el.classList.remove('kx-in')},420)})});
 }
 function kxHookAll(){['modal','shop','menu','expp','msp','qm','fertpop','atip','banner'].forEach(function(id){kxHook(document.getElementById(id),id==='atip'?60:170)})}
 

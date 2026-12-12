@@ -307,20 +307,28 @@ function shopPg(){
     el.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>55&&Math.abs(dy)<45)shopGo(SHPG.p+(dx<0?1:-1))},{passive:true});
   }
   el.classList.remove('pgd');el.classList.remove('pgd2');el.style.gridTemplateRows='';bar.hidden=true;pl.hidden=true;pr.hidden=true;SHPG.pages=[];
+  /* antes de qualquer medida, só os primeiros cards participam do layout (o shopGo mostra a página certa depois) */
+  var KC=el.children,KI,KS={};
+  if(KC.length>24){
+    /* amostra = 24 primeiros + os 12 de texto mais longo (os mais altos); ler textContent não força layout */
+    var KL=Array.prototype.map.call(KC,function(n,i){return [i,(n.textContent||'').length+n.getElementsByTagName('*').length*2]});
+    KL.sort(function(x,y){return y[1]-x[1]});for(KI=0;KI<12&&KI<KL.length;KI++)KS[KL[KI][0]]=1;
+    for(KI=24;KI<KC.length;KI++)if(!KS[KI])KC[KI].style.display='none';
+  }
   var rop=el.classList.contains('rop');
   var hpg=el.classList.contains('hpg');
-  if(TAB==='roupas'&&!hpg&&(!rop||el.clientWidth<520)){el.classList.remove('rop');var _pv=el.querySelector('.rpv');if(_pv){_pv.style.gridColumn='1/-1';_pv.style.gridRow=''}return}
+  if(TAB==='roupas'&&!hpg&&(!rop||el.clientWidth<520)){for(KI=24;KI<KC.length;KI++)KC[KI].style.display='';el.classList.remove('rop');var _pv=el.querySelector('.rpv');if(_pv){_pv.style.gridColumn='1/-1';_pv.style.gridRow=''}return}
   bar.hidden=false;bar.style.visibility='hidden';bar.textContent='\u00a0';
   var NC=rop?(el.clientWidth>=700?4:3):(hpg?(el.clientWidth>=420?4:2):(el.clientWidth>=600?5:(el.clientWidth>=420?4:2)));el.classList.add('pgd');el.classList.toggle('pgd2',NC===2);el.classList.toggle('pgd5',NC===5);el.classList.toggle('pgd3',!!rop&&NC===3);
   var pvn=rop?el.querySelector('.rpv'):null;
   var nodes=Array.prototype.slice.call(el.children).filter(function(n){if(n===pvn)return false;if(hpg&&!n.classList.contains('hcell'))return false;if(n.classList.contains('shh')&&!n.style.opacity){n.style.display='none';return false}return true});
-  var gp=8,avail=el.clientHeight-8,R=3,rowH=0;
+  var gp=8,avail=el.clientHeight-8,R=3,rowH=0,smp=null;
   var bandH=0,titH=26,cellsAvail=0;
   if(avail>0){
     if(hpg){bandH=avail>=560?112:92;cellsAvail=avail-bandH-titH-2*gp;R=cellsAvail>=3*96+2*gp?3:2;rowH=(cellsAvail-(R-1)*gp)/R;
       var cw0=(el.clientWidth-(NC===4?60:60)-(NC-1)*gp)/NC;
       while(R<4&&rowH>cw0*1.3&&cellsAvail>=(R+1)*96+R*gp){R++;rowH=(cellsAvail-(R-1)*gp)/R}}
-    else{var mh=0;nodes.forEach(function(n){n.style.alignSelf='start'});nodes.forEach(function(n){if(!n.style.opacity)mh=Math.max(mh,n.offsetHeight)});nodes.forEach(function(n){n.style.alignSelf=''});var R0=Math.floor((avail+gp)/(mh+gp)),R1=Math.floor((avail+gp)/(mh*.85+gp));R=mh>0?Math.max(1,Math.min(4,R1>R0?R1:R0)):2;rowH=(avail-(R-1)*gp)/R}
+    else{var mh=0;/* mede só a amostra (ver acima): os demais seguem escondidos para não recalcular o layout de 200 cards */smp=nodes.filter(function(n){return n.style.display!=='none'});smp.forEach(function(n){n.style.alignSelf='start'});smp.forEach(function(n){if(!n.style.opacity)mh=Math.max(mh,n.offsetHeight)});smp.forEach(function(n){n.style.alignSelf=''});var R0=Math.floor((avail+gp)/(mh+gp)),R1=Math.floor((avail+gp)/(mh*.85+gp));R=mh>0?Math.max(1,Math.min(4,R1>R0?R1:R0)):2;rowH=(avail-(R-1)*gp)/R}
   }
   var pages=[],k;SHPG.titles=null;
   if(hpg){
@@ -334,7 +342,7 @@ function shopPg(){
     el.style.gridTemplateRows=bandH+'px '+titH+'px repeat('+R+',minmax(0,'+rowH+'px))';
   }else if(rowH){
     el.style.gridTemplateRows='repeat('+R+',minmax(0,'+rowH+'px))';
-    var mx=0;nodes.forEach(function(n){if(!n.style.opacity){n.style.alignSelf='stretch';mx=Math.max(mx,n.scrollHeight)}});
+    var mx=0;nodes.forEach(function(n){if(!n.style.opacity)n.style.alignSelf='stretch'});(smp||nodes).forEach(function(n){if(!n.style.opacity)mx=Math.max(mx,n.scrollHeight)});
     var z=mx>rowH+1?Math.max(.6,rowH/mx):1;
     if(z<1)nodes.forEach(function(n){n.style.zoom=z});
   }else el.style.gridTemplateRows='';
