@@ -236,9 +236,9 @@ function mkOrders(){
   if(box.c>0||ks.length){var parts=[];if(box.c>0)parts.push('🪙 '+NF(box.c));ks.forEach(function(k){parts.push('×'+box.i[k]+' '+esc(stockName(k)))});
     h+='<div class="mkbox"><span style="font-size:22px">📦</span><span>Caixa de entrega: '+parts.join(' · ')+'</span><button type="button" class="act" id="mkclaim">Coletar tudo</button></div>'}
   var act=mkOpenMine().sort(function(a,b){return b.t-a.t}),hist=mkMineAll().filter(function(o){return o.status!=='open'}).sort(function(a,b){return b.t-a.t}).slice(0,30);
-  h+='<div class="mkbar"><button type="button" class="mkc'+(MK.osub==='a'?' on':'')+'" data-os="a">Ativas ('+act.length+'/'+mkMaxOrd()+')</button><button type="button" class="mkc'+(MK.osub==='h'?' on':'')+'" data-os="h">Histórico</button></div>';
+  h+='<div class="mkbar"><button type="button" class="mkc'+(MK.osub==='a'?' on':'')+'" data-os="a">Ativas ('+act.length+'/'+mkMaxOrd()+')'+(SV.on&&mkAnOpenN()?' · '+mkAnOpenN()+' animal'+(mkAnOpenN()>1?'is':''):'')+'</button><button type="button" class="mkc'+(MK.osub==='h'?' on':'')+'" data-os="h">Histórico</button></div>';
   var list=MK.osub==='a'?act:hist;
-  if(!list.length)h+='<div class="mkemp">'+(MK.osub==='a'?'Você não tem ordens ativas. Vá em <b>➕ Nova ordem</b> para listar um produto à venda ou pedir um para comprar.':'Ainda não há histórico.')+'</div>';
+  if(!list.length&&!(MK.osub==='a'&&SV.on&&mkAnOpenN()))h+='<div class="mkemp">'+(MK.osub==='a'?'Você não tem ordens ativas. Vá em <b>➕ Nova ordem</b> para listar um produto à venda ou pedir um para comprar.':'Ainda não há histórico.')+'</div>';
   var OPS=innerWidth<760?3:5,onp=Math.max(1,Math.ceil(list.length/OPS));MK.pg=Math.min(Math.max(0,MK.pg||0),onp-1);
   var olist=list.slice(MK.pg*OPS,MK.pg*OPS+OPS);
   olist.forEach(function(o){

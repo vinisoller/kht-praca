@@ -252,7 +252,7 @@ function animalInfo(an){
   var a=ANIMALS[an.id],tr=an.tr||1,bb=anBaby(an),br=!!an.bs,m=brdMult(tr),c=brdCfg();
   var tags=[anTierTag(tr),bb?'🍼 Bebê crescendo':(br?'💞 No Centro de Cruzamento':'🌾 Solto no mapa')];if(tr===5)tags.push('🔒 Não cruza');
   var html=ic2({ic:pvimg(an.id,a.e,56),name:a.n+' '+anSexBadge(an),tags:tags,bar:1,cols:2,tiles:[
-    {e:a.prod,l:bb?'Produz (adulto)':'Produz',v:m+' '+a.pn+(m>1?' ('+m+'x)':'')},{e:an.sx==='m'?'♂':'♀',l:'Sexo',v:an.sx==='m'?'Macho':'Fêmea'},
+    {e:a.prod,l:bb?'Produz (adulto)':'Produz',v:m+' '+anPl(m,a.pn)+(m>1?' ('+m+'x)':'')},{e:an.sx==='m'?'♂':'♀',l:'Sexo',v:an.sx==='m'?'Macho':'Fêmea'},
     {e:'💞',l:'Cruzamento',v:tr>=5?'Nunca':(bb?'Quando adulto':(br?'Cruzando agora':'Pode cruzar'))},{e:'⌛',l:'A cada',v:fmtDur(a.time)}],
     extra:bb?'<div class="anote">Enquanto é bebê, não produz, não cruza e não pode ser vendido.</div>':''});
   var B=[];
@@ -265,7 +265,7 @@ function animalInfo(an){
     var now=Date.now();
     if(bb){var tot=(c.grow[tr-1]||900)*1000,lf=Math.max(0,an.ad-now);if(lf<=0){ic2Bar(1,'✅ Já é adulto!',true);return}ic2Bar(1-lf/tot,'🍼 Vira adulto em '+fmtDur(Math.ceil(lf/1000)),false);return}
     if(br){var b0=brdOf(an.u);if(b0){var tl=Math.max(0,b0.t1-now);ic2Bar(1-tl/Math.max(1,b0.t1-b0.t0),tl>0?'💞 Filhote em '+fmtDur(Math.ceil(tl/1000)):'🐣 Filhote pronto no Centro!',tl<=0)}return}
-    var left=Math.max(0,Math.ceil(a.time-(now-an.t)/1000));ic2Bar((now-an.t)/1000/a.time,left>0?'⏳ '+(m>1?m+'× ':'')+a.pn+' em '+fmtDur(left):'✅ '+a.pn+' pronto!',left<=0)});
+    var left=Math.max(0,Math.ceil(a.time-(now-an.t)/1000));ic2Bar((now-an.t)/1000/a.time,left>0?'⏳ '+(m>1?m+' '+anPl(m,a.pn):a.pn)+' em '+fmtDur(left):'✅ '+a.pn+' pronto!',left<=0)});
 }
 
 var qmT=0;

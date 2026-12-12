@@ -11,6 +11,7 @@ function anSexBadge(a){if(!a||!a.sx)return '';return '<span class="sxb '+a.sx+'"
 function brdOf(u){return (S.brd||[]).filter(function(b){return b.um===u||b.uf===u})[0]}
 function brdAt(d){return (S.brd||[]).filter(function(b){return b.cx===d.x&&b.cy===d.y}).sort(function(a,b){return a.id-b.id})}
 function brdPct(tr){var p=brdCfg().p[(tr||1)-1];return p>=.01?Math.round(p*100)+'%':(p*100).toFixed(1).replace('.',',')+'%'}
+function anPl(n,w){return n>1&&/[aeiouáéíóú]$/i.test(w)&&w.indexOf(' ')<0?w+'s':w}
 function brdFee(id,tr){var A=ANIMALS[id];return Math.round(A.cost*(brdCfg().fee[(tr||1)-1]||0))}
 (function(){var E=SV.ERR,N={breeding:'Este animal está no Centro de Cruzamento agora.',baby:'Ainda é bebê: espere crescer.',sexo:'Escolha um macho e uma fêmea.',
   raca:'Os dois precisam ser da mesma raça.',tier:'Os dois precisam ter o mesmo tier.',t5:'Animais Tier 5 não cruzam.',slot:'Todas as vagas do Centro estão ocupadas. Evolua o Centro para ter mais vagas.',
@@ -38,11 +39,13 @@ function anDress(o){
   if(anBaby(a)){m.scale.multiplyScalar(.55);o.baby=1}
   else m.scale.multiplyScalar([1,1,1.04,1.08,1.12,1.16][tr]);
   /* tier: T2-T4 pontas das asas/rabo na cor do tier (e anilha na galinha); T5 dourado com brilho */
-  if(tr===5){var gd=anHx(0xf6c64a);m.traverse(function(x){if(x.isMesh&&x.geometry.attributes.color)anRecolor(x,function(r,g,b){if(light(r,g,b))return [anLerp(r,gd[0],.62),anLerp(g,gd[1],.62),anLerp(b,gd[2],.62)]})})}
+  if(tr===5){var gd=anHx(0xf6c64a),lt5=sp==='porco'?function(r,g,b){return r+g+b>1.5}:light;m.traverse(function(x){if(x.isMesh&&x.geometry.attributes.color)anRecolor(x,function(r,g,b){if(lt5(r,g,b))return [anLerp(r,gd[0],.62),anLerp(g,gd[1],.62),anLerp(b,gd[2],.62)]})})}
   else if(tr>=2){var tc=anHx(parseInt(TIERC[tr].slice(1),16));[P.wp,P.wm,P.tail].forEach(function(gr){if(!gr)return;var me=anFirstMesh(gr),B=anBB(me),mid=anLerp(B.min.y,B.max.y,.45);
       anRecolor(me,function(r,g,b,px,py){if(py<mid&&light(r,g,b))return [anLerp(r,tc[0],.55),anLerp(g,tc[1],.55),anLerp(b,tc[2],.55)]})});
     if(sp==='galinha')P.legs.forEach(function(lg){var me=anFirstMesh(lg),B=anBB(me),h=B.max.y-B.min.y,w=B.max.x-B.min.x,d=B.max.z-B.min.z;
       anCube(lg,me.position.x+(B.min.x+B.max.x)/2,me.position.y+B.min.y+h*.535,me.position.z+(B.min.z+B.max.z)/2,w*1.5,h*.17,d*1.5,parseInt(TIERC[tr].slice(1),16))})}
+  if(tr>=2&&tr<=4&&sp!=='galinha'&&P.head){var hdE=anFirstMesh(P.head),HE=anBB(hdE),ec=parseInt(TIERC[tr].slice(1),16);
+    anCube(P.head,HE.min.x+(HE.max.x-HE.min.x)*.32,HE.max.y-(HE.max.y-HE.min.y)*.3,HE.max.z+.004,.034,.04,.014,ec);anCube(P.head,HE.min.x+(HE.max.x-HE.min.x)*.32,HE.max.y-(HE.max.y-HE.min.y)*.3,HE.min.z-.004,.034,.04,.014,ec)}
   if(sex==='m'){
     var hd=anFirstMesh(P.head),H=anBB(hd),hw=H.max.x-H.min.x,hh=H.max.y-H.min.y,hz=H.max.z-H.min.z,u=.02;
     if(sp==='galinha'){
@@ -76,7 +79,7 @@ function anDress(o){
       [-1,1].forEach(function(s){C.forEach(function(q,i){anCube(P.head,q[0],q[1],s*q[2],q[3],q[3],q[3]*.9,i<2?h1:(i<5?h2:h3))})});
     }
   }
-  if(tr===5){var sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:anSparkTex(),transparent:true,depthTest:false}));sp2.scale.set(.6,.6,1);sp2.position.set(0,.45,0);sp2.renderOrder=20;(o.g||m).add(sp2)}
+  if(tr===5){var sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:anSparkTex(),transparent:true,depthWrite:false}));sp2.scale.set(.6,.6,1);sp2.position.set(0,sp==='galinha'?.45:.9,0);sp2.renderOrder=20;(o.g||m).add(sp2)}
   }catch(e){try{reportErr(e)}catch(e2){}}
 }
 
@@ -151,7 +154,7 @@ function brdLayout(){
       var p=brdBayPos(d,i);
       [b.um,b.uf].forEach(function(u,k){var o=AG.filter(function(q){return q.a.u===u})[0];if(!o)return;
         o.g.position.set(p.x+(k?.22:-.22)*Math.cos(p.r),.12,p.z-(k?.22:-.22)*Math.sin(p.r));o.m.rotation.y=p.r+(k?-Math.PI/2:Math.PI/2)*.6;o.brd=1});
-      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:brdBarTex(0,'',false),transparent:true,depthTest:false}));sp.scale.set(1.4,.35,1);sp.position.set(p.x,1.9,p.z);sp.renderOrder=26;scene.add(sp);
+      var o0=fp(d),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:brdBarTex(0,'',false),transparent:true,depthTest:false}));sp.scale.set(1.4,.35,1);sp.position.set(d.x+o0.w/2,3.55+i*.42,d.y+o0.h/2);sp.renderOrder=26;scene.add(sp);
       BRDSPR.push({sp:sp,b:b,k:''});
     });
   });
@@ -192,10 +195,10 @@ function centroDialog(d){
     else slots+=brdCard('<div class="brdr off"><b>Casal '+(i+1)+'</b><span>🔒 Melhore o Centro para o Nível '+(i+1)+'</span></div>',1);
   }
   var html=ic2({ic:'<span style="font-size:44px">💞</span>',name:o.n,tags:['Nível '+lv,cap+(cap>1?' casais':' casal')+' ao mesmo tempo'],cols:4,
-    tiles:[{e:'🐣',l:'Filhote',v:'Sempre'},{e:'⚧',l:'Macho/Fêmea',v:'50/50'},{e:'⏫',l:'Tentativas',v:'1'},{e:'🔒',l:'Tier 5 cruza?',v:'Não'}],extra:slots});
+    tiles:[{e:'🐣',l:'Filhote',v:'Sempre nasce'},{e:'⚧',l:'Macho/Fêmea',v:'50/50'},{e:'⏫',l:'Subir de tier',v:'1 chance'},{e:'🔒',l:'Tier 5 cruza?',v:'Não'}],extra:slots});
   var B=[];
   if(bs.length<cap)B.push({t:'💞 Escolher casal',f:function(){pickPair(d)}});
-  if(lv<c.cap.length)B.push({t:'⬆️ Melhorar (Nível '+(lv+1)+') · '+NF(c.upCost[lv-1])+' 🪙 · nível '+c.upLvl[lv-1],f:function(){centroUp(d)}});
+  if(lv<c.cap.length)B.push({t:'⬆️ Melhorar para o Nível '+(lv+1)+' · '+NF(c.upCost[lv-1])+' 🪙 · requer nível '+c.upLvl[lv-1],f:function(){centroUp(d)}});
   B.push({t:'↻ Girar',f:function(){rotateObj(d)}});B.push({t:'✋ Mover',f:function(){startMove(d)}});
   showInfo(html,B);
   [].forEach.call(document.querySelectorAll('#mb [data-cl]'),function(el){el.onclick=function(){var b=(S.brd||[]).filter(function(q){return q.id===+el.getAttribute('data-cl')})[0];if(b)brdClaim(b,d)}});
@@ -220,7 +223,7 @@ function pickPair(d,keep){
     if(a.sx==='f'&&M){if(a.id!==M.id)return 'Outra raça';if((a.tr||1)!==(M.tr||1))return 'Tier diferente do macho'}return ''}
   function col(sx){
     var G={},ord=[];L.filter(function(a){return a.sx===sx}).forEach(function(a){var w=why(a),k=a.id+'|'+(a.tr||1)+'|'+w;if(!G[k]){G[k]={a:a,n:0,w:w,us:[]};ord.push(k)}G[k].n++;G[k].us.push(a.u)});
-    ord.sort(function(x,y){return (G[x].w?1:0)-(G[y].w?1:0)||ANIMALS[G[x].a.id].lvl-ANIMALS[G[y].a.id].lvl||(G[y].a.tr||1)-(G[x].a.tr||1)});
+    ord.sort(function(x,y){var bm=M?M.id:null;return (G[x].w?1:0)-(G[y].w?1:0)||((G[x].a.id===bm)?0:1)-((G[y].a.id===bm)?0:1)||ANIMALS[G[x].a.id].lvl-ANIMALS[G[y].a.id].lvl||(G[y].a.tr||1)-(G[x].a.tr||1)});
     if(!ord.length)return '<div class="mut sm">Nenhum '+(sx==='m'?'macho':'fêmea')+' solto no mapa.</div>';
     return ord.map(function(k){var g=G[k],A=ANIMALS[g.a.id],sel=(sx==='m'?PP.m:PP.f),on=g.us.indexOf(sel)>=0;
       return '<button type="button" class="ppr'+(on?' on':'')+(g.w?' off':'')+'" data-pp="'+sx+'" data-u="'+(on?sel:g.us[0])+'"'+(g.w?' disabled':'')+'>'+pvimg(g.a.id,A.e,30)+'<span class="ppn">'+A.n+(g.n>1?' ×'+g.n:'')+'</span>'+anSexBadge(g.a)+anTierChip(g.a.tr||1)+'</button>'+(g.w?'<div class="ppw">'+g.w+'</div>':'')}).join('');
@@ -251,7 +254,7 @@ function birthDialog(r,d){
   var A=ANIMALS[r.id],evo=!!r.evo,tr=r.tr||1,m=brdMult(tr),g=brdCfg().grow[tr-1];
   try{sfx('a:'+r.id)}catch(e){}
   var html=ic2({ic:pvimg(r.id,A.e,56),name:evo?'Nasceu! A genética evoluiu ✨':'Nasceu um filhote!',tags:[A.n,'🍼 Bebê'],cols:3,
-    tiles:[{e:evo?'⭐':'🧬',l:'Tier',v:'T'+tr+(evo?' (subiu!)':' (igual aos pais)'),k:evo?'up':''},{e:r.sx==='m'?'♂':'♀',l:'Sexo',v:r.sx==='m'?'Macho':'Fêmea'},{e:A.prod,l:'Quando adulto',v:m+' '+A.pn}],
+    tiles:[{e:evo?'⭐':'🧬',l:'Tier',v:'T'+tr+(evo?' (subiu!)':' (igual aos pais)'),k:evo?'up':''},{e:r.sx==='m'?'♂':'♀',l:'Sexo',v:r.sx==='m'?'Macho':'Fêmea'},{e:A.prod,l:'Quando adulto',v:m+' '+anPl(m,A.pn)+' a cada '+fmtDur(A.time)}],
     extra:brdCard('O filhote '+(r.pend?'está esperando um lugar livre: toque em 🐣 na tela para colocá-lo na fazenda.':'foi para a fazenda, perto do Centro,')+' e cresce em <b>'+fmtDur(g)+'</b>. Os pais já estão livres de novo.')});
   var B=[{t:'👍 Legal!',f:function(){document.getElementById('modal').hidden=true}}];
   if(d)B.push({t:'💞 Cruzar de novo',f:function(){var nd=SV.fd('centro',d.x,d.y);if(nd)pickPair(nd)}});
@@ -293,11 +296,11 @@ function mkAnLoad(){
 }
 /* animais vivos aparecem na aba Mercado, no filtro 🐾 Animais; meus anúncios ficam em Minhas ordens */
 function mkAnRow(o){var A=ANIMALS[o.a];if(!A)return '';
-  return '<button type="button" class="mkit mks'+(MK.asel===o.id?' sel':'')+'" data-ank="'+o.id+'"><span class="mki2">'+pvimg(o.a,A.e,36)+'</span><span class="mkn2"><b>'+esc(A.n)+' '+anSexBadge(o)+' '+anTierChip(o.tr)+'</b><small>Animal vivo · produz '+brdMult(o.tr)+'x'+(o.mine?' · seu anúncio':'')+'</small><span class="mkpx">🪙 '+NF(o.p)+'</span></span></button>'}
+  return '<button type="button" class="mkit mks'+(MK.asel===o.id?' sel':'')+'" data-ank="'+o.id+'"><span class="mki2">'+pvimg(o.a,A.e,36)+'</span><span class="mkn2"><b>'+esc(A.n)+'</b><small>'+anSexBadge(o)+' '+anTierChip(o.tr)+' '+brdMult(o.tr)+'x'+(o.mine?' · seu':'')+'</small><span class="mkpx">🪙 '+NF(o.p)+'</span></span></button>'}
 function mkAtr(){return Array.isArray(MK.atr)?MK.atr:[]}
 function mkAnTierFil(){
   var h='<div class="mktrf"><h4>TIER</h4><div class="mktr">';
-  var on=mkAtr();[2,3,4,5].forEach(function(t){h+='<button type="button" class="mkcat'+(on.indexOf(t)>=0?' on':'')+'" data-atr="'+t+'" title="Tier '+t+' · produz '+brdMult(t)+'x · marque um ou vários; nenhum marcado mostra todos">T'+t+'</button>'});
+  var on=mkAtr();[2,3,4,5].forEach(function(t){h+='<button type="button" class="mkcat'+(on.indexOf(t)>=0?' on':'')+'" data-atr="'+t+'" aria-pressed="'+(on.indexOf(t)>=0)+'" title="Tier '+t+' · produz '+brdMult(t)+'x · marque um ou vários; nenhum marcado mostra todos">'+(on.indexOf(t)>=0?'✓':'')+'T'+t+'</button>'});
   return h+'</div></div>';
 }
 function mkAnGrid(){
@@ -312,7 +315,7 @@ function mkAnDetail(){
   var o=MKA.list.filter(function(q){return q.id===MK.asel})[0];if(!o)return '<div class="mkd" style="text-align:center;padding:18px 10px"><b>Esse anúncio não está mais disponível.</b></div>';
   var A=ANIMALS[o.a],left=Math.max(0,o.exp-Date.now());
   return '<div class="mkd"><div style="text-align:center">'+pvimg(o.a,A.e,64)+'</div><div style="text-align:center;font-size:16px"><b>'+esc(A.n)+'</b> '+anSexBadge(o)+' '+anTierChip(o.tr)+'</div>'
-    +'<div class="mks2" style="margin-top:6px;line-height:1.6">'+A.prod+' Produz <b>'+brdMult(o.tr)+' '+esc(A.pn)+'</b> a cada '+fmtDur(A.time)+'<br>'+((o.tr||1)>=5?'🔒 Tier 5: não cruza':'💞 Pode cruzar no Centro')+'<br>⏳ Anúncio vence em '+fmtDur(Math.ceil(left/1000))+'</div>'
+    +'<div class="mks2" style="margin-top:6px;line-height:1.6">'+A.prod+' Produz <b>'+brdMult(o.tr)+' '+esc(anPl(brdMult(o.tr),A.pn))+'</b> a cada '+fmtDur(A.time)+'<br>'+((o.tr||1)>=5?'🔒 Tier 5: não cruza':'💞 Pode cruzar no Centro')+'<br>⏳ Anúncio vence em '+fmtDur(Math.ceil(left/1000))+'</div>'
     +(o.mine?'<div class="mkemp">Esse anúncio é seu. Cancele em <b>📋 Minhas ordens</b>.</div>':'<button type="button" class="act" data-anb="'+o.id+'" style="width:100%;margin-top:8px">Comprar · 🪙 '+NF(o.p)+'</button>')
     +'<small style="display:block;margin-top:6px;opacity:.8">Depois de comprar, toque em 🐣 para colocar o animal na sua fazenda.</small></div>';
 }
@@ -324,7 +327,7 @@ function mkAnMine(){
   return '<div class="mks2" style="margin:10px 0 6px"><b>🐾 Animais anunciados</b></div>'+Mn.map(function(o){var A=ANIMALS[o.a];if(!A)return '';
     var st={open:'À venda',sold:'✅ Vendido',cancel:'✖ Cancelado',exp:'⌛ Venceu (voltou para você)'}[o.st]||o.st;
     return '<div class="mko"><div>'+pvimg(o.a,A.e,34)+'</div><div><span class="mtg s">VENDA</span><b>'+esc(A.n)+'</b> '+anSexBadge(o)+' '+anTierChip(o.tr)+' · 🪙 '+NF(o.p)+'<small style="display:block">'+st+'</small></div>'
-      +(o.st==='open'?'<button type="button" class="act dng" data-anc="'+o.id+'">Cancelar<small>o animal volta</small></button>':'')+'</div>'}).join('');
+      +(o.st==='open'?'<button type="button" class="act dng" data-anc="'+o.id+'">Cancelar anúncio<small>o animal volta</small></button>':'')+'</div>'}).join('');
 }
 function mkAnBind(){
   var R=document.getElementById('mkroot');if(!R)return;
@@ -340,7 +343,7 @@ function mkAnBind(){
 function mkAnSell(an){
   var A=ANIMALS[an.id],tr=an.tr||1,c=brdCfg(),lo=Math.ceil(A.cost*c.mklo[tr-1]),hi=Math.floor(A.cost*c.mkhi[tr-1]),sug=Math.min(hi,Math.round(lo*1.3));
   if(level().l<5){say('O mercado abre no nível 5.');return}
-  var html=ic2({ic:pvimg(an.id,A.e,56),name:'Anunciar '+A.n+' '+anSexBadge(an),tags:[anTierTag(tr),'Fica 48 h à venda'],cols:3,
+  var html=ic2({ic:pvimg(an.id,A.e,56),name:'Anunciar '+A.n+' '+anSexBadge(an),tags:[anTierTag(tr),'Fica 48h à venda'],cols:3,
     tiles:[{e:'⬇️',l:'Mínimo',v:NF(lo)},{e:'⬆️',l:'Máximo',v:NF(hi)},{e:'🧾',l:'Taxa',v:'5%'}],
     extra:'<div class="brdc"><label class="nl" for="anpr">Preço (Koins)</label><input class="nm" id="anpr" type="number" min="'+lo+'" max="'+hi+'" step="1" value="'+sug+'"><div class="mut sm" id="annet"></div><div class="mut sm">Enquanto estiver anunciado, o animal sai da fazenda e não produz. Se cancelar ou vencer, ele volta para você.</div></div>'});
   showInfo(html,[{t:'🏪 Anunciar',f:function(){var v=Math.round(+document.getElementById('anpr').value||0);if(v<lo||v>hi){say('O preço precisa ficar entre '+NF(lo)+' e '+NF(hi)+'.');return}
@@ -348,3 +351,4 @@ function mkAnSell(an){
   var inp=document.getElementById('anpr'),nt=document.getElementById('annet');function up(){var v=Math.round(+inp.value||0);nt.textContent=v>=lo&&v<=hi?'Você recebe '+NF(Math.floor(v*.95))+' Koins se vender.':'Escolha entre '+NF(lo)+' e '+NF(hi)+'.'}
   inp.oninput=up;up();inp.onkeydown=function(e){e.stopPropagation()};
 }
+function mkAnOpenN(){return (MKA.mine||[]).filter(function(o){return o.st==='open'}).length}
