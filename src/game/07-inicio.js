@@ -1,22 +1,46 @@
 
 var VF=[[0,1,2,1],[0,-1,2,1],[2,1,0,1],[2,-1,0,1],[1,1,0,2]],VMAT=null,GEOC={};
 function vcuts(lo,hi,per){var r=[lo];for(var k=Math.floor(lo/per+1e-9)+1;k*per<hi-1e-6;k++)r.push(k*per);r.push(hi);return r}
+/* padrão artístico das construções (VXART): pedra em tijolos desencontrados com tons variados, tábuas com tons diferentes,
+   leve variação por bloco, sujeira perto do chão e topo um pouco mais claro */
+var VXART=1;
+function vxh(a,b,c){var v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)}
+function vxmix(a,b,t){var r=(a>>16&255)*(1-t)+(b>>16&255)*t,g=(a>>8&255)*(1-t)+(b>>8&255)*t,bl=(a&255)*(1-t)+(b&255)*t;return (Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(bl)}
+function vxss(u){u=u<0?0:u>1?1:u;return u*u*(3-2*u)}
 function voxArr(a){
   var P=[],N=[],C=[],I=[],nv=0;
   for(var i=0;i<a.length;i+=10){
-    var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8];
+    if(a[i]>=a[i+1]||a[i+2]>=a[i+3]||a[i+4]>=a[i+5])continue;
+    var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8],raw=pt===4;if(raw)pt=3;
+    var bf=VXART?1+(vxh(i,lo[0]+hi[2],lo[1])-.5)*.07:1;
     for(var fi=0;fi<5;fi++){
       var F=VF[fi],ax=F[0],sg=F[1],ua=F[2],va=F[3],fv=sg>0?hi[ax]:lo[ax];
-      var pp=(pt===3&&ax===1)?Math.max(per,.08):per;
-      var uc=(pt===1||pt===3)&&pp>0?vcuts(lo[ua],hi[ua],pp):[lo[ua],hi[ua]];
-      var vc=(pt===2||pt===3)&&pp>0?vcuts(lo[va],hi[va],pp):[lo[va],hi[va]];
-      var cyc=((ua+1)%3===va),flip=(cyc?1:-1)*sg<0;
-      for(var iu=0;iu<uc.length-1;iu++)for(var iv=0;iv<vc.length-1;iv++){
-        var col=c1;
-        if(pt){var mu=Math.floor((uc[iu]+uc[iu+1])/2/pp+1e-9),mv=Math.floor((vc[iv]+vc[iv+1])/2/pp+1e-9);if((((pt===1?mu:(pt===2?mv:mu+mv))&1)===0))col=c2}
-        var cr=(col>>16&255)/255,cg=(col>>8&255)/255,cb=(col&255)/255;
-        var us=[uc[iu],uc[iu+1],uc[iu+1],uc[iu]],vs=[vc[iv],vc[iv],vc[iv+1],vc[iv+1]],ord=flip?[3,2,1,0]:[0,1,2,3];
-        for(var k=0;k<4;k++){var p=[0,0,0],j=ord[k];p[ax]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);var n=[0,0,0];n[ax]=sg;N.push(n[0],n[1],n[2]);C.push(cr,cg,cb)}
+      var pp=(pt===3&&ax===1)?Math.max(per,.08):per,R=[];
+      if(VXART&&!raw&&pt===3&&pp>0&&ax!==1){
+        /* tijolos: fileiras na altura, largura 2× com junta desencontrada a cada fileira */
+        var bh=Math.max(per,.08),bw=bh*2,vr=vcuts(lo[va],hi[va],bh);
+        for(var iv=0;iv<vr.length-1;iv++){var row=Math.floor((vr[iv]+vr[iv+1])/2/bh+1e-9),off=(row&1)?bw/2:0,ur=vcuts(lo[ua]-off,hi[ua]-off,bw);
+          for(var iu=0;iu<ur.length-1;iu++){var u0=ur[iu]+off,u1=ur[iu+1]+off,cu=Math.floor(((u0+u1)/2-off)/bw+1e-9),t=vxh(cu*3.1+ax,row,fv*7.3);var bc=t<.5?c1:c2;if(vr[iv+1]<.3&&vxh(cu,row,fv+3.3)<.22)bc=vxmix(bc,0x5f8a3a,.45);R.push([u0,u1,vr[iv],vr[iv+1],bc,1+(vxh(row,cu,ax+fv)-.5)*.24,1])}}
+      }else{
+        var uc=(pt===1||pt===3)&&pp>0?vcuts(lo[ua],hi[ua],pp):[lo[ua],hi[ua]];
+        var vc=(pt===2||pt===3)&&pp>0?vcuts(lo[va],hi[va],pp):[lo[va],hi[va]];
+        for(var iu=0;iu<uc.length-1;iu++)for(var iv=0;iv<vc.length-1;iv++){
+          var col=c1,f=bf;
+          if(pt){var mu=Math.floor((uc[iu]+uc[iu+1])/2/pp+1e-9),mv=Math.floor((vc[iv]+vc[iv+1])/2/pp+1e-9),sel=(pt===1?mu:(pt===2?mv:mu+mv));
+            if(VXART&&!raw&&pt===3){var t2=vxh(mu,mv,fv*5.1+i);col=t2<.5?c2:c1;f=1+(vxh(mv,mu,i)-.5)*.2}
+            else{if(((sel&1)===0))col=c2;if(VXART)f=1+(vxh(sel,i,ax)-.5)*.18}}
+          R.push([uc[iu],uc[iu+1],vc[iv],vc[iv+1],col,raw?1:f,VXART&&!raw&&pt&&pp>=.05?1:0]);
+        }
+      }
+      var cyc=((ua+1)%3===va),flip=(cyc?1:-1)*sg<0,J=[];
+      if(VXART)R.forEach(function(r){if(r[6]){J.push([r[0],r[1],r[2],r[3],r[4],r[5]*.55,0,-1]);var g=Math.min(.012,(r[1]-r[0])*.12,(r[3]-r[2])*.12);r[0]+=g;r[1]-=g;r[2]+=g;r[3]-=g}});
+      R=J.concat(R);
+      for(var ri=0;ri<R.length;ri++){
+        var r=R[ri],col=r[4],cr=(col>>16&255)/255,cg=(col>>8&255)/255,cb=(col&255)/255,fz=fv+(r[7]===-1?-.003*sg:0);
+        var us=[r[0],r[1],r[1],r[0]],vs=[r[2],r[2],r[3],r[3]],ord=flip?[3,2,1,0]:[0,1,2,3];
+        for(var k=0;k<4;k++){var p=[0,0,0],j=ord[k];p[ax]=fz;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);var n=[0,0,0];n[ax]=sg;N.push(n[0],n[1],n[2]);
+          var m=r[5];if(VXART){if(ax!==1)m*=.66+.34*vxss(p[1]/.5);else if(sg>0)m*=1.05}
+          C.push(Math.min(1,cr*m),Math.min(1,cg*m),Math.min(1,cb*m))}
         I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
       }
     }

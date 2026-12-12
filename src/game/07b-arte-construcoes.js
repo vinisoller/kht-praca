@@ -1,0 +1,230 @@
+/* ===== Arte das construções (padrão KHT): janelas novas, respiros no galinheiro/chiqueiro, porta de tábuas no chiqueiro,
+   chaminés com boca, alçapão de feno do celeiro e galinheiro redesenhado. Mexe só por cima do BMD (blocos removidos viram
+   blocos vazios para não mudar os índices usados em BFXD; peças novas entram no fim da lista). ===== */
+(function(){
+  function hx(c){return [(c>>16)&255,(c>>8)&255,c&255]}
+  function lum(c){var r=hx(c);return r[0]+r[1]+r[2]}
+  function dk(c,f){var r=hx(c);return (Math.round(r[0]*f)<<16)|(Math.round(r[1]*f)<<8)|Math.round(r[2]*f)}
+  function isGlass(c){var r=hx(c);return r[2]>170&&r[0]<140&&r[2]-r[0]>60}
+  function isCream(c){var r=hx(c);return r[0]>215&&r[1]>205&&r[2]>185}
+  function kill(b,i){b[i*10+1]=b[i*10];}
+  function bx(b,i){var k=i*10;return {x0:b[k],x1:b[k+1],y0:b[k+2],y1:b[k+3],z0:b[k+4],z1:b[k+5],c:b[k+6],pt:b[k+7]}}
+  function nB(b){return b.length/10}
+  /* caixa orientada: eixo a = profundidade (x ou z), u = largura na parede */
+  function P(out,ax,a0,a1,u0,u1,y0,y1,c,pt,c2,per){
+    var A0=Math.min(a0,a1),A1=Math.max(a0,a1);
+    if(ax==='x')out.push(A0,A1,y0,y1,u0,u1,c,pt||0,c2||0,per||0);else out.push(u0,u1,y0,y1,A0,A1,c,pt||0,c2||0,per||0);
+  }
+  var HOUSEY={casa:1,casacampo:1,casagrande:1,padaria:1,queijaria:1};
+  var FLW=[0xe8505b,0xf4c542,0xf08bc0,0xffffff];
+
+  /* ---------- janelas ---------- */
+  function windows(id,b){
+    var n=nB(b),add=[],vent=(id==='galinheiro'||id==='chiqueiro');
+    for(var i=0;i<n;i++){
+      var g=bx(b,i);if(g.x0>=g.x1||!isGlass(g.c))continue;
+      var dx=g.x1-g.x0,dz=g.z1-g.z0,h=g.y1-g.y0,ax=dx<dz?'x':'z',w=ax==='x'?dz:dx,dep=ax==='x'?dx:dz;
+      if(h<170||g.y0<300||dep>70||w<120||w>440)continue;
+      var u0=ax==='x'?g.z0:g.x0,u1=ax==='x'?g.z1:g.x1,ac=ax==='x'?(g.x0+g.x1)/2:(g.z0+g.z1)/2,s=ac>=0?1:-1;
+      /* moldura e cruz antigas (creme, encostadas no vidro) */
+      var W=null,fc=0xf3eddc,rm=[i];
+      for(var j=0;j<n;j++){if(j===i)continue;var f=bx(b,j);if(f.x0>=f.x1||!isCream(f.c))continue;
+        var fu0=ax==='x'?f.z0:f.x0,fu1=ax==='x'?f.z1:f.x1;
+        if(f.y0>g.y1+60||f.y1<g.y0-60||fu0>u1+60||fu1<u0-60)continue;
+        var fa0=ax==='x'?f.x0:f.z0,fa1=ax==='x'?f.x1:f.z1;if(fa1<ac-90||fa0>ac+90)continue;
+        rm.push(j);if(fu0<=u0&&fu1>=u1&&f.y0<=g.y0&&f.y1>=g.y1){W=s>0?fa0:fa1;fc=f.c}}
+      var Wg=s>0?(ax==='x'?g.x0:g.z0):(ax==='x'?g.x1:g.z1),Wb=W===null?Wg:W;W=Wg;
+      rm.forEach(function(k){kill(b,k)});
+      /* já tem floreira/enfeite embaixo? */
+      var hasBox=false;for(var j=0;j<n;j++){var e=bx(b,j);if(e.x0>=e.x1)continue;var eu0=ax==='x'?e.z0:e.x0,eu1=ax==='x'?e.z1:e.x1,ea0=ax==='x'?e.x0:e.z0,ea1=ax==='x'?e.x1:e.z1;
+        if(eu1<u0-20||eu0>u1+20)continue;if(e.y1>g.y0+5||e.y1<g.y0-260)continue;if((s>0&&ea1>W+30)||(s<0&&ea0<W-30)){if(eu1-eu0<(u1-u0)*3)hasBox=true}}
+      var y0=g.y0,y1=g.y1,t=34,fr=vent?0x7a5230:fc,frD=dk(fr,.8);
+      if(vent){
+        /* respiro de madeira com ripas inclinadas (sem vidro) */
+        P(add,ax,W,W+s*14,u0,u1,y0,y1,0x4a3424);
+        P(add,ax,Wb,W+s*40,u0-t,u1+t,y1,y1+t,fr);P(add,ax,Wb,W+s*40,u0-t,u1+t,y0-t,y0,fr);
+        P(add,ax,Wb,W+s*40,u0-t,u0,y0,y1,fr);P(add,ax,Wb,W+s*40,u1,u1+t,y0,y1,fr);P(add,ax,Wb,W,u0,u1,y0,y1,0x4a3424);
+        var nl=Math.max(3,Math.round(h/60));for(var k=0;k<nl;k++){var yy=y0+(k+.5)*h/nl;P(add,ax,W,W+s*30,u0,u1,yy-14,yy+10,k%2?0x9c6a3e:0x8d5f37)}
+        continue;
+      }
+      /* vidro com reflexo */
+      var gc=g.c,uc=(u0+u1)/2,ym=(y0+y1)/2;
+      P(add,ax,W,W+s*16,u0,u1,y0,y1,dk(gc,.86));
+      P(add,ax,W,W+s*20,u0+22,uc-12,ym+12,y1-22,dk(gc,1.08));
+      P(add,ax,W,W+s*22,u0+30,u0+30+(uc-u0)*.28,y1-70,y1-34,0xd9eefa);
+      P(add,ax,W,W+s*22,u0+30,u0+46,y1-112,y1-70,0xd9eefa);
+      P(add,ax,W,W+s*20,uc+12,u1-22,y0+22,ym-12,dk(gc,.95));
+      /* cruz fina */
+      P(add,ax,W,W+s*30,uc-11,uc+11,y0,y1,fr);P(add,ax,W,W+s*30,u0,u1,ym-11,ym+11,fr);
+      /* moldura com profundidade */
+      P(add,ax,Wb,W+s*44,u0-t,u1+t,y1,y1+t,fr);P(add,ax,Wb,W+s*44,u0-t,u0,y0,y1,fr);P(add,ax,Wb,W+s*44,u1,u1+t,y0,y1,fr);
+      P(add,ax,Wb,W+s*44,u0-t,u1+t,y0-t,y0,fr);
+      /* verga e peitoril */
+      P(add,ax,Wb,W+s*58,u0-t-24,u1+t+24,y1+t,y1+t+30,frD);
+      P(add,ax,Wb,W+s*74,u0-t-34,u1+t+34,y0-t-28,y0-t,frD);
+      /* floreira nas janelas térreas das casas e lojas */
+      if(HOUSEY[id]&&y0<1000&&!hasBox){
+        var fb=y0-t-28,fw0=u0-10,fw1=u1+10;
+        P(add,ax,W+s*14,W+s*92,fw0,fw1,fb-95,fb,0x8a5a33,1,0x7a4e2c,90);
+        P(add,ax,W+s*22,W+s*84,fw0+10,fw1-10,fb,fb+26,0x5f9a3a);
+        var nf=Math.max(3,Math.round((fw1-fw0)/70));
+        for(var q=0;q<nf;q++){var cu=fw0+30+q*(fw1-fw0-60)/(nf-1),fc2=FLW[(q+i)%FLW.length];
+          P(add,ax,W+s*40,W+s*70,cu-18,cu+18,fb+20,fb+56,fc2);P(add,ax,W+s*48,W+s*62,cu-7,cu+7,fb+56,fb+64,0xf6e27a)}
+      }
+    }
+    return add;
+  }
+
+  /* ---------- chaminés: borda + boca escura ---------- */
+  function chimneys(key,b){
+    var X=BFXD[key];if(!X||!X.ch)return [];
+    var add=[],n=nB(b);
+    X.ch.forEach(function(c){
+      var cx=c[0]*1000,cy=c[1]*1000,cz=c[2]*1000,best=-1,bt=1e9;
+      for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1)continue;if((X.sm||[]).indexOf(i)>-1)continue;
+        if(cx<q.x0-5||cx>q.x1+5||cz<q.z0-5||cz>q.z1+5)continue;var d=Math.abs(q.y1-cy);if(d<80&&d<bt){bt=d;best=i}}
+      if(best<0)return;var q=bx(b,best),top=q.y1,w=q.x1-q.x0,d=q.z1-q.z0,m=Math.min(w,d)*.2,rc=dk(q.c,.78);
+      add.push(q.x0-22,q.x1+22,top,top+40,q.z0-22,q.z1+22,rc,0,0,0);
+      add.push(q.x0-22+m,q.x1+22-m,top+40,top+44,q.z0-22+m,q.z1+22-m,0x231912,0,0,0);
+      add.push(q.x0-22+m*1.6,q.x1+22-m*1.6,top+44,top+46,q.z0-22+m*1.6,q.z1+22-m*1.6,0x3b2a1e,0,0,0);
+      c[1]=(top+46)/1000;
+    });
+    return add;
+  }
+
+  /* ---------- chiqueiro: porta de tábuas no lugar do bloco preto ---------- */
+  function pigDoor(b){
+    var n=nB(b),add=[];
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1||lum(q.c)>150)continue;
+      var dx=q.x1-q.x0,dz=q.z1-q.z0,h=q.y1-q.y0;if(h<400||Math.max(dx,dz)<400)continue;
+      var ax=dx<dz?'x':'z',u0=ax==='x'?q.z0:q.x0,u1=ax==='x'?q.z1:q.x1,W=ax==='x'?q.x0:q.z0,s=1;var Wb=W;
+      kill(b,i);
+      var y0=q.y0,y1=q.y1,um=(u0+u1)/2,wd=0x8a5a33,wd2=0x7a4e2c,tr=0xe9dcc0;
+      P(add,ax,W,W+s*22,u0,u1,y0,y1,0x5a3a22);
+      P(add,ax,Wb,W+s*44,u0+14,um-6,y0,y1-14,wd,1,wd2,80);P(add,ax,Wb,W+s*44,um+6,u1-14,y0,y1-14,wd,1,wd2,80);
+      /* travessas e diagonal (Z) */
+      [[u0+14,um-6],[um+6,u1-14]].forEach(function(r,k){
+        P(add,ax,W,W+s*58,r[0],r[1],y1-90,y1-50,tr);P(add,ax,W,W+s*58,r[0],r[1],y0+40,y0+80,tr);
+        var st=7,du=(r[1]-r[0]-40)/st,dy=(y1-90-(y0+80))/st;for(var j=0;j<st;j++){var uu=k?r[1]-20-(j+1)*du:r[0]+20+j*du;P(add,ax,W,W+s*56,uu,uu+du,y0+80+j*dy,y0+80+(j+1)*dy,tr)}
+      });
+      /* batente e puxadores */
+      P(add,ax,W,W+s*50,u0-30,u1+30,y1-14,y1+26,tr);P(add,ax,W,W+s*50,u0-30,u0+14,y0,y1,tr);P(add,ax,W,W+s*50,u1-14,u1+30,y0,y1,tr);
+      P(add,ax,W,W+s*70,um-40,um-14,(y0+y1)/2-30,(y0+y1)/2+10,0x3a2a1a);P(add,ax,W,W+s*70,um+14,um+40,(y0+y1)/2-30,(y0+y1)/2+10,0x3a2a1a);
+      /* palha saindo por baixo */
+      P(add,ax,W+s*40,W+s*90,u0+40,u1-60,0,y0+18,0xe3bf5f,2,0xcfa94a,30);
+    }
+    return add;
+  }
+
+  /* ---------- celeiro: alçapão de feno com telhadinho, viga e corda ---------- */
+  function hayDoor(b){
+    var n=nB(b),add=[];
+    for(var i=0;i<n;i++){var q=bx(b,i);if(q.x0>=q.x1||q.y0<1200)continue;
+      var r=hx(q.c);if(!(r[0]>100&&r[0]<140&&r[1]<60&&r[2]<50))continue; /* vermelho-escuro do alçapão antigo */
+      var ax='z',u0=q.x0,u1=q.x1,y0=q.y0,y1=q.y1;
+      /* moldura creme atrás e roldana antiga */
+      var W=q.z0;
+      for(var j=0;j<n;j++){var f=bx(b,j);if(f.x0>=f.x1||j===i)continue;if(f.z0>q.z1+60||f.z1<q.z0-60||f.y1<y0-60||f.y0>y1+60||f.x1<u0-80||f.x0>u1+80)continue;
+        var small=(f.x1-f.x0)<300&&(f.z1-f.z0)<300;if(isCream(f.c)&&small){W=Math.min(W,f.z0);kill(b,j)}else if(small&&lum(f.c)<330&&f.y0>=y1-120)kill(b,j)}
+      kill(b,i);
+      var um=(u0+u1)/2,wd=0x9a3b2c,wd2=0x86321f,tr=0xf0e6cf,s=1;
+      P(add,ax,W,W+s*30,u0,u1,y0,y1,0x5a3a22);
+      P(add,ax,W,W+s*48,u0+12,um-5,y0+12,y1-12,wd,1,wd2,70);P(add,ax,W,W+s*48,um+5,u1-12,y0+12,y1-12,wd,1,wd2,70);
+      [[u0+12,um-5],[um+5,u1-12]].forEach(function(rr,k){var st=6,du=(rr[1]-rr[0]-30)/st,dy=(y1-y0-70)/st;
+        for(var j=0;j<st;j++){var uu=k?rr[1]-15-(j+1)*du:rr[0]+15+j*du;P(add,ax,W,W+s*60,uu,uu+du,y0+35+j*dy,y0+35+(j+1)*dy,tr)}});
+      P(add,ax,W,W+s*62,u0-34,u1+34,y1,y1+34,tr);P(add,ax,W,W+s*62,u0-34,u0,y0-20,y1,tr);P(add,ax,W,W+s*62,u1,u1+34,y0-20,y1,tr);
+      P(add,ax,W,W+s*80,u0-50,u1+50,y0-46,y0-10,dk(tr,.82));
+      /* feno no peitoril */
+      P(add,ax,W+s*40,W+s*96,u0+10,u1-30,y0-10,y0+28,0xe8c35c,1,0xd1aa45,40);
+      /* água-furtada: corpo de tábuas vermelhas entrando no telhado e telhado de duas águas */
+      var dz0=W-420,hw=(u1-u0)/2+90,rc=0x2d4875;
+      P(add,ax,dz0,W,um-hw,um+hw,y0-60,y1+40,0xa83a2c,1,0x93301f,70);
+      for(var k=0;k<5;k++){var ww=hw+60-k*(hw+40)/5;P(add,ax,dz0-30,W+s*70,um-ww,um+ww,y1+40+k*44,y1+84+k*44,dk(rc,1+k*.07))}
+      P(add,ax,dz0-30,W+s*76,um-26,um+26,y1+40+5*44,y1+40+5*44+30,0x223a60);
+      /* viga com roldana, corda e gancho */
+      P(add,ax,W,W+s*240,um-24,um+24,y1+60,y1+100,0x6a4a2a);
+      P(add,ax,W+s*200,W+s*214,um-7,um+7,y0+60,y1+60,0xc8b28a);
+      P(add,ax,W+s*190,W+s*224,um-20,um+20,y1+20,y1+60,0x555a60);
+      P(add,ax,W+s*196,W+s*218,um-16,um+16,y0+30,y0+62,0x555a60);
+    }
+    return add;
+  }
+
+  /* ---------- galinheiro novo: casinha sobre estacas, rampa, ninhos, tela ---------- */
+  function coop(lv,orig){
+    var o=[];
+    /* mantém cerca, feno e cocho do modelo antigo */
+    for(var i=0;i<orig.length;i+=10){var x0=orig[i],x1=orig[i+1],z0=orig[i+4],z1=orig[i+5],cx=(x0+x1)/2,cz=(z0+z1)/2,c=orig[i+6],pt=orig[i+7];
+      var fence=(Math.abs(cx)>=960||Math.abs(cz)>=830)&&!isCream(c)&&!isGlass(c),hay=pt===2&&lum(c)>450&&cz>350,trough=cz>560&&orig[i+3]<=140;
+      if(fence||hay||trough)for(var k=0;k<10;k++)o.push(orig[i+k])}
+    var S=[{x0:-470,x1:530,z0:-560,z1:180,fy:280,wh:440,rx:-60},{x0:-600,x1:680,z0:-600,z1:200,fy:300,wh:470,rx:-60},{x0:-760,x1:700,z0:-640,z1:220,fy:320,wh:520,rx:320}][lv-1];
+    var wd=0xd8a96b,wd2=0xc49558,post=0x7a5230,roof=0xb2412b,roof2=0x9c3624,trim=0xf0e6cf;
+    function B(x0,x1,y0,y1,z0,z1,c,pt,c2,per){o.push(x0,x1,y0,y1,z0,z1,c,pt||0,c2||0,per||0)}
+    var fy=S.fy,ty=fy+S.wh;
+    /* estacas */
+    [[S.x0+30,S.z0+30],[S.x1-80,S.z0+30],[S.x0+30,S.z1-80],[S.x1-80,S.z1-80]].forEach(function(p){B(p[0],p[0]+50,0,fy,p[1],p[1]+50,post)});
+    if(lv>1){B((S.x0+S.x1)/2-25,(S.x0+S.x1)/2+25,0,fy,S.z1-80,S.z1-30,post)}
+    /* piso */
+    B(S.x0-20,S.x1+20,fy-40,fy,S.z0-20,S.z1+20,0x8a5a33,1,0x7a4e2c,100);
+    /* paredes de tábuas na vertical + cantos */
+    B(S.x0,S.x1,fy,ty,S.z0,S.z1,wd,1,wd2,110);
+    [[S.x0-12,S.z0-12],[S.x1-38,S.z0-12],[S.x0-12,S.z1-38],[S.x1-38,S.z1-38]].forEach(function(p){B(p[0],p[0]+50,fy,ty+10,p[1],p[1]+50,post)});
+    B(S.x0-12,S.x1+12,ty-30,ty,S.z1,S.z1+20,post);
+    /* telhado de duas águas em degraus (cumeeira ao longo de x) */
+    var zc=(S.z0+S.z1)/2,hz=(S.z1-S.z0)/2+110,st=6,sh=Math.round((260+lv*30)/st);
+    for(var k=0;k<st;k++){var zz=hz*(1-k/st);B(S.x0-70,S.x1+70,ty+k*sh,ty+(k+1)*sh,zc-zz,zc+zz,k%2?roof:roof2)}
+    for(var k=0;k<st-1;k++){var zz=(hz-110)*(1-(k+1)/st);B(S.x0,S.x0+30,ty+k*sh,ty+(k+1)*sh,zc-zz,zc+zz,wd);B(S.x1-30,S.x1,ty+k*sh,ty+(k+1)*sh,zc-zz,zc+zz,wd)}
+    B(S.x0-80,S.x1+80,ty+st*sh,ty+st*sh+40,zc-40,zc+40,0x7e2a1c);
+    /* portinhola com rampa (abertura em marrom, porta de guilhotina levantada) */
+    var dx=S.rx,dw=lv===3?110:95;
+    B(dx-dw,dx+dw,fy,fy+190,S.z1,S.z1+12,0x4a3220);
+    B(dx-dw-25,dx+dw+25,fy+190,fy+225,S.z1,S.z1+40,trim);B(dx-dw-25,dx-dw,fy,fy+190,S.z1,S.z1+40,trim);B(dx+dw,dx+dw+25,fy,fy+190,S.z1,S.z1+40,trim);
+    B(dx-dw+5,dx+dw-5,fy+225,fy+330,S.z1+30,S.z1+52,0x9a6a3e,1,0x8a5c34,60);
+    B(dx-dw+10,dx+dw-10,fy,fy+18,S.z1+4,S.z1+30,0xe3bf5f);
+    var rl=(lv===3?300:300),rs=8;
+    for(var k=0;k<rs;k++){var z0=S.z1+k*rl/rs,y=fy-(k+1)*fy/rs;B(dx-90,dx+90,Math.max(0,y),y+38,z0,z0+rl/rs+6,0x9a6a3e);if(k%2===0)B(dx-90,dx+90,y+38,y+58,z0+10,z0+28,0x6a4a2a)}
+    /* tela de arame na frente (janela de ventilação) */
+    var mx0=lv===3?S.x0+90:S.x0+70,mx1=mx0+(lv===1?220:280);
+    B(mx0,mx1,fy+170,fy+370,S.z1,S.z1+10,0x3b2a1e,4,0x9aa0a6,22);
+    B(mx0-26,mx1+26,fy+370,fy+396,S.z1,S.z1+34,trim);B(mx0-26,mx1+26,fy+144,fy+170,S.z1,S.z1+34,trim);B(mx0-26,mx0,fy+170,fy+370,S.z1,S.z1+34,trim);B(mx1,mx1+26,fy+170,fy+370,S.z1,S.z1+34,trim);
+    if(lv>1){var m2=S.x1-90-280;if(lv===3)m2=-260;B(m2,m2+280,fy+170,fy+370,S.z1,S.z1+10,0x3b2a1e,4,0x9aa0a6,22);B(m2-26,m2+306,fy+370,fy+396,S.z1,S.z1+34,trim);B(m2-26,m2+306,fy+144,fy+170,S.z1,S.z1+34,trim);B(m2-26,m2,fy+170,fy+370,S.z1,S.z1+34,trim);B(m2+280,m2+306,fy+170,fy+370,S.z1,S.z1+34,trim)}
+    /* ninhos na lateral (x+) com tampa inclinada, palha e ovo */
+    var nz=[[-420,-60]];if(lv>1)nz=[[-470,-170],[-140,160]];if(lv===3)nz=[[-520,-250],[-220,50],[80,200]];
+    nz.forEach(function(r){var z0=Math.max(S.z0+40,r[0]),z1=Math.min(S.z1-40,r[1]);if(z1-z0<100)return;
+      B(S.x1,S.x1+230,fy+40,fy+260,z0,z1,0xc49558,2,0xb3854a,70);
+      B(S.x1+10,S.x1+200,fy+260,fy+290,z0+10,z1-10,0xe3bf5f);
+      B(S.x1-10,S.x1+150,fy+290,fy+330,z0-15,z1+15,roof2);B(S.x1+140,S.x1+260,fy+262,fy+300,z0-15,z1+15,roof);
+      B(S.x1+230,S.x1+245,fy+80,fy+130,(z0+z1)/2-15,(z0+z1)/2+15,0x3a2a1a)});
+    /* placa com ovo (nível 2+) */
+    if(lv>1){var sx=lv===3?dx:S.x0+330;if(lv===2)sx=dx+dw+90;
+      B(sx-90,sx+90,ty-170,ty-50,S.z1,S.z1+26,0x8a5a33);B(sx-80,sx+80,ty-160,ty-60,S.z1+20,S.z1+32,trim);
+      B(sx-24,sx+24,ty-150,ty-72,S.z1+28,S.z1+42,0xf6eedb);B(sx-16,sx+16,ty-140,ty-82,S.z1+38,S.z1+46,0xfffaf0)}
+    /* nível 3: sótão com alçapão, saco de ração e cata-vento de galo */
+    var vi=-1,vp=null;
+    if(lv===3){
+      B(S.x0+40,S.x0+190,0,190,S.z1+60,S.z1+190,0xd9c49b,2,0xc8b085,50);B(S.x0+60,S.x0+170,190,215,S.z1+80,S.z1+170,0xc8b085);
+      var ry=ty+st*sh+40,cx=(S.x0+S.x1)/2;
+      B(cx-110,cx+110,ry,ry+150,zc-110,zc+110,wd,1,wd2,55);B(cx-150,cx+150,ry+150,ry+190,zc-150,zc+150,roof2);B(cx-100,cx+100,ry+190,ry+230,zc-100,zc+100,roof);
+      B(cx-15,cx+15,ry+230,ry+400,zc-15,zc+15,0x333333);
+      vi=o.length/10;B(cx-60,cx+60,ry+400,ry+440,zc-20,zc+20,0xf2c94c);vp=[cx/1000,(ry+440)/1000,zc/1000];
+    }
+    return {b:o,vi:vi,vp:vp};
+  }
+
+  function apply(){
+    if(typeof BMD==='undefined')return;
+    if(BMD.galinheiro)BMD.galinheiro.forEach(function(D,l){var r=coop(l+1,D.b);D.b=r.b;
+      var key='galinheiro'+(l+1);if(BFXD[key]){if(r.vi>=0)BFXD[key].vn={i:r.vi,p:r.vp};else delete BFXD[key].vn}});
+    Object.keys(BMD).forEach(function(id){BMD[id].forEach(function(D,l){
+      try{
+      var b=D.b,key=id+(l+1),add=[];
+      if(id!=='galinheiro')add=add.concat(windows(id,b));
+      add=add.concat(chimneys(key,b));
+      if(id==='chiqueiro')add=add.concat(pigDoor(b));
+      if(id==='celeiro')add=add.concat(hayDoor(b));
+      if(add.length)D.b=b.concat(add);
+      }catch(e){console.error('arte '+id+(l+1),e)}
+    })});
+  }
+  try{apply()}catch(e){console.error('arte construções',e)}
+})();
