@@ -354,3 +354,8 @@ function mkAnSell(an){
 function mkAnOpenN(){return (MKA.mine||[]).filter(function(o){return o.st==='open'}).length}
 /* Centro de Cruzamento é sólido: o personagem não atravessa a construção */
 SOLID.centro=1;BLEAK.centro=[[0,0,0,0]];COLR=null;
+// Centro com casal cruzando não pode ser vendido nem guardado
+(function(){function busy(d){return d&&d.id==='centro'&&brdAt(d).length>0}
+var sd=SV.sellDeco,st=SV.store;
+SV.sellDeco=function(d){if(busy(d)){say('Termine os cruzamentos antes de vender o Centro de Cruzamento.');return}return sd.apply(this,arguments)};
+SV.store=function(d){if(busy(d)){say('Termine os cruzamentos antes de guardar o Centro de Cruzamento.');return}return st.apply(this,arguments)};})();

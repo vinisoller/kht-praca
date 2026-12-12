@@ -2036,6 +2036,10 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .mktr .mkcat[data-atr="2"]{border-color:#5fae3f}.mktr .mkcat[data-atr="3"]{border-color:#3d86d8}.mktr .mkcat[data-atr="4"]{border-color:#9b5bd6}.mktr .mkcat[data-atr="5"]{border-color:#f2b61f}
 .mktr .mkcat.on[data-atr="2"]{background:#5fae3f}.mktr .mkcat.on[data-atr="3"]{background:#3d86d8}.mktr .mkcat.on[data-atr="4"]{background:#9b5bd6}.mktr .mkcat.on[data-atr="5"]{background:#f2b61f;color:#3b2a14}
 .mktrh{display:block;margin-top:4px;font:700 11px "Baloo 2",sans-serif;color:#d7b98a}
+/* botões de plantar com a mesma altura: texto em cima, preço embaixo */
+#menu .sc .buy{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.05;padding:0!important;white-space:nowrap}
+#menu .sc .buy .bcost{margin-left:0;padding:1px 9px}
+#menu .sc.nomoney .buy{font-size:13px}
 </style>
 </head>
 <body>
@@ -15693,6 +15697,11 @@ function mkAnSell(an){
 function mkAnOpenN(){return (MKA.mine||[]).filter(function(o){return o.st==='open'}).length}
 /* Centro de Cruzamento é sólido: o personagem não atravessa a construção */
 SOLID.centro=1;BLEAK.centro=[[0,0,0,0]];COLR=null;
+// Centro com casal cruzando não pode ser vendido nem guardado
+(function(){function busy(d){return d&&d.id==='centro'&&brdAt(d).length>0}
+var sd=SV.sellDeco,st=SV.store;
+SV.sellDeco=function(d){if(busy(d)){say('Termine os cruzamentos antes de vender o Centro de Cruzamento.');return}return sd.apply(this,arguments)};
+SV.store=function(d){if(busy(d)){say('Termine os cruzamentos antes de guardar o Centro de Cruzamento.');return}return st.apply(this,arguments)};})();
 </script>
 <script>/* v269: icones padronizados (voxel) */
 (function(){try{
