@@ -32,14 +32,14 @@ function kxHook(el,outMs){
 function kxShow(el){
   if(!kxOn())return;clearTimeout(el.__kxin);if(el.__kxr)cancelAnimationFrame(el.__kxr);
   el.classList.remove('kx-in');el.classList.add('kx-pre');
-  el.__kxr=requestAnimationFrame(function(){el.__kxr=requestAnimationFrame(function(){el.__kxr=0;el.classList.remove('kx-pre');el.classList.add('kx-in');el.__kxin=setTimeout(function(){el.classList.remove('kx-in')},420)})});
+  el.__kxr=requestAnimationFrame(function(){el.__kxr=requestAnimationFrame(function(){el.__kxr=0;el.classList.remove('kx-pre');el.classList.add('kx-in');if(el.id==='modal')kxStagger(document.getElementById('mb'));el.__kxin=setTimeout(function(){el.classList.remove('kx-in')},420)})});
 }
-function kxHookAll(){['modal','shop','menu','expp','msp','qm','fertpop','atip','banner'].forEach(function(id){kxHook(document.getElementById(id),id==='atip'?60:170)})}
+function kxHookAll(){['modal','shop','menu','expp','msp','qm','fertpop','atip','banner','fsh','tut'].forEach(function(id){kxHook(document.getElementById(id),id==='atip'?60:170)})}
 
 /* --- abas: conteúdo novo entra suave --- */
 var KXTAB=null;
 document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest&&e.target.closest('.tab,.mkt3 button,.stabs button,[role=tab]');if(!t)return;
+  var t=e.target&&e.target.closest&&e.target.closest('.tab,.mkt3 button,.stabs button,[role=tab],.mkcat');if(!t)return;
   KXTAB=t.closest('.mbox,.panel,#modal')||null;var box=KXTAB;
   requestAnimationFrame(function(){requestAnimationFrame(function(){
     if(!box||!document.contains(box))return;
@@ -47,6 +47,7 @@ document.addEventListener('click',function(e){
     var tabs=c.querySelector('.tabs');var kids=tabs?[].slice.call(tabs.parentElement.children).filter(function(k){return k!==tabs&&!k.contains(tabs)}):[c];
     kids.slice(0,6).forEach(function(k,i){kxAnim(k,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:220,delay:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
     if(document.contains(t))kxClass(t,'kx-sel',360);
+    kxStagger(c);
   })});
 },false);
 
@@ -61,7 +62,7 @@ function kxCount(el,to,fmt){if(!el)return;fmt=fmt||function(v){return NF(v)};var
   var t0=performance.now(),dur=Math.min(800,240+Math.abs(to-from)*.4);el.__kxv=to;cancelAnimationFrame(el.__kxr);
   (function st(t){var k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)el.__kxr=requestAnimationFrame(st);else el.textContent=fmt(to)})(t0)}
 
-function kxInit(){kxBody();kxHookAll();kxWatch('lvlbadge','kx-glow');kxWatch('fertn');kxWatch('pcoins','kx-bump')}
+function kxInit(){kxBody();kxHookAll();kxBadges();kxWatch('lvlbadge','kx-glow');kxWatch('fertn');kxWatch('pcoins','kx-bump')}
 try{kxInit()}catch(e){console.error('animações',e)}
 setTimeout(function(){try{kxHookAll();kxBody()}catch(e){}},1500);
 
@@ -83,4 +84,30 @@ function kxLevelFlash(x,y){
   r.animate([{transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(40deg)',opacity:.9,offset:.25},{transform:'translate(-50%,-50%) scale(1.15) rotate(120deg)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=function(){r.remove()};
   kxRing(x,y,'#ffd93b',150);
   setTimeout(function(){kxClass(document.getElementById('lvlbadge'),'kx-glow',650);kxClass(document.getElementById('xpring'),'kx-bump',420)},350);
+}
+
+/* ===== Etapa 3: acabamento =====
+   kxStagger: ao abrir uma janela ou trocar de aba, os itens da lista principal (missões, conquistas, mercado,
+   enciclopédia, galpão...) entram em cascata. Acha sozinho o grupo de itens repetidos; só anima os 16 primeiros visíveis. */
+function kxStagger(root){
+  if(!root||!kxOn()||!root.querySelectorAll)return;
+  var best=null,bn=0;
+  root.querySelectorAll('*').forEach(function(e){
+    if(e.children.length<4)return;var g={},k,i;
+    for(i=0;i<e.children.length;i++){var ch=e.children[i],c=typeof ch.className==='string'?ch.className.split(' ')[0]:'';if(c&&c!=='tab'&&c!=='mkcat'&&c!=='pgn')g[c]=(g[c]||0)+1}
+    for(k in g)if(g[k]>bn&&g[k]>=4){bn=g[k];best=e}
+  });
+  if(!best)return;var n=0;
+  for(var i=0;i<best.children.length&&n<16;i++){var it=best.children[i];if(!it.offsetParent&&getComputedStyle(it).position!=='fixed')continue;
+    kxAnim(it,[{opacity:0,translate:'0 10px',scale:'.96'},{opacity:1,translate:'0 0',scale:'1'}],{duration:260,delay:40+n*24,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});n++}
+}
+/* selos vermelhos dos botões (missões, conquistas...): pulso quando o número sobe ou o selo aparece */
+function kxBadges(){
+  ['topr','dock'].forEach(function(id){var r=document.getElementById(id);if(!r||r.__kxb)return;r.__kxb=1;var last=new WeakMap();
+    function val(e){return e.hidden?0:(parseInt(String(e.textContent).replace(/\D/g,''),10)||(e.textContent?1:0))}
+    r.querySelectorAll('em').forEach(function(e){last.set(e,val(e))});
+    new MutationObserver(function(ms){var seen=[];ms.forEach(function(m){var e=m.target.nodeType===3?m.target.parentNode:m.target;if(e&&e.tagName!=='EM')e=e.closest&&e.closest('em');if(e&&e.tagName==='EM'&&seen.indexOf(e)<0)seen.push(e)});
+      seen.forEach(function(e){var v=val(e),o=last.has(e)?last.get(e):0;last.set(e,v);if(v>o)kxClass(e,'kx-badge',520)})})
+      .observe(r,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  });
 }
