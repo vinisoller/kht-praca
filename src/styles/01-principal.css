@@ -2023,3 +2023,4 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 @keyframes pendp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .anh{margin:10px 0 2px;font-size:15px}
 #mkroot .mkt3 .tab{font-size:13px}
+#mkroot .mktr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mkroot .mktr .mkc{padding:3px 10px;min-height:0}
