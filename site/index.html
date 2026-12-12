@@ -2286,6 +2286,11 @@ body.kx-off .kx-badge{animation:none!important}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 body.kx-off .kx-in,body.kx-off .kx-in .mbox,body.kx-off .kx-bump,body.kx-off .kx-sel,body.kx-off .kx-glow{animation:none!important}
+
+/* selo do Galpão: animais esperando lugar (filhotes do Centro de Cruzamento e animais comprados) */
+#galbtn{position:relative}
+#galbtn em.gpe{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px;z-index:2}
+#galbtn em.gpe[hidden]{display:none}
 </style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
@@ -3967,15 +3972,18 @@ var BFX=(function(){
     var D=BFXD[key];if(!D)return null;
     var g=[],fn=[];
     function add(c,n,l,f){var o={c:c,n:n,l:l||0,a:new Float32Array(n*7)};g.push(o);fn.push(f(o.a));return o}
-    if(D.ch)add(0xe9ecf0,D.ch.length*5,0,function(a){return function(t,act,wd,cs,sn){
-      var NP=5,P=3.7,e=.72+.28*act,nv=act>.5?5:2;
+    /* fumaça das chaminés no estilo da Peixaria: blocos translúcidos que nascem pequenos na boca da chaminé,
+       crescem, giram, são levados pelo vento e somem aos poucos (opacidade por partícula em o.op) */
+    if(D.ch){var och=add(0xeef1f5,D.ch.length*5,0,function(a){return function(t,act,wd,cs,sn){
+      var NP=5,P=4,e=.8+.2*act,nv=act>.5?5:3,op=och.op;
       D.ch.forEach(function(c,ci){for(var i=0;i<NP;i++){
         var u=fr(t/P+i/NP+ci*.37),k=ci*NP+i;
-        if(i>=nv){sz(a,k,0,0,0,0,0,0,0);continue}
-        var s=(.08+.1*u)*e*(1-ss((u-.62)/.38)),w=(.04+.3*u*u)*wd,wob=.05*Math.sin(6.283*(t*.35+i*.21+u*1.2)),
+        if(i>=nv){sz(a,k,0,0,0,0,0,0,0);op[k]=0;continue}
+        var s=(.09+.26*u)*e,w=(.03+.38*u*u)*wd,wob=.03*Math.sin(u*9+ci+i),
             dx=w*.7071+wob*.7071,dz=-w*.7071-wob*.7071;
-        sz(a,k,c[0]+dx*cs-dz*sn,c[1]+.02+.95*u*(.7+.3*act),c[2]+dx*sn+dz*cs,s,s,s,i*1.7+u*2.2+ci)
-      }})}});
+        sz(a,k,c[0]+dx*cs-dz*sn,c[1]+.02+1.0*u*(.7+.3*act),c[2]+dx*sn+dz*cs,s,s,s,.6+u*1.6+i*1.7+ci);
+        op[k]=.6*(1-u)*Math.min(1,u*7)*(.75+.25*act)
+      }})}});och.op=new Float32Array(D.ch.length*5);och.sm=1}
     if(D.ft)add(0xfffbe8,3,0,function(a){return function(t,act,wd,cs,sn){
       var r=D.ft,P=6.5;
       for(var j=0;j<3;j++){
@@ -4099,6 +4107,7 @@ function bfxAttach(g,k){
   if(X.wl&&X.wl.length)WINB.push({g:g,w:X.wl});
   var ims=[],pg=null,sp=null,fz=false;
   s.g.forEach(function(G){
+    if(G.sm){var ps=[];for(var q0=0;q0<G.n;q0++){var pm=new THREE.Mesh(DNG.box,new THREE.MeshBasicMaterial({color:G.c,transparent:true,opacity:0,depthWrite:false}));pm.renderOrder=4;pm.visible=false;g.add(pm);ps.push(pm)}ims.push({sm:ps});return}
     var im=new THREE.InstancedMesh(DNG.box,G.l?new THREE.MeshBasicMaterial({color:G.c}):new THREE.MeshLambertMaterial({color:G.c}),G.n);
     im.frustumCulled=false;im.visible=false;g.add(im);ims.push(im);
   });
@@ -4114,6 +4123,7 @@ function bfxAttach(g,k){
     s.step(t,act,.7+.4*WIND.uA.value,g.rotation.y);
     for(i=0;i<ims.length;i++){
       a=s.g[i].a;im=ims[i];
+      if(im.sm){var lm=.62+.38*(typeof LUM==='number'?Math.min(1,LUM):1);for(j=0;j<im.sm.length;j++){var pm2=im.sm[j],o2=s.g[i].op[j];q=j*7;if(!(o2>.01)||!(a[q+3]>0)){pm2.visible=false;continue}pm2.visible=true;pm2.position.set(a[q],a[q+1],a[q+2]);pm2.rotation.set(0,a[q+6],.3*(a[q+6]%1));pm2.scale.set(a[q+3],a[q+4],a[q+5]);pm2.material.opacity=o2;pm2.material.color.setHex(s.g[i].c).multiplyScalar(lm)}continue}
       for(j=0;j<s.g[i].n;j++){q=j*7;DNO.position.set(a[q],a[q+1],a[q+2]);DNO.rotation.y=a[q+6];DNO.scale.set(a[q+3],a[q+4],a[q+5]);DNO.updateMatrix();im.setMatrixAt(j,DNO.matrix)}
       im.instanceMatrix.needsUpdate=true;im.visible=true;
     }
@@ -10566,7 +10576,7 @@ function galpaoDialog(d,tab,keep){
   function have(ks){return ks.filter(function(k){return inv[k]>0})}
   var vis={a:have(ckeys.concat(akeys,pkeys)),p:have(ckeys),n:have(akeys),r:have(pkeys)};
   var side='';
-  GCD.forEach(function(c){var n=c[0]==='i'?S.stor.length:vis[c[0]].length;side+='<button class="tab'+(GTAB===c[0]?' on':'')+'" data-gt="'+c[0]+'"><span>'+c[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
+  var PND=S.pend||[];GCD.forEach(function(c){var n=c[0]==='i'?S.stor.length+PND.length:vis[c[0]].length;side+='<button class="tab'+(GTAB===c[0]?' on':'')+'" data-gt="'+c[0]+'"><span>'+c[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
   var h='<div class="wsd gsd"><div class="pfh">📦 '+DECO.galpao.n+' <small style="font-weight:400">· '+tot+' itens no estoque</small></div><div class="ilay"><div class="ifl cq">'+side+'</div><div class="ipn">';
   var cnt={},ord=[];
   if(GTAB!=='i'){
@@ -10587,8 +10597,15 @@ function galpaoDialog(d,tab,keep){
     else h+=grid(list);
   }else{
     S.stor.forEach(function(it){var k=it.id+'|'+(it.lv||1);if(!cnt[k]){cnt[k]={it:it,n:0};ord.push(k)}cnt[k].n++});
-    if(!ord.length)h+='<div class="gemp">Nenhum item guardado. Toque numa casa, decoração ou construção vazia no mapa e use "Guardar".</div>';
-    else{
+    /* filhotes do Centro de Cruzamento e animais comprados esperando lugar na fazenda */
+    if(PND.length){
+      h+='<div class="gsum"><span>🐣 Animais esperando lugar: <b>'+PND.length+'</b></span></div><div class="wrg">';
+      PND.forEach(function(p,i){var A=ANIMALS[p.id];if(!A)return;var bb=p.ad&&p.ad>Date.now();
+        h+='<div class="sc wrc gpa"><div class="wri">'+pvimg(p.id,A.e,40)+'</div><b>'+esc(A.n)+'</b><small>'+(typeof anSexBadge==='function'?anSexBadge(p):'')+' '+(typeof anTierChip==='function'?anTierChip(p.tr):'')+'</small><small>'+(bb?'🍼 Filhote':'Adulto')+'</small><button class="act" data-pa="'+i+'">Colocar</button></div>'});
+      h+='</div>';
+    }
+    if(!ord.length&&!PND.length)h+='<div class="gemp">Nenhum item guardado. Toque numa casa, decoração ou construção vazia no mapa e use "Guardar".</div>';
+    else if(ord.length){
       h+='<div class="gsum"><span>Itens guardados: <b>'+S.stor.length+'</b></span></div><div class="wrg">';
       ord.forEach(function(k,i){
         var c=cnt[k],o=DECO[c.it.id];
@@ -10600,6 +10617,7 @@ function galpaoDialog(d,tab,keep){
   h+='</div></div></div>';
   showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
   document.querySelectorAll('#mb .ifl .tab[data-gt]').forEach(function(b){b.onclick=function(){galpaoDialog(d,b.getAttribute('data-gt'))}});
+  document.querySelectorAll('#mb [data-pa]').forEach(function(b){b.onclick=function(){if(typeof pendPlace==='function')pendPlace(PND[+b.getAttribute('data-pa')])}});
   document.querySelectorAll('#mb .slot').forEach(function(b){b.onclick=function(){GSEL=b.getAttribute('data-s');galpaoDialog(d,null,true)}});
   function sold(g,k){if(!g)return;sfx('gold');buzz([12,25,12]);var r=document.getElementById('mb').getBoundingClientRect();floatText('+'+g+' 🪙',r.left+r.width/2,r.top+60,'#ffd93b');coinsFly(r.left+r.width/2,r.top+70,Math.min(8,2+Math.floor(Math.log10(g+1)*1.8)))}
   document.querySelectorAll('#mb button[data-fert]').forEach(function(b){b.onclick=function(){startFert(GSEL.slice(2))}});
@@ -16167,14 +16185,14 @@ function brdStart(d,M,F){
 }
 function brdClaim(b,d){
   if(SV.bz['brd'+b.id])return;SV.bz['brd'+b.id]=1;
-  SV.act('fm_breed_claim',{p_id:b.id},function(j){SV.bz['brd'+b.id]=0;if(j.res)birthDialog(j.res,d)},function(){SV.bz['brd'+b.id]=0});
+  SV.act('fm_breed_claim',{p_id:b.id},function(j){SV.bz['brd'+b.id]=0;if(j.res){try{if(j.res.pend&&hasGalpao()){var o=fp(d),sc=w2s(d.x+o.w/2,1.2,d.y+o.h/2);itemFly(pvimg(j.res.id,ANIMALS[j.res.id].e,30),sc.x,sc.y)}}catch(e){}birthDialog(j.res,d)}},function(){SV.bz['brd'+b.id]=0});
 }
 function birthDialog(r,d){
   var A=ANIMALS[r.id],evo=!!r.evo,tr=r.tr||1,m=brdMult(tr),g=brdCfg().grow[tr-1];
   try{sfx('a:'+r.id)}catch(e){}
   var html=ic2({ic:pvimg(r.id,A.e,56),name:evo?'Nasceu! A genética evoluiu ✨':'Nasceu um filhote!',tags:[A.n,'🍼 Bebê'],cols:3,
     tiles:[{e:evo?'⭐':'🧬',l:'Tier',v:'T'+tr+(evo?' (subiu!)':' (igual aos pais)'),k:evo?'up':''},{e:r.sx==='m'?'♂':'♀',l:'Sexo',v:r.sx==='m'?'Macho':'Fêmea'},{e:A.prod,l:'Quando adulto',v:m+' '+anPl(m,A.pn)+' a cada '+fmtDur(A.time)}],
-    extra:brdCard('O filhote '+(r.pend?'está esperando um lugar livre: toque em 🐣 na tela para colocá-lo na fazenda.':'foi para a fazenda, perto do Centro,')+' e cresce em <b>'+fmtDur(g)+'</b>. Os pais já estão livres de novo.')});
+    extra:brdCard('O filhote '+(r.pend?(hasGalpao()?'foi para o <b>Galpão</b>: abra o Galpão, aba Itens, e toque em Colocar para escolher o lugar dele na fazenda.':'está esperando um lugar livre: toque em 🐣 na tela para colocá-lo na fazenda.'):'foi para a fazenda, perto do Centro,')+' Ele cresce em <b>'+fmtDur(g)+'</b>. Os pais já estão livres de novo.')});
   var B=[{t:'👍 Legal!',f:function(){document.getElementById('modal').hidden=true}}];
   if(d)B.push({t:'💞 Cruzar de novo',f:function(){var nd=SV.fd('centro',d.x,d.y);if(nd)pickPair(nd)}});
   showInfo(html,B);
@@ -16183,10 +16201,14 @@ function birthDialog(r,d){
 /* ---------- filhotes e animais comprados esperando lugar no mapa ---------- */
 function pendBtn(){
   var n=(S.pend||[]).length,b=document.getElementById('pendbtn');
+  /* com Galpão, os animais esperando lugar ficam guardados nele (aba Itens) e o selo vai para o botão do Galpão */
+  try{var gb=document.getElementById('galbtn');if(gb){var ge=gb.querySelector('em.gpe');if(!ge){ge=document.createElement('em');ge.className='gpe';gb.appendChild(ge)}var gg=hasGalpao()&&n>0;ge.hidden=!gg;ge.textContent=gg?n:''}}catch(e){}
+  if(n&&hasGalpao()){if(b)b.hidden=true;return}
   if(!n){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('button');b.id='pendbtn';b.type='button';b.title='Animais esperando lugar na fazenda';b.onclick=function(e){e.stopPropagation();pendDialog()};document.body.appendChild(b)}
   b.hidden=false;b.innerHTML='<span>🐣</span><em>'+n+'</em>';
 }
+function pendPlace(p){if(!p||!ANIMALS[p.id])return;document.getElementById('modal').hidden=true;setMode({type:'animal',id:p.id,pend:p.u});say('Toque num quadrado livre para colocar '+ANIMALS[p.id].n+'.')}
 function pendDialog(){
   var L=S.pend||[];if(!L.length)return;
   var rows=L.map(function(p,i){var A=ANIMALS[p.id];if(!A)return '';return '<div class="ic2a"><span class="ai">'+pvimg(p.id,A.e,30)+'</span><b>'+A.n+' '+anSexBadge(p)+' '+anTierChip(p.tr)+(p.ad&&p.ad>Date.now()?' 🍼':'')+'</b><button data-pl="'+i+'">Colocar</button></div>'}).join('');

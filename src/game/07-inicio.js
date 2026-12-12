@@ -124,15 +124,18 @@ var BFX=(function(){
     var D=BFXD[key];if(!D)return null;
     var g=[],fn=[];
     function add(c,n,l,f){var o={c:c,n:n,l:l||0,a:new Float32Array(n*7)};g.push(o);fn.push(f(o.a));return o}
-    if(D.ch)add(0xe9ecf0,D.ch.length*5,0,function(a){return function(t,act,wd,cs,sn){
-      var NP=5,P=3.7,e=.72+.28*act,nv=act>.5?5:2;
+    /* fumaça das chaminés no estilo da Peixaria: blocos translúcidos que nascem pequenos na boca da chaminé,
+       crescem, giram, são levados pelo vento e somem aos poucos (opacidade por partícula em o.op) */
+    if(D.ch){var och=add(0xeef1f5,D.ch.length*5,0,function(a){return function(t,act,wd,cs,sn){
+      var NP=5,P=4,e=.8+.2*act,nv=act>.5?5:3,op=och.op;
       D.ch.forEach(function(c,ci){for(var i=0;i<NP;i++){
         var u=fr(t/P+i/NP+ci*.37),k=ci*NP+i;
-        if(i>=nv){sz(a,k,0,0,0,0,0,0,0);continue}
-        var s=(.08+.1*u)*e*(1-ss((u-.62)/.38)),w=(.04+.3*u*u)*wd,wob=.05*Math.sin(6.283*(t*.35+i*.21+u*1.2)),
+        if(i>=nv){sz(a,k,0,0,0,0,0,0,0);op[k]=0;continue}
+        var s=(.09+.26*u)*e,w=(.03+.38*u*u)*wd,wob=.03*Math.sin(u*9+ci+i),
             dx=w*.7071+wob*.7071,dz=-w*.7071-wob*.7071;
-        sz(a,k,c[0]+dx*cs-dz*sn,c[1]+.02+.95*u*(.7+.3*act),c[2]+dx*sn+dz*cs,s,s,s,i*1.7+u*2.2+ci)
-      }})}});
+        sz(a,k,c[0]+dx*cs-dz*sn,c[1]+.02+1.0*u*(.7+.3*act),c[2]+dx*sn+dz*cs,s,s,s,.6+u*1.6+i*1.7+ci);
+        op[k]=.6*(1-u)*Math.min(1,u*7)*(.75+.25*act)
+      }})}});och.op=new Float32Array(D.ch.length*5);och.sm=1}
     if(D.ft)add(0xfffbe8,3,0,function(a){return function(t,act,wd,cs,sn){
       var r=D.ft,P=6.5;
       for(var j=0;j<3;j++){
@@ -256,6 +259,7 @@ function bfxAttach(g,k){
   if(X.wl&&X.wl.length)WINB.push({g:g,w:X.wl});
   var ims=[],pg=null,sp=null,fz=false;
   s.g.forEach(function(G){
+    if(G.sm){var ps=[];for(var q0=0;q0<G.n;q0++){var pm=new THREE.Mesh(DNG.box,new THREE.MeshBasicMaterial({color:G.c,transparent:true,opacity:0,depthWrite:false}));pm.renderOrder=4;pm.visible=false;g.add(pm);ps.push(pm)}ims.push({sm:ps});return}
     var im=new THREE.InstancedMesh(DNG.box,G.l?new THREE.MeshBasicMaterial({color:G.c}):new THREE.MeshLambertMaterial({color:G.c}),G.n);
     im.frustumCulled=false;im.visible=false;g.add(im);ims.push(im);
   });
@@ -271,6 +275,7 @@ function bfxAttach(g,k){
     s.step(t,act,.7+.4*WIND.uA.value,g.rotation.y);
     for(i=0;i<ims.length;i++){
       a=s.g[i].a;im=ims[i];
+      if(im.sm){var lm=.62+.38*(typeof LUM==='number'?Math.min(1,LUM):1);for(j=0;j<im.sm.length;j++){var pm2=im.sm[j],o2=s.g[i].op[j];q=j*7;if(!(o2>.01)||!(a[q+3]>0)){pm2.visible=false;continue}pm2.visible=true;pm2.position.set(a[q],a[q+1],a[q+2]);pm2.rotation.set(0,a[q+6],.3*(a[q+6]%1));pm2.scale.set(a[q+3],a[q+4],a[q+5]);pm2.material.opacity=o2;pm2.material.color.setHex(s.g[i].c).multiplyScalar(lm)}continue}
       for(j=0;j<s.g[i].n;j++){q=j*7;DNO.position.set(a[q],a[q+1],a[q+2]);DNO.rotation.y=a[q+6];DNO.scale.set(a[q+3],a[q+4],a[q+5]);DNO.updateMatrix();im.setMatrixAt(j,DNO.matrix)}
       im.instanceMatrix.needsUpdate=true;im.visible=true;
     }

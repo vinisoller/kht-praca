@@ -264,7 +264,7 @@ function galpaoDialog(d,tab,keep){
   function have(ks){return ks.filter(function(k){return inv[k]>0})}
   var vis={a:have(ckeys.concat(akeys,pkeys)),p:have(ckeys),n:have(akeys),r:have(pkeys)};
   var side='';
-  GCD.forEach(function(c){var n=c[0]==='i'?S.stor.length:vis[c[0]].length;side+='<button class="tab'+(GTAB===c[0]?' on':'')+'" data-gt="'+c[0]+'"><span>'+c[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
+  var PND=S.pend||[];GCD.forEach(function(c){var n=c[0]==='i'?S.stor.length+PND.length:vis[c[0]].length;side+='<button class="tab'+(GTAB===c[0]?' on':'')+'" data-gt="'+c[0]+'"><span>'+c[1]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>'});
   var h='<div class="wsd gsd"><div class="pfh">📦 '+DECO.galpao.n+' <small style="font-weight:400">· '+tot+' itens no estoque</small></div><div class="ilay"><div class="ifl cq">'+side+'</div><div class="ipn">';
   var cnt={},ord=[];
   if(GTAB!=='i'){
@@ -285,8 +285,15 @@ function galpaoDialog(d,tab,keep){
     else h+=grid(list);
   }else{
     S.stor.forEach(function(it){var k=it.id+'|'+(it.lv||1);if(!cnt[k]){cnt[k]={it:it,n:0};ord.push(k)}cnt[k].n++});
-    if(!ord.length)h+='<div class="gemp">Nenhum item guardado. Toque numa casa, decoração ou construção vazia no mapa e use "Guardar".</div>';
-    else{
+    /* filhotes do Centro de Cruzamento e animais comprados esperando lugar na fazenda */
+    if(PND.length){
+      h+='<div class="gsum"><span>🐣 Animais esperando lugar: <b>'+PND.length+'</b></span></div><div class="wrg">';
+      PND.forEach(function(p,i){var A=ANIMALS[p.id];if(!A)return;var bb=p.ad&&p.ad>Date.now();
+        h+='<div class="sc wrc gpa"><div class="wri">'+pvimg(p.id,A.e,40)+'</div><b>'+esc(A.n)+'</b><small>'+(typeof anSexBadge==='function'?anSexBadge(p):'')+' '+(typeof anTierChip==='function'?anTierChip(p.tr):'')+'</small><small>'+(bb?'🍼 Filhote':'Adulto')+'</small><button class="act" data-pa="'+i+'">Colocar</button></div>'});
+      h+='</div>';
+    }
+    if(!ord.length&&!PND.length)h+='<div class="gemp">Nenhum item guardado. Toque numa casa, decoração ou construção vazia no mapa e use "Guardar".</div>';
+    else if(ord.length){
       h+='<div class="gsum"><span>Itens guardados: <b>'+S.stor.length+'</b></span></div><div class="wrg">';
       ord.forEach(function(k,i){
         var c=cnt[k],o=DECO[c.it.id];
@@ -298,6 +305,7 @@ function galpaoDialog(d,tab,keep){
   h+='</div></div></div>';
   showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');mb=document.getElementById('mb');if(sc)mb.scrollTop=sc;
   document.querySelectorAll('#mb .ifl .tab[data-gt]').forEach(function(b){b.onclick=function(){galpaoDialog(d,b.getAttribute('data-gt'))}});
+  document.querySelectorAll('#mb [data-pa]').forEach(function(b){b.onclick=function(){if(typeof pendPlace==='function')pendPlace(PND[+b.getAttribute('data-pa')])}});
   document.querySelectorAll('#mb .slot').forEach(function(b){b.onclick=function(){GSEL=b.getAttribute('data-s');galpaoDialog(d,null,true)}});
   function sold(g,k){if(!g)return;sfx('gold');buzz([12,25,12]);var r=document.getElementById('mb').getBoundingClientRect();floatText('+'+g+' 🪙',r.left+r.width/2,r.top+60,'#ffd93b');coinsFly(r.left+r.width/2,r.top+70,Math.min(8,2+Math.floor(Math.log10(g+1)*1.8)))}
   document.querySelectorAll('#mb button[data-fert]').forEach(function(b){b.onclick=function(){startFert(GSEL.slice(2))}});

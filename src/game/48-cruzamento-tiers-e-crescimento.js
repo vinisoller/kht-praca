@@ -248,14 +248,14 @@ function brdStart(d,M,F){
 }
 function brdClaim(b,d){
   if(SV.bz['brd'+b.id])return;SV.bz['brd'+b.id]=1;
-  SV.act('fm_breed_claim',{p_id:b.id},function(j){SV.bz['brd'+b.id]=0;if(j.res)birthDialog(j.res,d)},function(){SV.bz['brd'+b.id]=0});
+  SV.act('fm_breed_claim',{p_id:b.id},function(j){SV.bz['brd'+b.id]=0;if(j.res){try{if(j.res.pend&&hasGalpao()){var o=fp(d),sc=w2s(d.x+o.w/2,1.2,d.y+o.h/2);itemFly(pvimg(j.res.id,ANIMALS[j.res.id].e,30),sc.x,sc.y)}}catch(e){}birthDialog(j.res,d)}},function(){SV.bz['brd'+b.id]=0});
 }
 function birthDialog(r,d){
   var A=ANIMALS[r.id],evo=!!r.evo,tr=r.tr||1,m=brdMult(tr),g=brdCfg().grow[tr-1];
   try{sfx('a:'+r.id)}catch(e){}
   var html=ic2({ic:pvimg(r.id,A.e,56),name:evo?'Nasceu! A genética evoluiu ✨':'Nasceu um filhote!',tags:[A.n,'🍼 Bebê'],cols:3,
     tiles:[{e:evo?'⭐':'🧬',l:'Tier',v:'T'+tr+(evo?' (subiu!)':' (igual aos pais)'),k:evo?'up':''},{e:r.sx==='m'?'♂':'♀',l:'Sexo',v:r.sx==='m'?'Macho':'Fêmea'},{e:A.prod,l:'Quando adulto',v:m+' '+anPl(m,A.pn)+' a cada '+fmtDur(A.time)}],
-    extra:brdCard('O filhote '+(r.pend?'está esperando um lugar livre: toque em 🐣 na tela para colocá-lo na fazenda.':'foi para a fazenda, perto do Centro,')+' e cresce em <b>'+fmtDur(g)+'</b>. Os pais já estão livres de novo.')});
+    extra:brdCard('O filhote '+(r.pend?(hasGalpao()?'foi para o <b>Galpão</b>: abra o Galpão, aba Itens, e toque em Colocar para escolher o lugar dele na fazenda.':'está esperando um lugar livre: toque em 🐣 na tela para colocá-lo na fazenda.'):'foi para a fazenda, perto do Centro,')+' Ele cresce em <b>'+fmtDur(g)+'</b>. Os pais já estão livres de novo.')});
   var B=[{t:'👍 Legal!',f:function(){document.getElementById('modal').hidden=true}}];
   if(d)B.push({t:'💞 Cruzar de novo',f:function(){var nd=SV.fd('centro',d.x,d.y);if(nd)pickPair(nd)}});
   showInfo(html,B);
@@ -264,10 +264,14 @@ function birthDialog(r,d){
 /* ---------- filhotes e animais comprados esperando lugar no mapa ---------- */
 function pendBtn(){
   var n=(S.pend||[]).length,b=document.getElementById('pendbtn');
+  /* com Galpão, os animais esperando lugar ficam guardados nele (aba Itens) e o selo vai para o botão do Galpão */
+  try{var gb=document.getElementById('galbtn');if(gb){var ge=gb.querySelector('em.gpe');if(!ge){ge=document.createElement('em');ge.className='gpe';gb.appendChild(ge)}var gg=hasGalpao()&&n>0;ge.hidden=!gg;ge.textContent=gg?n:''}}catch(e){}
+  if(n&&hasGalpao()){if(b)b.hidden=true;return}
   if(!n){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('button');b.id='pendbtn';b.type='button';b.title='Animais esperando lugar na fazenda';b.onclick=function(e){e.stopPropagation();pendDialog()};document.body.appendChild(b)}
   b.hidden=false;b.innerHTML='<span>🐣</span><em>'+n+'</em>';
 }
+function pendPlace(p){if(!p||!ANIMALS[p.id])return;document.getElementById('modal').hidden=true;setMode({type:'animal',id:p.id,pend:p.u});say('Toque num quadrado livre para colocar '+ANIMALS[p.id].n+'.')}
 function pendDialog(){
   var L=S.pend||[];if(!L.length)return;
   var rows=L.map(function(p,i){var A=ANIMALS[p.id];if(!A)return '';return '<div class="ic2a"><span class="ai">'+pvimg(p.id,A.e,30)+'</span><b>'+A.n+' '+anSexBadge(p)+' '+anTierChip(p.tr)+(p.ad&&p.ad>Date.now()?' 🍼':'')+'</b><button data-pl="'+i+'">Colocar</button></div>'}).join('');
