@@ -56,7 +56,7 @@ function saCalc(el){
   if(el.id==='mb'&&el.closest('#modal.pn')){vo=false;ho=false}
   if(el.id==='mb'&&el.querySelector('.hb')){vo=false;ho=false}
   if(el.id==='mb'&&el.closest('#modal.nq,#modal.qcp')){vo=false;ho=false}
-  if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf'))){vo=false;ho=false}
+  if(el.id==='mb'&&(el.querySelector('.gpw')||el.querySelector('.enc2')||el.querySelector('.fpf')||el.querySelector('.pfv'))){vo=false;ho=false}
   return [vo,ho];
 }
 function saPlace(o,vo,ho){

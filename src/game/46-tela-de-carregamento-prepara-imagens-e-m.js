@@ -185,7 +185,7 @@ function pfView(o){
       achList().forEach(function(a){var q=achState(a);if(q.r>0)E.push({a:a,r:q.r,n:q.n})});
     }catch(e){}finally{S.pr=bk.pr;S.st=bk.st;S.ach=bk.ach}
     function c(i,l,v,pc){return '<div class="stc"><i>'+i+'</i><span>'+l+'</span><b>'+v+'</b>'+(pc!=null?'<div class="sbr"><s style="width:'+pc+'%"></s></div>':'')+'</div>'}
-    h+='<div class="pf2"><div class="p2av"><div class="p2pl">'+img+'</div><em>Nível '+lv+'</em></div><div class="p2in"><div class="p2n">'+esc(j.name||'Fazendeiro')+'</div><div class="p2c"><span>🏡 '+esc(j.fz||'—')+'</span></div><div class="p2x"><div class="p2b"><i style="width:'+xpp+'%"></i><span>'+NF(x)+' / '+NF(need(lv))+' XP</span></div></div></div></div>';
+    h+='<div class="pf2 pfv"><div class="p2av"><div class="p2pl">'+img+'</div><em>Nível '+lv+'</em></div><div class="p2in"><div class="p2n">'+esc(j.name||'Fazendeiro')+'</div><div class="p2c"><span>🏡 '+esc(j.fz||'—')+'</span></div><div class="p2x"><div class="p2b"><i style="width:'+xpp+'%"></i><span>'+NF(x)+' / '+NF(need(lv))+' XP</span></div></div></div></div>';
     h+='<div class="stg">'+c('⏱️','Tempo de jogo',fmtTime(st.time||0))+c('🌱','Plantações colhidas',NF(st.harv||0))+c('🥚','Produtos coletados',NF(st.prod||0))+c('🪙','Koins ganhos',NF(st.earned||0))+c('💸','Koins gastos',NF(st.spent||0))+c('🗺️','Expansões',(+j.exp||0)+' de '+MAXEXP,Math.min(100,(+j.exp||0)/MAXEXP*100))+'</div>';
     var fav=(Array.isArray(j.fav)?j.fav:[]).slice(0,5),fh='';
     fav.forEach(function(k){var e=E.filter(function(z){return z.a.k===k})[0];if(e){var t=e.r-1;fh+='<div class="fvs" style="cursor:default">'+badgeH(t,e.a.ic,52,false)+'<small>'+esc(e.a.names[t])+'</small></div>'}});
