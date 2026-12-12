@@ -223,15 +223,16 @@ function winUpdate(){
   if(key!==WINQ.key)WINQ.dirty=1;
   if(!WINQ.q.length&&(WINQ.dirty||!WINQ.key)){WINQ.key=key;WINQ.dirty=0;WINB.forEach(function(e){e.vis=e.vis||[];e.w.forEach(function(w,i){var c=winCells(w);if(!e.vis[i])e.vis[i]=new Array(c.nu*c.nv).fill(0);for(var iu=0;iu<c.nu;iu++)for(var iv=0;iv<c.nv;iv++)WINQ.q.push([e,i,iu,iv])})})}
   if(!WINQ.q.length)return;
-  var T=winTargets(),n=Math.min(140,WINQ.q.length);cam.getWorldDirection(_wd);WINR.far=200;
+  var T=winTargets(),n=Math.min(140,WINQ.q.length);cam.getWorldDirection(_wd);WINR.far=200;WINR.camera=cam;
   for(var k=0;k<n;k++){var it=WINQ.q.shift(),e=it[0],w=e.w[it[1]],c=winCells(w);if(!winInScene(e.g))continue;
     winPt(e,w,c,it[2],it[3],_wv);_wo.copy(_wv).addScaledVector(_wd,-60);WINR.set(_wo,_wd);
-    var h=WINR.intersectObjects(T,true).filter(function(x){var o=x.object;while(o){if(MILLBL.indexOf(o)>-1)return false;o=o.parent}return true}),vis=!h.length||h[0].distance>=60-.012;e.vis[it[1]][it[2]*c.nv+it[3]]=vis?1:0}
+    var h=[];try{h=WINR.intersectObjects(T,true)}catch(er){h=[]}
+    h=h.filter(function(x){if(x.object.isSprite||x.object.isPoints||x.object.isLine)return false;var o=x.object;while(o){if(MILLBL.indexOf(o)>-1)return false;o=o.parent}return true}),vis=!h.length||h[0].distance>=60-.012;e.vis[it[1]][it[2]*c.nv+it[3]]=vis?1:0}
 }
 function winDraw(cx,t,night,proj){
   if(night<.02||!WINB.length)return;
   WINB=WINB.filter(function(e){return winInScene(e.g)});
-  winUpdate();
+  try{winUpdate()}catch(er){WINQ.q=[]}
   cam.getWorldDirection(_wd);cx.globalCompositeOperation='lighter';
   var gl=typeof lampGlow==='function'?lampGlow():null;
   WINB.forEach(function(e){if(!e.vis)return;
