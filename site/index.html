@@ -2190,6 +2190,64 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 .sc .chs span .cv{display:inline-flex;align-items:center;gap:2px;font-weight:800;white-space:nowrap}
 .ic2i:has(img.bvi){background:none!important;box-shadow:none!important;border-radius:0}
 .ic2i img.bvi{width:76px!important;height:76px!important;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+</style><style id="kxcss">/* ===== Padrão de animações (game feel) =====
+   Tempos: rápido 120ms (toques), médio 220ms (trocas), lento 360ms (entradas).
+   Curvas: saída suave (desacelera), "back" (passa um pouquinho e volta) para entradas, entrada rápida para saídas.
+   Usa as propriedades scale/translate (não "transform") para somar com o posicionamento que cada elemento já tem. */
+:root{--kx-f:.12s;--kx-m:.22s;--kx-s:.34s;--kx-x:.16s;
+  --kx-out:cubic-bezier(.22,1,.36,1);--kx-back:cubic-bezier(.34,1.45,.64,1);--kx-in:cubic-bezier(.45,0,.9,.5)}
+
+/* --- botões, abas e itens clicáveis: aperto com retorno --- */
+button,.tab,.act,.buy,.sc,.mkc,.icard{transition:scale var(--kx-f) var(--kx-out),translate var(--kx-m) var(--kx-out),filter var(--kx-f) var(--kx-out),box-shadow var(--kx-m) var(--kx-out),background-color var(--kx-m),border-color var(--kx-m),opacity var(--kx-m)}
+button:active:not(:disabled),.tab:active,.sc:active{scale:.94}
+.sc:active{scale:.97}
+@media (hover:hover){
+  button:hover:not(:disabled):not(.kx-nohov){filter:brightness(1.07)}
+  #shop .sc:hover,#menu .sc:hover,.mkc:hover,.icard:hover{translate:0 -3px;filter:brightness(1.03)}
+}
+/* item escolhido dá um "pulinho" */
+@keyframes kxSel{0%{scale:1}40%{scale:1.06}100%{scale:1}}
+.kx-sel{animation:kxSel var(--kx-s) var(--kx-back)}
+
+/* --- janelas e painéis: entram com escala+opacidade, saem rápido --- */
+@keyframes kxFadeIn{from{opacity:0}}
+@keyframes kxFadeOut{to{opacity:0}}
+@keyframes kxPopIn{from{opacity:0;scale:.9;translate:0 12px}}
+@keyframes kxPopOut{to{opacity:0;scale:.95;translate:0 8px}}
+@keyframes kxSlideIn{from{opacity:0;translate:0 16px}}
+#modal.kx-in{animation:kxFadeIn var(--kx-m) var(--kx-out)}
+#modal.kx-in .mbox{animation:kxPopIn var(--kx-s) var(--kx-back)}
+#modal.kx-out{animation:kxFadeOut var(--kx-x) var(--kx-in) forwards;pointer-events:none}
+#modal.kx-out .mbox{animation:kxPopOut var(--kx-x) var(--kx-in) forwards}
+.panel.kx-in{animation:kxPopIn var(--kx-s) var(--kx-back)}
+.panel.kx-out{animation:kxPopOut var(--kx-x) var(--kx-in) forwards;pointer-events:none}
+#qm.kx-in,#fertpop.kx-in{animation:kxPopIn var(--kx-m) var(--kx-back)}
+#qm.kx-out,#fertpop.kx-out{animation:kxPopOut .12s var(--kx-in) forwards;pointer-events:none}
+#atip.kx-in{animation:kxFadeIn .14s var(--kx-out)}
+#banner.kx-in{animation:kxSlideIn var(--kx-m) var(--kx-out)}
+#banner.kx-out{animation:kxFadeOut .14s var(--kx-in) forwards}
+
+/* troca de aba / de página: conteúdo novo sobe de leve */
+@keyframes kxTab{from{opacity:0;translate:0 6px}}
+
+/* --- avisos (toast): saída suave em vez de sumir --- */
+#msg{transition:opacity .26s var(--kx-out),translate .26s var(--kx-out)}
+#msg:not(.show){translate:0 -10px}
+
+/* --- barras de progresso enchem animadas --- */
+#xpf,.pgb>i,.pgb i,.brdb>i,.brdb i,.hpvb i,.bar>i,.rgp i,.xpb>i,.prog>i,.pbar>i{transition:width .45s var(--kx-out)}
+
+/* --- números e selos que mudam dão um pulso --- */
+@keyframes kxBump{0%{scale:1}35%{scale:1.22}100%{scale:1}}
+.kx-bump{animation:kxBump .38s var(--kx-back)}
+@keyframes kxGlow{0%{filter:brightness(1)}30%{filter:brightness(1.35) drop-shadow(0 0 6px #ffe27a)}100%{filter:brightness(1)}}
+.kx-glow{animation:kxGlow .6s var(--kx-out)}
+
+/* --- movimento reduzido: respeita o sistema e a opção "Efeitos" do jogo --- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body.kx-off .kx-in,body.kx-off .kx-in .mbox,body.kx-off .kx-bump,body.kx-off .kx-sel,body.kx-off .kx-glow{animation:none!important}
 </style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
@@ -6166,7 +6224,7 @@ scene.add(player);
 function NF(n){n=Math.round(Number(n)||0);var neg=n<0;return (neg?'−':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function hud(){
   if(typeof dockGroups==='function')dockGroups();
-  var lv=level();var pkEl=document.getElementById('pcoins');if(pkEl)pkEl.textContent=NF(S.pk||0);
+  var lv=level();var pkEl=document.getElementById('pcoins');if(pkEl){if(typeof kxCount==='function')kxCount(pkEl,S.pk||0);else pkEl.textContent=NF(S.pk||0)}
   coinRoll(S.coins);xpPulse();
   document.getElementById('lvl').textContent=S.fn||'Fazendeiro';
   document.getElementById('fm').textContent='Nível '+lv.l+(S.fz?' · '+S.fz:'');
@@ -16346,6 +16404,66 @@ BPRV.lagop=[154,112,"data:image/webp;base64,UklGRuQgAABXRUJQVlA4WAoAAAAQAAAAmQAA
 
 /* se o jogo montou as construções antes deste módulo, refaz para o lago novo aparecer sem precisar mover */
 try{if(typeof DG!=='undefined'&&DG.length&&S&&S.deco&&S.deco.some(function(d){return d.id==='lagop'}))rebuildDeco()}catch(e){}
+
+/* ===== Game feel: animações de interface num lugar só =====
+   - Janelas e painéis: o jogo abre/fecha mexendo em ".hidden"; aqui essa propriedade é interceptada nos elementos
+     principais para tocar a entrada e a saída sem mudar nenhum lugar que abre ou fecha janela.
+   - Abas: ao trocar, o conteúdo novo entra com fade+subida curta.
+   - Contadores e selos: pulso quando o número muda.
+   - Respeita "movimento reduzido" do sistema e a opção Efeitos do jogo. */
+var KX={rm:false};
+try{KX.mq=window.matchMedia('(prefers-reduced-motion: reduce)');KX.rm=KX.mq.matches;KX.mq.addEventListener&&KX.mq.addEventListener('change',function(e){KX.rm=e.matches;kxBody()})}catch(e){}
+function kxOn(){if(typeof KX==='undefined'||!KX)return false;return !KX.rm&&(typeof cfg!=='function'||cfg('fx')!==false)}
+function kxBody(){document.body&&document.body.classList.toggle('kx-off',!kxOn())}
+function kxAnim(el,kf,o){if(!el||!kxOn()||!el.animate)return null;try{return el.animate(kf,o)}catch(e){return null}}
+/* classe que toca uma animação CSS uma vez (reinicia se já estiver tocando) */
+function kxClass(el,c,ms){if(!el||!kxOn())return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['__kx'+c]);el['__kx'+c]=setTimeout(function(){el.classList.remove(c)},ms||450)}
+
+/* --- janelas: intercepta .hidden --- */
+var KXH=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');
+function kxHook(el,outMs){
+  if(!el||el.__kxh||!KXH)return;el.__kxh=1;var closing=0;outMs=outMs||170;
+  Object.defineProperty(el,'hidden',{configurable:true,
+    get:function(){return closing?true:KXH.get.call(el)},
+    set:function(v){v=!!v;var was=KXH.get.call(el);
+      if(!v){
+        if(closing){clearTimeout(closing);closing=0;el.classList.remove('kx-out');KXH.set.call(el,false);return}
+        KXH.set.call(el,false);if(was)kxClass(el,'kx-in',420);return}
+      if(was||closing)return;
+      if(!kxOn()){KXH.set.call(el,true);return}
+      el.classList.remove('kx-in');el.classList.add('kx-out');
+      closing=setTimeout(function(){closing=0;el.classList.remove('kx-out');KXH.set.call(el,true)},outMs)}});
+}
+function kxHookAll(){['modal','shop','menu','expp','msp','qm','fertpop','atip','banner'].forEach(function(id){kxHook(document.getElementById(id),id==='atip'?60:170)})}
+
+/* --- abas: conteúdo novo entra suave --- */
+var KXTAB=null;
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('.tab,.mkt3 button,.stabs button,[role=tab]');if(!t)return;
+  KXTAB=t.closest('.mbox,.panel,#modal')||null;var box=KXTAB;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(!box||!document.contains(box))return;
+    var c=box.querySelector('#mb')||box.querySelector('.shopbody,.sbody,.mkbody')||box;
+    var tabs=c.querySelector('.tabs');var kids=tabs?[].slice.call(tabs.parentElement.children).filter(function(k){return k!==tabs&&!k.contains(tabs)}):[c];
+    kids.slice(0,6).forEach(function(k,i){kxAnim(k,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:220,delay:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+    if(document.contains(t))kxClass(t,'kx-sel',360);
+  })});
+},false);
+
+/* --- itens escolhidos (cards, sementes, filtros) dão um pulinho --- */
+document.addEventListener('click',function(e){var c=e.target&&e.target.closest&&e.target.closest('.sc,.mkc,.icard,.chip,.fchip');if(c&&document.contains(c))kxClass(c,'kx-sel',360)},false);
+
+/* --- números e selos do topo: pulso ao mudar --- */
+function kxWatch(id,cls,dir){var el=document.getElementById(id);if(!el||el.__kxw)return;el.__kxw=1;var last=el.textContent;
+  new MutationObserver(function(){var v=el.textContent;if(v===last)return;var up=parseFloat(String(v).replace(/\D/g,''))>parseFloat(String(last).replace(/\D/g,''));last=v;
+    if(dir&&!up)return;kxClass(el.closest('.kxw')||el,cls||'kx-bump',600)}).observe(el,{childList:true,characterData:true,subtree:true})}
+function kxCount(el,to,fmt){if(!el)return;fmt=fmt||function(v){return NF(v)};var from=el.__kxv;if(from==null||!kxOn()){el.__kxv=to;el.textContent=fmt(to);return}if(from===to)return;
+  var t0=performance.now(),dur=Math.min(800,240+Math.abs(to-from)*.4);el.__kxv=to;cancelAnimationFrame(el.__kxr);
+  (function st(t){var k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)el.__kxr=requestAnimationFrame(st);else el.textContent=fmt(to)})(t0)}
+
+function kxInit(){kxBody();kxHookAll();kxWatch('lvlbadge','kx-glow');kxWatch('fertn');kxWatch('pcoins','kx-bump')}
+try{kxInit()}catch(e){console.error('animações',e)}
+setTimeout(function(){try{kxHookAll();kxBody()}catch(e){}},1500);
 </script>
 <script>/* v269: icones padronizados (voxel) */
 (function(){try{

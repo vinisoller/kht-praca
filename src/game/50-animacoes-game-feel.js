@@ -1,0 +1,59 @@
+/* ===== Game feel: animações de interface num lugar só =====
+   - Janelas e painéis: o jogo abre/fecha mexendo em ".hidden"; aqui essa propriedade é interceptada nos elementos
+     principais para tocar a entrada e a saída sem mudar nenhum lugar que abre ou fecha janela.
+   - Abas: ao trocar, o conteúdo novo entra com fade+subida curta.
+   - Contadores e selos: pulso quando o número muda.
+   - Respeita "movimento reduzido" do sistema e a opção Efeitos do jogo. */
+var KX={rm:false};
+try{KX.mq=window.matchMedia('(prefers-reduced-motion: reduce)');KX.rm=KX.mq.matches;KX.mq.addEventListener&&KX.mq.addEventListener('change',function(e){KX.rm=e.matches;kxBody()})}catch(e){}
+function kxOn(){if(typeof KX==='undefined'||!KX)return false;return !KX.rm&&(typeof cfg!=='function'||cfg('fx')!==false)}
+function kxBody(){document.body&&document.body.classList.toggle('kx-off',!kxOn())}
+function kxAnim(el,kf,o){if(!el||!kxOn()||!el.animate)return null;try{return el.animate(kf,o)}catch(e){return null}}
+/* classe que toca uma animação CSS uma vez (reinicia se já estiver tocando) */
+function kxClass(el,c,ms){if(!el||!kxOn())return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['__kx'+c]);el['__kx'+c]=setTimeout(function(){el.classList.remove(c)},ms||450)}
+
+/* --- janelas: intercepta .hidden --- */
+var KXH=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');
+function kxHook(el,outMs){
+  if(!el||el.__kxh||!KXH)return;el.__kxh=1;var closing=0;outMs=outMs||170;
+  Object.defineProperty(el,'hidden',{configurable:true,
+    get:function(){return closing?true:KXH.get.call(el)},
+    set:function(v){v=!!v;var was=KXH.get.call(el);
+      if(!v){
+        if(closing){clearTimeout(closing);closing=0;el.classList.remove('kx-out');KXH.set.call(el,false);return}
+        KXH.set.call(el,false);if(was)kxClass(el,'kx-in',420);return}
+      if(was||closing)return;
+      if(!kxOn()){KXH.set.call(el,true);return}
+      el.classList.remove('kx-in');el.classList.add('kx-out');
+      closing=setTimeout(function(){closing=0;el.classList.remove('kx-out');KXH.set.call(el,true)},outMs)}});
+}
+function kxHookAll(){['modal','shop','menu','expp','msp','qm','fertpop','atip','banner'].forEach(function(id){kxHook(document.getElementById(id),id==='atip'?60:170)})}
+
+/* --- abas: conteúdo novo entra suave --- */
+var KXTAB=null;
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('.tab,.mkt3 button,.stabs button,[role=tab]');if(!t)return;
+  KXTAB=t.closest('.mbox,.panel,#modal')||null;var box=KXTAB;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(!box||!document.contains(box))return;
+    var c=box.querySelector('#mb')||box.querySelector('.shopbody,.sbody,.mkbody')||box;
+    var tabs=c.querySelector('.tabs');var kids=tabs?[].slice.call(tabs.parentElement.children).filter(function(k){return k!==tabs&&!k.contains(tabs)}):[c];
+    kids.slice(0,6).forEach(function(k,i){kxAnim(k,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:220,delay:i*18,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
+    if(document.contains(t))kxClass(t,'kx-sel',360);
+  })});
+},false);
+
+/* --- itens escolhidos (cards, sementes, filtros) dão um pulinho --- */
+document.addEventListener('click',function(e){var c=e.target&&e.target.closest&&e.target.closest('.sc,.mkc,.icard,.chip,.fchip');if(c&&document.contains(c))kxClass(c,'kx-sel',360)},false);
+
+/* --- números e selos do topo: pulso ao mudar --- */
+function kxWatch(id,cls,dir){var el=document.getElementById(id);if(!el||el.__kxw)return;el.__kxw=1;var last=el.textContent;
+  new MutationObserver(function(){var v=el.textContent;if(v===last)return;var up=parseFloat(String(v).replace(/\D/g,''))>parseFloat(String(last).replace(/\D/g,''));last=v;
+    if(dir&&!up)return;kxClass(el.closest('.kxw')||el,cls||'kx-bump',600)}).observe(el,{childList:true,characterData:true,subtree:true})}
+function kxCount(el,to,fmt){if(!el)return;fmt=fmt||function(v){return NF(v)};var from=el.__kxv;if(from==null||!kxOn()){el.__kxv=to;el.textContent=fmt(to);return}if(from===to)return;
+  var t0=performance.now(),dur=Math.min(800,240+Math.abs(to-from)*.4);el.__kxv=to;cancelAnimationFrame(el.__kxr);
+  (function st(t){var k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)el.__kxr=requestAnimationFrame(st);else el.textContent=fmt(to)})(t0)}
+
+function kxInit(){kxBody();kxHookAll();kxWatch('lvlbadge','kx-glow');kxWatch('fertn');kxWatch('pcoins','kx-bump')}
+try{kxInit()}catch(e){console.error('animações',e)}
+setTimeout(function(){try{kxHookAll();kxBody()}catch(e){}},1500);

@@ -1,0 +1,58 @@
+/* ===== Padrão de animações (game feel) =====
+   Tempos: rápido 120ms (toques), médio 220ms (trocas), lento 360ms (entradas).
+   Curvas: saída suave (desacelera), "back" (passa um pouquinho e volta) para entradas, entrada rápida para saídas.
+   Usa as propriedades scale/translate (não "transform") para somar com o posicionamento que cada elemento já tem. */
+:root{--kx-f:.12s;--kx-m:.22s;--kx-s:.34s;--kx-x:.16s;
+  --kx-out:cubic-bezier(.22,1,.36,1);--kx-back:cubic-bezier(.34,1.45,.64,1);--kx-in:cubic-bezier(.45,0,.9,.5)}
+
+/* --- botões, abas e itens clicáveis: aperto com retorno --- */
+button,.tab,.act,.buy,.sc,.mkc,.icard{transition:scale var(--kx-f) var(--kx-out),translate var(--kx-m) var(--kx-out),filter var(--kx-f) var(--kx-out),box-shadow var(--kx-m) var(--kx-out),background-color var(--kx-m),border-color var(--kx-m),opacity var(--kx-m)}
+button:active:not(:disabled),.tab:active,.sc:active{scale:.94}
+.sc:active{scale:.97}
+@media (hover:hover){
+  button:hover:not(:disabled):not(.kx-nohov){filter:brightness(1.07)}
+  #shop .sc:hover,#menu .sc:hover,.mkc:hover,.icard:hover{translate:0 -3px;filter:brightness(1.03)}
+}
+/* item escolhido dá um "pulinho" */
+@keyframes kxSel{0%{scale:1}40%{scale:1.06}100%{scale:1}}
+.kx-sel{animation:kxSel var(--kx-s) var(--kx-back)}
+
+/* --- janelas e painéis: entram com escala+opacidade, saem rápido --- */
+@keyframes kxFadeIn{from{opacity:0}}
+@keyframes kxFadeOut{to{opacity:0}}
+@keyframes kxPopIn{from{opacity:0;scale:.9;translate:0 12px}}
+@keyframes kxPopOut{to{opacity:0;scale:.95;translate:0 8px}}
+@keyframes kxSlideIn{from{opacity:0;translate:0 16px}}
+#modal.kx-in{animation:kxFadeIn var(--kx-m) var(--kx-out)}
+#modal.kx-in .mbox{animation:kxPopIn var(--kx-s) var(--kx-back)}
+#modal.kx-out{animation:kxFadeOut var(--kx-x) var(--kx-in) forwards;pointer-events:none}
+#modal.kx-out .mbox{animation:kxPopOut var(--kx-x) var(--kx-in) forwards}
+.panel.kx-in{animation:kxPopIn var(--kx-s) var(--kx-back)}
+.panel.kx-out{animation:kxPopOut var(--kx-x) var(--kx-in) forwards;pointer-events:none}
+#qm.kx-in,#fertpop.kx-in{animation:kxPopIn var(--kx-m) var(--kx-back)}
+#qm.kx-out,#fertpop.kx-out{animation:kxPopOut .12s var(--kx-in) forwards;pointer-events:none}
+#atip.kx-in{animation:kxFadeIn .14s var(--kx-out)}
+#banner.kx-in{animation:kxSlideIn var(--kx-m) var(--kx-out)}
+#banner.kx-out{animation:kxFadeOut .14s var(--kx-in) forwards}
+
+/* troca de aba / de página: conteúdo novo sobe de leve */
+@keyframes kxTab{from{opacity:0;translate:0 6px}}
+
+/* --- avisos (toast): saída suave em vez de sumir --- */
+#msg{transition:opacity .26s var(--kx-out),translate .26s var(--kx-out)}
+#msg:not(.show){translate:0 -10px}
+
+/* --- barras de progresso enchem animadas --- */
+#xpf,.pgb>i,.pgb i,.brdb>i,.brdb i,.hpvb i,.bar>i,.rgp i,.xpb>i,.prog>i,.pbar>i{transition:width .45s var(--kx-out)}
+
+/* --- números e selos que mudam dão um pulso --- */
+@keyframes kxBump{0%{scale:1}35%{scale:1.22}100%{scale:1}}
+.kx-bump{animation:kxBump .38s var(--kx-back)}
+@keyframes kxGlow{0%{filter:brightness(1)}30%{filter:brightness(1.35) drop-shadow(0 0 6px #ffe27a)}100%{filter:brightness(1)}}
+.kx-glow{animation:kxGlow .6s var(--kx-out)}
+
+/* --- movimento reduzido: respeita o sistema e a opção "Efeitos" do jogo --- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body.kx-off .kx-in,body.kx-off .kx-in .mbox,body.kx-off .kx-bump,body.kx-off .kx-sel,body.kx-off .kx-glow{animation:none!important}

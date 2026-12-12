@@ -3,7 +3,7 @@
 function NF(n){n=Math.round(Number(n)||0);var neg=n<0;return (neg?'−':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function hud(){
   if(typeof dockGroups==='function')dockGroups();
-  var lv=level();var pkEl=document.getElementById('pcoins');if(pkEl)pkEl.textContent=NF(S.pk||0);
+  var lv=level();var pkEl=document.getElementById('pcoins');if(pkEl){if(typeof kxCount==='function')kxCount(pkEl,S.pk||0);else pkEl.textContent=NF(S.pk||0)}
   coinRoll(S.coins);xpPulse();
   document.getElementById('lvl').textContent=S.fn||'Fazendeiro';
   document.getElementById('fm').textContent='Nível '+lv.l+(S.fz?' · '+S.fz:'');
