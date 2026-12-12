@@ -18,7 +18,7 @@ function pgHas(l){return function(){return l.reduce(function(n,k){return n+bldCo
 var PGM=[
  {id:'p1',l:1,e:'🥕',t:'Primeira colheita',d:'Plante e colha 10 plantas',tg:10,g:function(){return S.st.harv||0},r:{c:80,xp:20,items:[['p:adubo_simples',2]]}},
  {id:'p2',l:1,e:'🌱',t:'Horta maior',d:'Tenha 4 canteiros para plantar mais',tg:4,g:function(){return S.plots.length},r:{c:120,xp:25}},
- {id:'p3',l:2,e:'🏠',t:'Sua casa',d:'Construa uma casa na loja, em Casas',tg:1,g:pgHas(['casa','casacampo','casagrande']),r:{c:200,xp:40}},
+ {id:'p3',l:2,e:'🏠',t:'Sua casa',d:'Construa uma casa na loja, em Decoração › Casas',tg:1,g:pgHas(['casa','casacampo','casagrande']),r:{c:200,xp:40}},
  {id:'p4',l:2,e:'🛖',t:'Galinheiro',d:'Construa um galinheiro para criar animais',tg:1,g:pgHas(['galinheiro']),r:{c:350,xp:50}},
  {id:'p5',l:2,e:'🐔',t:'Galinhas',d:'Compre 3 galinhas e colete os ovos',tg:3,g:function(){return (S.st.abk&&S.st.abk.galinha)||0},r:{c:300,xp:60,items:[['p:adubo_simples',2]]}},
  {id:'p6',l:3,e:'💰',t:'Primeiros lucros',d:'Ganhe 1.000 Koins no total',tg:1000,g:function(){return S.st.earned||0},r:{c:250,xp:60}},

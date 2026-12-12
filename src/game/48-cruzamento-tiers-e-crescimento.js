@@ -359,3 +359,6 @@ SOLID.centro=1;BLEAK.centro=[[0,0,0,0]];COLR=null;
 var sd=SV.sellDeco,st=SV.store;
 SV.sellDeco=function(d){if(busy(d)){say('Termine os cruzamentos antes de vender o Centro de Cruzamento.');return}return sd.apply(this,arguments)};
 SV.store=function(d){if(busy(d)){say('Termine os cruzamentos antes de guardar o Centro de Cruzamento.');return}return st.apply(this,arguments)};})();
+
+// miniatura do Centro na loja (definida no fim para não trocar o emoji 💞 dos textos)
+BPRV.centro=[124,112,"@@IMG:centro.webp@@"];

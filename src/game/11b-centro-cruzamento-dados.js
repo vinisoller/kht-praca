@@ -15,3 +15,4 @@ var MKA={list:[],mine:[],ok:0,busy:0};
 DECO.centro={e:'💞',n:'Centro de Cruzamento',cost:3000,w:5,h:5,lvl:8};
 SCLD.centro=2.15;
 BMD.centro=[{b:centroBoxes(1)},{b:centroBoxes(2)},{b:centroBoxes(3)}];
+

@@ -31,7 +31,7 @@ function bootLoad(){
   })();
   /* 2) monta cada aba da loja escondida (as imagens das roupas entram na fila) */
   function s2(){
-    var tabs=[['plantas','todos'],['arvores','todos'],['animais','todos'],['casas','todos'],['constr','todos'],['mobilia','todos'],['terreno','todos']];
+    var tabs=[['plantas','todos'],['arvores','todos'],['animais','todos'],['constr','todos'],['mobilia','todos'],['terreno','todos']];
     if(S.g){tabs.push(['roupas','todos'],['roupas','conjuntos'],['roupas','cabelo'],['roupas','rosto'])}
     var k=0;set(W1,'Preparando a loja');
     (function s2s(){
