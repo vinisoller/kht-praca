@@ -352,3 +352,5 @@ function mkAnSell(an){
   inp.oninput=up;up();inp.onkeydown=function(e){e.stopPropagation()};
 }
 function mkAnOpenN(){return (MKA.mine||[]).filter(function(o){return o.st==='open'}).length}
+/* Centro de Cruzamento é sólido: o personagem não atravessa a construção */
+SOLID.centro=1;BLEAK.centro=[[0,0,0,0]];COLR=null;
