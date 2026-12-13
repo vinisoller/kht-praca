@@ -290,7 +290,7 @@ function bldTap(d){
   var b=BLD[d.id],now=Date.now(),mult=b.mult[(d.lv||1)-1],tg=0,tx=0,cnt=0,hg=hasGalpao(),un=0;
   (d.an||[]).forEach(function(a){
     var A=ANIMALS[a.id];
-    if((now-a.t)/1000>=A.time){
+    if((now-a.t)/1000>=anTime(a.id)){
       tx+=A.xp;cnt++;a.t=now;qAdd('animal',1);colAdd('a:'+a.id);S.st.prod=(S.st.prod||0)+1;
       if(hg){var u=Math.max(1,Math.floor(mult)+(Math.random()<mult%1?1:0));invAdd('a:'+a.id,u);un+=u}
       else{var g=Math.round(A.sell*mult);tg+=g;S.coins+=g;S.st.earned+=g;qAdd('earn',g)}
@@ -381,7 +381,7 @@ function bldDialog(d){
   [].forEach.call(document.querySelectorAll('#mb [data-s]'),function(el){el.onclick=function(){sellOneOf(d,ids[+el.getAttribute('data-s')]);if(!SV.on)bldDialog(d)}});
   ic2Tick(function(){
     var now=Date.now(),nx=null,fr=0;
-    an.forEach(function(a){var A=ANIMALS[a.id],left=A.time-(now-a.t)/1000;if(nx===null||left<nx){nx=left;fr=(now-a.t)/1000/A.time}});
+    an.forEach(function(a){var A=ANIMALS[a.id],AT=anTime(a.id),left=AT-(now-a.t)/1000;if(nx===null||left<nx){nx=left;fr=(now-a.t)/1000/AT}});
     var e=document.getElementById('ic2nx');if(e)e.textContent=an.length?(nx<=0?'Pronto!':fmtDur(nx)):'—';
     if(an.length)ic2Bar(fr,nx<=0?'✅ Produto pronto para coletar!':'⏳ Próximo produto em '+fmtDur(nx),nx<=0);
   });
@@ -647,10 +647,10 @@ function recChain(id){
   }
   return true;
 }
-/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3 */
-function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)}
+/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3, mais as vagas da árvore */
+function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)+(typeof skV==='function'&&d&&d.id?skV('wq:'+d.id):0)}
 function recOf(id){return REC.filter(function(r){return r.id===id})[0]}
-function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000}
+function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000*(j.d||1)}
 function collectJobs(d,cb){
   if(SV.on)return SV.jobs(d,cb);
   var jobs=d.jobs||[],done=jobs.filter(jobDone);if(!done.length)return 0;
@@ -681,7 +681,7 @@ function wsSlotsHTML(d){
   for(var i=0;i<mx;i++){
     var j=jobs[i];
     if(!j){h2+='<div class="t free"><b>+</b>Livre</div>';continue}
-    var r=recOf(j.r),P=PROD[r.id],left=(j.t+r.t*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/r.t*100));
+    var r=recOf(j.r),P=PROD[r.id],rt=r.t*(j.d||1),left=(j.t+rt*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/rt*100));
     h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDurC(left))+'</small></div>';
   }
   return h2+'</div></div>';

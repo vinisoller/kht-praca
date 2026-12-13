@@ -161,7 +161,8 @@ function isReady(p){return !!(p.c&&(Date.now()-p.t)/1000>=(p.d||crop(p.c).time))
 function eventCrop(){return null}
 function invAdd(k,n){S.inv=S.inv||{};S.inv[k]=(S.inv[k]||0)+n;colAdd(k)}
 function invTotal(){var n=0;for(var k in (S.inv||{}))n+=S.inv[k]||0;return n}
-function unitPrice(k){
+function unitPrice(k){var b=unitPrice0(k),m=typeof skSellM==='function'?skSellM(k):1;return m===1?b:Math.round(b*m)}
+function unitPrice0(k){
   if(k.indexOf('c:')===0){var c=crop(k.slice(2));return Math.round((c.sell+goldBonus(c,prestige(c.id)))*(eventCrop()===c.id?1.25:1))}
   if(k.indexOf('p:')===0)return PROD[k.slice(2)].sell;
   return ANIMALS[k.slice(2)].sell;
@@ -323,6 +324,7 @@ function plantAll(){
 function plantAllWith(id){
   var c=crop(id);
   if(c.lvl>level().l){say('Você precisa do nível '+c.lvl+' para plantar '+c.n+'.');return}
+  if(!skOk(id)){skLockedSay(id);return}
   var E=S.plots.filter(function(p){return !p.c});
   if(!E.length){say('Não há canteiros vazios.');return}
   if(S.coins<c.cost){say('Koins insuficientes para '+c.n+'.');return}
@@ -344,7 +346,7 @@ function nextPlant(){
   if(dist(best)<1.7){if(!plantAt(best,PSEED))PA=false;return}
   pending=best;target={x:bt.x+.5,y:bt.y+.5};ppathFor=null;
 }
-function animalReady(an){var A=ANIMALS[an.id];return !!A&&!an.bs&&!(an.ad&&an.ad>Date.now())&&(Date.now()-an.t)/1000>=A.time}
+function animalReady(an){var A=ANIMALS[an.id];return !!A&&!an.bs&&!(an.ad&&an.ad>Date.now())&&(Date.now()-an.t)/1000>=anTime(an.id)}
 function bldReady(d){return !!BLD[d.id]&&(d.an||[]).some(animalReady)}
 function decoReady(d){return (d.id==='lagop'&&pondReady(d))||(d.id==='colmeia'&&hiveReady(d))||(!!WS[d.id]&&(d.jobs||[]).some(jobDone))||bldReady(d)}
 var RDX=0;
@@ -517,10 +519,10 @@ function offlineSummary(){
   var now=Date.now(),away=OFF0?(now-OFF0)/1000:0;if(away<180)return;
   var pr={},n=0,ap={},an=0,wp={},wn=0,hv=0;
   S.plots.forEach(function(p){if(!p.c)return;var c=crop(p.c),rt=p.t+(p.d||c.time)*1000;if(rt<=now&&rt>OFF0){pr[p.c]=(pr[p.c]||0)+1;n++}});
-  function ar(a){var A=ANIMALS[a.id];if(A){var rt=a.t+A.time*1000;if(rt<=now&&rt>OFF0){an++;ap[A.prod]=(ap[A.prod]||0)+1}}}
+  function ar(a){var A=ANIMALS[a.id];if(A){var rt=a.t+anTime(a.id)*1000;if(rt<=now&&rt>OFF0){an++;ap[A.prod]=(ap[A.prod]||0)+1}}}
   S.animals.forEach(ar);
   S.deco.forEach(function(d){(d.an||[]).forEach(ar);
-    (d.jobs||[]).forEach(function(j){var r=recOf(j.r);if(!r)return;var rt=j.t+r.t*1000;if(rt<=now&&rt>OFF0){wn++;var e=PROD[r.id].e;wp[e]=(wp[e]||0)+r.n}});
+    (d.jobs||[]).forEach(function(j){var r=recOf(j.r);if(!r)return;var rt=j.t+r.t*1000*(j.d||1);if(rt<=now&&rt>OFF0){wn++;var e=PROD[r.id].e;wp[e]=(wp[e]||0)+r.n}});
     if(d.id==='colmeia'){var rt=(d.t||0)+HIVET*1000;if(rt<=now&&rt>OFF0)hv++}});
   var oc=ordReady();
   if(!n&&!an&&!wn&&!hv&&!oc)return;

@@ -103,6 +103,7 @@ function startFert(id){
 }
 
 function plantAt(p,id){
+  if(!skOk(id)){skLockedSay(id);return false}
   if(SV.on)return SV.plant(p,id);
   var c=crop(id);
   if(c.tree){say('Árvores são plantadas direto no chão: compre na loja (aba Plantas).');return false}

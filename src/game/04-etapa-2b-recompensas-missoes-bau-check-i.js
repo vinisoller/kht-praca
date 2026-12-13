@@ -214,7 +214,7 @@ SV.jobs=function(d,cb){
   SV.call('fm_jobs_collect',{p_req:SV.uuid(),p_x:d.x,p_y:d.y}).then(function(j){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
-    d.jobs=(j.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
+    d.jobs=(j.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
     var names=(j.done||[]).map(function(id){return PROD[id].e});qAdd('ws',names.length);
     var o=fp(d),s=w2s(d.x+o.w/2,1.4,d.y+o.h/2);floatText('+'+j.gxp+' XP',s.x,s.y,'#cfff9a');itemFly('<span style="font-size:24px">'+names[0]+'</span>',s.x,s.y);
     sfx('harvest');buzz([12,30,12]);say(names.join(' ')+' guardado no galpão: +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
@@ -231,7 +231,7 @@ SV.produce=function(d,rid,quiet){
   SV.call('fm_produce',{p_req:SV.uuid(),p_x:d.x,p_y:d.y,p_rid:rid}).then(function(j){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
-    d.jobs=(j.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});d.last=j.last||rid;
+    d.jobs=(j.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});d.last=j.last||rid;
     save();hud();sfx('plant');buzz(12);
     if(quiet)say(PROD[rid].e+' '+PROD[rid].n+' em produção.');else wsDialog(d,true);
   });

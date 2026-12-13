@@ -410,7 +410,8 @@ function shopUI(){
     CROPS.forEach(function(c){
       if(!!c.tree!==(TAB==='arvores'))return;
       if(SHOPQ){if(norm(c.n).indexOf(SHOPQ)<0)return}else if(TAB==='plantas'&&SUB!=='todos'&&CROPCAT[c.id]!==SUB)return;
-      var pl=prestige(c.id);
+      var pl=prestige(c.id),skl=c.lvl<=L&&!skOk(c.id);
+      if(skl){card({n:c.n,e:cicon(c.id,64),lock:0,rk:3,cls:'skl',pg:{lv:c.lvl,pst:['🌳 Desbloqueie na','Árvore de Habilidades'],chips:['⭐ '+c.xp,'🪙 '+(c.sell+goldBonus(c,pl))]},btn:'🌳 Ver na árvore',fn:function(){document.getElementById('shop').hidden=true;skOpen(skNodeOf(c.id))}});return}
       card({n:c.n,e:cicon(c.id,64),lock:c.lvl>L?c.lvl:0,lines:['📈 Nível '+c.lvl,'XP: '+c.xp+' · ⏱ '+fmtEff(effTime(c,pl)),'Vender por: '+(c.sell+goldBonus(c,pl))].concat(c.tree?['🌳 Fica no chão para sempre','Dá frutos de novo a cada colheita']:[]),note:prShort(c),price:c.cost,btn:c.tree?'Plantar árvore':'Plantar',fn:function(){document.getElementById('shop').hidden=true;if(c.tree){setMode({type:'tree',id:c.id});say('Toque num quadrado livre para plantar '+c.n+'.');return}setSeed(c.id);say('Toque nos canteiros vazios para plantar '+c.n+'.')}});
     });
   }else if(TAB==='animais'){

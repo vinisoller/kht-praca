@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHT Farm: Árvore de Habilidades e Maestria</title>
+<meta name="claude:search" content="Protótipo interativo da Árvore de Habilidades e da aba Maestria do jogo de fazenda KHT Farm. A pessoa escolhe um nível e quantas plantas estão no prestígio máximo e desbloqueia nós de uma constelação de plantas, bônus e pontes entre ramos. Visual de madeira e creme do jogo, sobre um campo verde-escuro, com os ícones voxel reais das plantas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--wood:#7d4c26;--wood2:#a0683a;--dark:#4a2d14;--cream:#fff3c4;--ink:#3b2a14;--gold:#ffd84a;--green:#3f9a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2a1a0c;color:var(--ink);font:600 15px/1.35 "Baloo 2",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bx,.tip{scrollbar-width:none;-ms-overflow-style:none}.bx::-webkit-scrollbar,.tip::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:linear-gradient(var(--wood2),var(--wood));border-bottom:4px solid var(--dark);box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative;z-index:5}
+.tt{font:800 22px "Baloo 2",sans-serif;color:var(--cream);text-shadow:0 2px 0 var(--dark);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tt img{width:34px;height:34px}
+.tabs{display:flex;gap:6px}
+.tabs button{display:flex;align-items:center;gap:6px;background:#e9d29c;border:3px solid var(--dark);border-radius:12px;padding:4px 14px;font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--dark);min-height:44px}
+.tabs button img{width:26px;height:26px}
+.tabs button[aria-selected=true]{background:linear-gradient(#ffe27a,#ffc23a);box-shadow:0 3px 0 var(--dark),0 0 12px rgba(255,216,74,.6)}
+.pp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--cream);border:3px solid var(--dark);border-radius:14px;padding:2px 12px;font-weight:800;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 var(--dark);white-space:nowrap}
+.pill b{font-size:22px;color:#2f7d1e}.pill.m b{color:#b8862a}.pill.f b{color:#1f6fa8}.pill img{width:22px;height:22px}
+.wb{background:var(--cream);border:3px solid var(--dark);border-radius:12px;padding:4px 12px;font-weight:800;box-shadow:0 3px 0 var(--dark);min-height:44px}
+.wb:disabled{opacity:.5;cursor:default}
+.sim{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:6px 14px;background:#4a2d14;color:var(--cream);font-weight:700;font-size:14px;position:relative;z-index:4}
+.sim label{display:flex;align-items:center;gap:8px}
+.sim input[type=range]{width:150px;accent-color:var(--gold)}
+.sim output{background:var(--cream);color:var(--ink);border-radius:8px;padding:0 8px;min-width:36px;text-align:center;font-weight:800}
+.sim small{opacity:.85;font-weight:600}
+.sim .tag{background:#ffd84a;color:var(--ink);border-radius:8px;padding:0 8px;font-weight:800}
+</style>
+<div id="app">
+<div class="hd">
+  <div class="tt"><span id="ttic">🌳</span>Árvore de Habilidades</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabH" aria-selected="true"><span id="tabHi">🌳</span>Habilidades</button>
+    <button role="tab" id="tabM" aria-selected="false"><span id="tabMi">🏅</span>Maestria</button>
+    <button role="tab" id="tabP" aria-selected="false"><span id="tabPi">🎣</span>Pesca</button>
+  </div>
+  <div class="pp">
+    <div class="pill" title="Pontos de habilidade livres">Habilidade: <b id="ptH">0</b></div>
+    <div class="pill m" title="Pontos de maestria livres">Maestria: <b id="ptM">0</b></div>
+    <div class="pill f" title="Pontos de pesca livres">Pesca: <b id="ptP">0</b></div>
+  </div>
+  <button class="wb" id="rst">↻ Reiniciar</button>
+  <button class="wb" id="how">❓ Como funciona</button>
+</div>
+<div class="sim">
+  <span class="tag">Simulação</span>
+  <label>Nível <input type="range" id="lv" min="1" max="100" value="24"><output id="lvo">24</output></label>
+  <label>Nível de pesca <input type="range" id="fl" min="1" max="60" value="16"><output id="flo">16</output></label>
+  <label>Plantas no prestígio máximo <input type="range" id="ms" min="0" max="241" value="12"><output id="mso">12</output></label>
+  <small id="simtx"></small>
+</div>
+
+<style>
+.vp{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 50%,#2f5a24 0,#1f3d19 30%,#142a12 60%,#0d1c0c 100%)}
+.vp.fish{background:radial-gradient(circle at 50% 50%,#1f5f6e 0,#16465a 30%,#0e2f40 60%,#081c28 100%)}
+.vp.mast{background:radial-gradient(circle at 50% 50%,#5a4320 0,#3a2a14 32%,#22180c 62%,#140e07 100%)}
+.vp:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:26px 26px;pointer-events:none}
+.w{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;transition:transform .8s cubic-bezier(.45,0,.2,1)}
+.w svg{position:absolute;left:0;top:0;width:3600px;height:3600px;overflow:visible;pointer-events:none}
+.ln{stroke:rgba(255,243,196,.16);stroke-width:3;fill:none;stroke-linecap:round}
+.ln.avl{stroke:rgba(255,236,170,.55);stroke-width:3.5;stroke-dasharray:2 9}
+.ln.on{stroke:var(--gold);stroke-width:6;filter:drop-shadow(0 0 6px rgba(255,210,80,.8))}
+.ln.grow{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:grow .7s ease-out forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+.nd{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:filter .3s,box-shadow .3s}
+.nd img{pointer-events:none}
+.nd.plant,.nd.start{width:62px;height:62px;background:radial-gradient(#fffaea,#e9d29c);border:4px solid #7a5230;box-shadow:0 4px 0 #3a2410}
+.nd.bonus,.nd.bridge{width:40px;height:40px;background:radial-gradient(#fff6dc,#dcc28a);border:3px solid #7a5230;box-shadow:0 3px 0 #3a2410;border-radius:12px;rotate:45deg}
+.nd .in{rotate:-45deg;display:grid;place-items:center}
+.nd.bridge{width:48px;height:48px;border-color:#b07a2a;background:radial-gradient(#fff3b0,#e6b94a)}
+.nd.notable{width:96px;height:96px;background:radial-gradient(#fff6d0,#e8c766);border:6px solid #b8862a;box-shadow:0 5px 0 #5a3a10,0 0 0 6px rgba(255,216,74,.15)}
+.nd.notable.sm{width:74px;height:74px;border-width:5px}
+.nd.hub{width:150px;height:150px;background:radial-gradient(#fff8e0,#e6c98a);border:8px solid #6e4524;box-shadow:0 6px 0 #3a2410,0 0 40px rgba(255,220,120,.35)}
+.nd.phub{width:150px;height:150px;background:radial-gradient(#eafaff,#9fd8ee);border:8px solid #1a5a80;box-shadow:0 6px 0 #0a2a3a,0 0 50px rgba(120,210,255,.45)}
+.nd.pbonus{width:62px;height:62px;background:radial-gradient(#f2fbff,#bfe3f0);border:4px solid #2a6f90;box-shadow:0 4px 0 #0e3a50}
+.vp.fish .nd.notable{border-color:#2a8fc0;background:radial-gradient(#eafaff,#8fd0ea)}
+.vp.fish .nd.bridge{border-color:#2a8fc0;background:radial-gradient(#eafaff,#a8dcef)}
+.nd.mhub{width:150px;height:150px;background:radial-gradient(#fff6d0,#f0c95a);border:8px solid #8a5a14;box-shadow:0 6px 0 #3a2410,0 0 50px rgba(255,210,90,.55)}
+.nd.mg{width:68px;height:68px;background:radial-gradient(#fff6d0,#e8c766);border:5px solid #b8862a;box-shadow:0 4px 0 #5a3a10}
+.nd.mc{width:70px;height:70px;background:radial-gradient(#fffaea,#f0d78c);border:5px solid #a06a1c;box-shadow:0 4px 0 #4a2d14;border-radius:22px}
+.nd.mc2{width:82px;height:82px;border-radius:26px;border-color:#d6a02a;background:radial-gradient(#fff6d0,#f2c34e)}
+.nd.mg2{width:80px;height:80px;border-width:6px}
+.nd.mh2{border-color:#3f9a2a;background:radial-gradient(#f2ffe0,#bfe08a)}
+.nd.lend{width:96px;height:96px;border-color:#ffd84a;box-shadow:0 5px 0 #5a3a10,0 0 24px rgba(255,216,74,.6)}
+.nd.cap{width:120px;height:120px;background:radial-gradient(#fffbe6,#ffd35a);border:8px solid #d6a02a;box-shadow:0 6px 0 #5a3a10,0 0 40px rgba(255,216,74,.7)}
+.nd .crw{position:absolute;top:-16px;right:-12px;font-size:22px;filter:drop-shadow(0 2px 0 #4a2d14)}
+.nd .crw img{width:26px;height:26px}
+.nd.lock{filter:grayscale(.85) brightness(.55)}
+.nd.av{animation:pulse 1.6s ease-in-out infinite}
+.nd.av.plant{border-color:var(--gold)}
+.nd.on{filter:none;border-color:var(--green);box-shadow:0 4px 0 #1f4d12,0 0 18px rgba(140,230,90,.75)}
+.nd.on.notable,.nd.on.mg,.nd.on.mc,.nd.on.cap{border-color:var(--gold);box-shadow:0 5px 0 #5a3a10,0 0 30px rgba(255,216,74,.9)}
+.nd.sel{outline:4px solid var(--cream);outline-offset:3px}
+.nd .ct{position:absolute;bottom:-9px;right:-9px;min-width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:800 12px "Baloo 2",sans-serif;display:grid;place-items:center;border:2px solid var(--cream);padding:0 4px}
+.nd .lv{position:absolute;top:-12px;left:50%;translate:-50% 0;background:var(--dark);color:var(--cream);font:800 11px "Baloo 2",sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap}
+.nd.lock .lv{background:#8a2a1a}
+.nd .rq{position:absolute;bottom:-14px;left:50%;translate:-50% 0;background:#8a5a14;color:var(--cream);font:800 11px "Baloo 2",sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap}
+.nd.pop{animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{scale:.6}60%{scale:1.25}100%{scale:1}}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 #3a2410,0 0 0 0 rgba(255,216,74,0)}50%{box-shadow:0 4px 0 #3a2410,0 0 0 8px rgba(255,216,74,.35)}}
+.lab{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(var(--wood2),var(--wood));border:3px solid var(--dark);border-radius:12px;color:var(--cream);font:800 15px "Baloo 2",sans-serif;padding:1px 10px;white-space:nowrap;box-shadow:0 3px 0 #2a1a0c;text-shadow:0 1px 0 var(--dark);pointer-events:none}
+.lab i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:2px solid var(--cream);vertical-align:-1px}
+.tip{position:absolute;right:14px;top:14px;width:330px;max-width:calc(100% - 28px);max-height:calc(100% - 90px);overflow:auto;background:var(--cream);border:4px solid #7a5230;border-radius:16px;box-shadow:0 6px 0 var(--dark),0 10px 30px rgba(0,0,0,.4);padding:12px;z-index:4;cursor:default}
+.tip h3{margin:0 0 4px;font:800 20px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
+.tip .tg{display:inline-block;font:800 12px "Baloo 2",sans-serif;border-radius:8px;padding:1px 8px;color:#fff;margin-bottom:6px}
+.tip p{margin:6px 0;font-size:15px}
+.tip .pl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tip .pl div{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font:700 12px "Baloo 2",sans-serif;min-width:66px}
+.tip .lvx.no{color:#b3261e}
+.tip .box{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:14px}
+.tip .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tip .chips span{background:#fffaea;border:2px solid #d8bf86;border-radius:8px;padding:0 6px;font-size:12px;font-weight:800}
+.tip .chips span.ok{border-color:#3f9a2a;background:#e9f5dc}
+.bt{width:100%;margin-top:6px;background:linear-gradient(#7ed957,#4fae2e);border:3px solid #2f6d1a;border-radius:12px;color:#fff;font:800 17px "Baloo 2",sans-serif;padding:7px;box-shadow:0 3px 0 #2f6d1a;text-shadow:0 1px 0 #2f6d1a;min-height:44px}
+.bt.off,.bt:disabled{background:#cdbb92;border-color:#8a7350;box-shadow:0 3px 0 #8a7350;text-shadow:none;color:#5a4528;cursor:default}
+.bt.blue{background:linear-gradient(#5ec3e8,#2a8fc0);border-color:#1a5a80;box-shadow:0 3px 0 #1a5a80;text-shadow:0 1px 0 #1a5a80}
+.bt.gold{background:linear-gradient(#ffd35a,#e6a224);border-color:#8a5a14;box-shadow:0 3px 0 #8a5a14;text-shadow:0 1px 0 #8a5a14}
+.bt.danger{background:linear-gradient(#f08a4b,#d0602a);border-color:#8a3a14;box-shadow:0 3px 0 #8a3a14}
+.leg{position:absolute;left:14px;bottom:12px;background:rgba(255,243,196,.95);border:3px solid #7a5230;border-radius:14px;padding:6px 10px;font:700 12px "Baloo 2",sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:4;box-shadow:0 4px 0 var(--dark);pointer-events:none;max-width:calc(100% - 90px)}
+.leg span{display:flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #7a5230;background:#e9d29c}
+.leg i.g{border-color:var(--green);background:#dff3c4}.leg i.y{border-color:var(--gold)}.leg i.l{filter:grayscale(1) brightness(.6)}
+.leg i.d{border-radius:4px;rotate:45deg;width:13px;height:13px}.leg i.m{border-color:#b8862a;width:20px;height:20px;background:#e8c766}
+.zm{position:absolute;right:14px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zm button{width:44px;height:44px;border-radius:12px;background:var(--cream);border:3px solid var(--dark);font:900 20px "Baloo 2",sans-serif;box-shadow:0 3px 0 var(--dark)}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--cream);font-size:18px;z-index:6;pointer-events:none}
+@media (max-width:700px){
+  .tt{font-size:18px}.hd{gap:6px;padding:6px 8px}.tabs button{padding:2px 10px;font-size:15px}.pp{margin-left:0}
+  .sim input[type=range]{width:110px}.sim{gap:8px;padding:6px 8px}
+  .tip{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:44%}
+  .leg{display:none}.zm{right:auto;left:10px;top:10px;bottom:auto;flex-direction:row}
+}
+</style>
+<div class="vp" id="vp"><div class="w" id="w"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="ld" id="ld">Carregando os ícones do jogo…</div>
+  <div class="tip" id="tip"></div>
+  <div class="leg" id="leg"></div>
+  <div class="zm"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zc" aria-label="Centralizar">⌂</button></div>
+</div>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(20,12,4,.6);display:grid;place-items:center;z-index:20;padding:14px}
+.dlg[hidden]{display:none}
+.dlg .bx{background:var(--cream);border:5px solid #7a5230;border-radius:18px;box-shadow:0 6px 0 var(--dark);max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:16px 20px}
+.dlg h2{margin:0 0 6px;font:800 26px/1.1 "Baloo 2",sans-serif}
+.dlg h4{margin:12px 0 4px;font:800 18px "Baloo 2",sans-serif}
+.dlg p,.dlg li{font-size:16px;font-weight:600;margin:4px 0}
+.dlg ul{margin:4px 0;padding-left:20px}
+.dlg .cl{float:right}
+</style>
+<div class="dlg" id="dlg" hidden><div class="bx">
+  <button class="wb cl" id="dlgx">✕ Fechar</button>
+  <h2>Como funciona</h2>
+  <p>Tudo aqui é simulação: mude o nível e a quantidade de plantas no prestígio máximo na barra marrom e clique nos nós para desbloquear. Nada altera o jogo.</p>
+  <h4>🌳 Habilidades</h4>
+  <ul>
+    <li><b>1 ponto de habilidade a cada 2 níveis</b>, o primeiro no nível 2 (nível 2 = 1 ponto, nível 24 = 12, nível 100 = 50).</li>
+    <li>Só dá para desbloquear um nó ligado a outro que você já tem. Nós de plantas pedem o nível da planta mais baixa do nó, e cada planta continua exigindo o próprio nível para plantar.</li>
+    <li><b>Só 4 dos 10 Mestres de plantas</b> (Raízes, Folhosas, Legumes, Grãos, Ervas, Flores, Frutas, Árvores, Especiais e Mágicas). Para trocar, é preciso reiniciar a árvore. Os Mestres das oficinas e dos animais não entram nesse limite.</li>
+    <li>A primeira planta de cada ramo já vem liberada. As Mágicas só são alcançadas pelas pontes das Árvores e das Especiais.</li>
+    <li>Reiniciar: 5.000 Koins até o nível 20, +2.000 por nível depois; só a cada 7 dias; plantas dos ramos devolvidos murcham e árvores frutíferas ficam dormentes.</li>
+  </ul>
+  <h4>📦 Filas de produção</h4>
+  <ul>
+    <li>Vale para Moinho, Padaria, Queijaria, Composteira e Peixaria.</li>
+    <li>Construção nível 1: <b>4 vagas</b> · nível 2: <b>6</b> · nível 3: <b>8</b>.</li>
+    <li>A árvore soma até <b>+4 vagas</b> em cada uma (Habilidades para as oficinas, Pesca para a Peixaria).</li>
+    <li>Construção nível 3 com a árvore completa: <b>12 vagas</b>.</li>
+  </ul>
+  <h4>💰 Teto de venda</h4>
+  <ul>
+    <li>Os bônus de venda de todas as abas se somam, mas o total para no máximo <b>+40%</b>.</li>
+    <li>O teto vale só para a venda no Galpão. No mercado entre jogadores o preço continua indo até 2× a referência, então anunciar ainda compensa.</li>
+    <li>O card de cada planta e produto mostra o bônus de venda do jogador, já com o teto.</li>
+    <li>Bônus de tempo, XP e colheita dupla não entram no teto.</li>
+  </ul>
+  <h4>🎣 Pesca</h4>
+  <ul>
+    <li><b>1 ponto de pesca a cada 2 níveis de pesca</b>, o primeiro no nível 2 de pesca, até 30 pontos no nível 60.</li>
+    <li>São 42 nós em 5 ramos: <b>Linha e anzol</b> (minigame), <b>Raridade</b>, <b>Mercado do peixe</b>, <b>Lago de pesca</b> e <b>Peixaria</b>, mais 5 pontes entre eles. Na Peixaria, 4 nós de fila levam a fila de 4 para 8 vagas. Com 30 pontos não dá para pegar tudo: é preciso escolher.</li>
+    <li>Os nós mais distantes pedem nível de pesca (6, 12, 18, 24, 30 e 40 para o Mestre de cada ramo).</li>
+    <li>O braço de Peixes saiu do ramo Animais da aba Habilidades: agora tudo de pesca fica aqui.</li>
+    <li>Reiniciar segue as mesmas regras de Koins e 7 dias, separado da aba Habilidades.</li>
+  </ul>
+  <h4>🏅 Maestria</h4>
+  <ul>
+    <li><b>1 ponto de maestria para cada planta que chega ao prestígio máximo</b> (2.000 plantios da mesma planta). Os nós custam de 1 a 11 pontos.</li>
+    <li><b>Fechar a Maestria inteira exige as 241 plantas no prestígio máximo</b>, e os 241 pontos são todos usados.</li>
+    <li><b>Anel 1</b>: 8 bônus gerais pequenos (2 pontos cada). <b>Anel 2</b>: 8 bônus gerais grandes (5 pontos cada, pede 60 plantas no máximo).</li>
+    <li><b>Herança do campo I a IV</b> dão +1 ponto de habilidade cada (custam 3, 5, 7 e 9 e pedem 10, 40, 80 e 120 plantas no máximo): é aqui que os dois sistemas se ligam.</li>
+    <li><b>10 ramos de categoria</b>, com 5 coroas cada (custam 1 a 5). Pedem 1 planta, 25%, 50%, 75% e 100% das plantas da categoria no máximo.</li>
+    <li>No topo, o <b>Grão-Mestre da Fazenda</b> (11 pontos) pede as 241 plantas.</li>
+    <li>A Maestria não reinicia: ela vem do seu esforço com as plantas.</li>
+  </ul>
+</div></div>
+
+<script>
+{
+const SKT=/*SKT*/[];
+const CROPN=/*CROPN*/{};
+const COL={rai:'#c9803f',fol:'#5cb85c',leg:'#e8483c',gra:'#f0c64a',erv:'#6fcf7a',fru:'#ff5d73',arv:'#4aa84a',flo:'#ff9ecb',esp:'#c58cf0',mag:'#7ad7ff',prod:'#e0a04a',ani:'#d9a066',br:'#b07a2a',ms:'#d6a02a'};
+const CATS=[['rai','Raízes'],['fol','Folhosas'],['leg','Legumes'],['gra','Grãos'],['prod','Produção'],['ani','Animais'],['erv','Ervas'],['flo','Flores'],['fru','Frutas'],['arv','Árvores'],['mag','Mágicas'],['esp','Especiais']];
+const MCATS=[['rai','Raízes'],['fol','Folhosas'],['leg','Legumes'],['gra','Grãos'],['erv','Ervas'],['flo','Flores'],['fru','Frutas'],['arv','Árvores'],['esp','Especiais'],['mag','Mágicas']];
+let IC={c:{},b:{},i:{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(src,px,fb)=>src?`<img src="${src}" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`:`<span style="font-size:${Math.round(px*.6)}px">${fb||'•'}</span>`;
+const ico=(e,px)=>IC.i[e]?img(IC.i[e],px):`<span style="font-size:${Math.round(px*.7)}px">${e}</span>`;
+const cic=(id,px)=>img(IC.c[id],px,'🌱');
+const bic=(id,px)=>img(IC.b[id],px,'🏠');
+const lastOf=cat=>{const L=SKT.filter(q=>q.c===cat&&q.p);const l=L[L.length-1];return l?l.p[l.p.length-1]:null};
+
+/* ---------- Maestria: desenho (custos somam 241 = todas as plantas no prestígio máximo) ---------- */
+const CSZ={};Object.values(CROPN).forEach(v=>{CSZ[v[2]]=(CSZ[v[2]]||0)+1});
+const TOTP=Object.keys(CROPN).length;
+const MST=[];
+(function(){
+  MST.push({i:'mh',t:'mhub',x:0,y:0,n:'Maestria',d:'O centro da Maestria. Cada planta que chega ao prestígio máximo dá 1 ponto de maestria.',k:['a0','a2','a4','a6'],f:1});
+  const A=[['🌟','Colheita dourada','+1% de chance de colheita dourada em todas as plantas.'],['💰','Feirante','+3% no valor de venda de todas as plantas.'],['⏱','Mãos ágeis','-3% no tempo de crescimento de todas as plantas.'],['🔥','Dedicação','5% de chance de cada plantio contar em dobro para o prestígio.'],
+           ['⭐','Aprendiz da terra','+5% de XP em todas as colheitas.'],['🧺','Criador','+3% no valor dos produtos animais e dos peixes.'],['📦','Oficineiro','-3% no tempo de produção das oficinas.'],['🎲','Sorte no campo','+2% de chance de colheita dupla em todas as plantas.']];
+  const B=[['🌟','Colheita de ouro','+2% de chance de colheita dourada em todas as plantas.'],['💰','Feirante mestre','+7% no valor de venda de todas as plantas.'],['⏱','Mãos de mestre','-7% no tempo de crescimento de todas as plantas.'],['🔥','Devoção','Mais 5% de chance de cada plantio contar em dobro para o prestígio.'],
+           ['⭐','Sábio da terra','+10% de XP em todas as colheitas.'],['🧺','Criador mestre','+7% no valor dos produtos animais e dos peixes.'],['📦','Oficina mestre','-7% no tempo de produção das oficinas.'],['🎲','Fartura','+3% de chance de colheita dupla em todas as plantas.']];
+  A.forEach((g,j)=>{const a=-Math.PI/2+j*Math.PI/4;MST.push({i:'a'+j,t:'mg',x:Math.cos(a)*260,y:Math.sin(a)*260,em:g[0],n:g[1],d:g[2],cost:2,k:[]})});
+  B.forEach((g,j)=>{const a=-Math.PI/2+j*Math.PI/4;MST.push({i:'b'+j,t:'mg mg2',x:Math.cos(a)*620,y:Math.sin(a)*620,em:g[0],n:g[1],d:g[2],cost:5,rqT:60,k:[]})});
+  const L=(a,b)=>{MSN0[a].k.push(b);MSN0[b].k.push(a)};const MSN0={};MST.forEach(o=>MSN0[o.i]=o);
+  for(let j=0;j<8;j++){L('a'+j,'a'+((j+1)%8));L('b'+j,'b'+((j+1)%8))}
+  ['a0','a2','a4','a6'].forEach(id=>MSN0[id].k.push('mh'));
+  /* Herança: entre os anéis, nas diagonais; ligam o anel 1 ao anel 2 */
+  [[1,3,10],[3,5,40],[5,7,80],[7,9,120]].forEach((h,n)=>{const j=h[0],a=-Math.PI/2+j*Math.PI/4,o={i:'h'+n,t:'mg mh2',x:Math.cos(a)*440,y:Math.sin(a)*440,em:'🌳',n:'Herança do campo '+['I','II','III','IV'][n],d:'+1 ponto de habilidade na aba Habilidades.',cost:h[1],rqT:h[2],sp:1,k:[]};MST.push(o);MSN0[o.i]=o;L(o.i,'a'+j);L(o.i,'b'+j)});
+  for(const j of [0,2,4,6])L('a'+j,'b'+j);
+  /* 10 ramos de categoria, 5 coroas cada */
+  const RN=['I','II','III','IV','V · Lenda'],FR=[0,.25,.5,.75,1],CO=[1,2,3,4,5];
+  MCATS.forEach((c,j)=>{
+    const a=-Math.PI/2+(j+.5)*Math.PI*2/10,bi=Math.round(((a+Math.PI/2)/(Math.PI/4)))%8,sz=CSZ[c[0]];let prev='b'+bi;
+    for(let r=0;r<5;r++){const rq=r===0?1:Math.ceil(sz*FR[r]),o={i:'c'+r+c[0],t:'mc'+(r>=3?' mc2':'')+(r===4?' lend':''),c:c[0],x:Math.cos(a)*(800+r*150),y:Math.sin(a)*(800+r*150),
+      n:'Coroa '+(c[0]==='leg'||c[0]==='gra'?'dos ':'das ')+c[1]+' '+RN[r],d:['+5% no valor de venda de ','-5% no tempo de crescimento de ','+5% de chance de colheita dupla em ','+10% no valor de venda e +10% de XP em ','Lenda: +10% no valor, -10% no tempo e colheita dourada em dobro em '][r]+c[1].toLowerCase()+'.',rq:rq,cost:CO[r],k:[]};
+      MST.push(o);MSN0[o.i]=o;L(prev,o.i);prev=o.i}
+  });
+  const cap={i:'cap',t:'cap',x:0,y:-1620,em:'👑',n:'Grão-Mestre da Fazenda',d:'+2 pontos de habilidade, +10% de XP e +5% no valor de tudo que você vende.',cost:11,rqT:TOTP,sp:2,k:[]};MST.push(cap);MSN0.cap=cap;
+  L('cap','c4rai');L('cap','c4mag');
+})();
+relax(MST,14);
+const MSN={};MST.forEach(o=>MSN[o.i]=o);
+/* ---------- Pesca: desenho (1 ponto a cada 2 níveis de pesca, até 30 pontos; 40 nós para escolher) ---------- */
+const PCATS=[['lin','Linha e anzol','#7ad7ff'],['rar','Raridade','#c58cf0'],['mer','Mercado do peixe','#f0c64a'],['lag','Lago de pesca','#5ec3a0'],['pei','Peixaria','#ff8a5c']];
+const PB={
+ lin:[['🎯','Mão firme','Barra de captura 10% maior no minigame.'],['⏳','Paciência','O peixe cansa 10% mais rápido.'],['🔍','Olho de pescador','Mostra o tamanho do peixe antes de puxar.'],['🎯','Mão de ferro','Barra de captura mais 10% maior.'],['⚓','Linha reforçada','15% menos chance de o peixe escapar.'],['⏳','Fisgada rápida','Os peixes mordem a isca 15% mais rápido.'],['p:festim_pescador','Mestre da linha','+10% de chance de captura perfeita e barra mais 10% maior.']],
+ rar:[['🐟','Água certa','+3% de chance de peixe raro.'],['🏆','Peixe grande','Peixes 10% maiores: mais valor e mais XP.'],['🐟','Ponto secreto','+3% de chance de peixe raro.'],['🏆','Troféu','+5% de chance de peixe recorde.'],['💧','Água funda','+2% de chance de Dourado e Pirarucu.'],['🐟','Faro de pescador','+4% de chance de peixe raro.'],['p:caviar_dourado','Caçador de lendas','Dobra a chance de pescar um Pirarucu.']],
+ mer:[['📈','Peixe fresco','+5% no valor dos peixes.'],['🎒','Balde maior','+2 vagas no balde de pesca.'],['📈','Freguesia','+5% no valor dos peixes.'],['🎒','Balde de mestre','+2 vagas no balde de pesca.'],['⭐','Pescador estudioso','+10% de XP de pesca.'],['📈','Banca famosa','+5% no valor dos peixes.'],['🏆','Rei da feira','+10% no valor dos peixes e +10% de XP de pesca.']],
+ lag:[['⏳','Água limpa','-10% no tempo das ovas no Lago de pesca.'],['🎲','Desova farta','+5% de chance de ova extra ao coletar.'],['⏳','Correnteza','-10% no tempo das ovas no Lago de pesca.'],['📈','Ova nobre','+10% no valor das ovas.'],['🎲','Cardume','+5% de chance de ova extra ao coletar.'],['⏳','Lago vivo','-5% no tempo das ovas.'],['p:ova_tilapia','Mestre do criadouro','-10% no tempo das ovas e +5% de chance de ova extra.']],
+ pei:[['⏱','Fogo alto','-10% no tempo de produção da Peixaria.'],['📈','Tempero da casa','+5% no valor dos pratos da Peixaria.'],['📦','Fila maior','+1 vaga na fila da Peixaria.'],['⏱','Mãos rápidas','-10% no tempo de produção da Peixaria.'],['📈','Receita de família','+5% no valor dos pratos da Peixaria.'],['📦','Cozinha grande','+1 vaga na fila da Peixaria.'],['p:peixaria','Chef do mar','-10% no tempo e +10% no valor dos pratos da Peixaria.']]};
+const PST=[{i:'ph',t:'phub',x:0,y:0,n:'Pescador',d:'O centro da Pesca. A cada 2 níveis de pesca você ganha 1 ponto, até 30 pontos no nível 60. São 42 nós: escolha onde investir.',k:[],f:1}];
+PCATS.forEach((c,bi)=>{
+  const a=-Math.PI/2+bi*Math.PI*2/5,P=(r,lat)=>[Math.cos(a)*r-Math.sin(a)*lat,Math.sin(a)*r+Math.cos(a)*lat];
+  PB[c[0]].forEach((q,j)=>{const last=j===6,lat=j<2||last?0:(j%2?-60:60),pos=P(260+j*125+(last?60:0),lat);
+    PST.push({i:c[0]+j,t:last?'notable':'pbonus',c:c[0],x:pos[0],y:pos[1],em:q[0],n:q[1],d:q[2],l:last?40:j*6||0,k:[]})});
+});
+const PSN0={};PST.forEach(o=>PSN0[o.i]=o);
+const PL=(a,b)=>{PSN0[a].k.push(b);PSN0[b].k.push(a)};
+PCATS.forEach(c=>{PL('ph',c[0]+'0');for(let j=1;j<7;j++){PL(c[0]+(j-1),c[0]+j);if(j>=3&&j<6)PL(c[0]+(j-2),c[0]+j)}});
+[['lin','rar','🎣','Paciência de pescador','+2% de chance de peixe raro e barra de captura 5% maior.'],['rar','mer','🏆','Troféu na feira','+10% no valor dos peixes raros.'],['mer','lag','💧','Criadouro','+5% no valor das ovas.'],['lag','pei','⏱','Do lago à cozinha','-5% no tempo da Peixaria.'],['pei','lin','🪱','Isca caseira','10% de chance de não gastar a isca ao pescar.']].forEach((b,n)=>{
+  const A=PSN0[b[0]+'3'],B=PSN0[b[1]+'3'],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,f=(Math.hypot(mx,my)+70)/Math.hypot(mx,my);
+  const o={i:'pb'+n,t:'bridge',c:'pbr',x:mx*f,y:my*f,em:b[2],n:b[3],d:b[4],l:10,k:[]};PST.push(o);PSN0[o.i]=o;PL(A.i,o.i);PL(o.i,B.i)});
+/* Peixaria: 2 nós extras de fila (total +4 na pesca: fila 4 → 8) */
+(function(){const a=-Math.PI/2+4*Math.PI*2/5,cx=Math.cos(a),cy=Math.sin(a),nx=-cy,ny=cx;
+  [['pei7','pei4',-1,'📦','Bancada extra','+1 vaga na fila da Peixaria.',30],['pei8','pei5',1,'📦','Cozinha de mestre','+1 vaga na fila da Peixaria.',36]].forEach(q=>{
+    const A=PSN0[q[1]],o={i:q[0],t:'pbonus',c:'pei',x:A.x+nx*q[2]*150+cx*40,y:A.y+ny*q[2]*150+cy*40,em:q[3],n:q[4],d:q[5],l:q[6],k:[]};
+    PST.push(o);PSN0[o.i]=o;PL(q[1],o.i)});})();
+relax(PST,14);
+const PSN=PSN0;
+/* o braço de peixes sai do ramo Animais: agora a pesca tem a própria aba */
+for(let k=SKT.length-1;k>=0;k--){if(SKT[k].i.indexOf('ani_lagop')===0)SKT.splice(k,1)}
+SKT.forEach(o=>{o.k=o.k.filter(j=>j.indexOf('ani_lagop')!==0)});
+/* oficinas: +2 nós de fila depois do Mestre (fila 4 → 8 em cada uma) */
+(function(){const by={};SKT.forEach(o=>by[o.i]=o);
+  [['moinho','Moinho'],['padaria','Padaria'],['queijaria','Queijaria'],['composteira','Composteira']].forEach(([b,nm])=>{
+    const A=by['prod_'+b+'2'],B=by['prod_'+b+'3'],L=Math.hypot(B.x-A.x,B.y-A.y),ux=(B.x-A.x)/L,uy=(B.y-A.y)/L;
+    [['Bancada extra',20],['Oficina ampliada',30]].forEach((q,j)=>{
+      const prev=j?by['prod_'+b+'4']:B,o={i:'prod_'+b+(4+j),t:'bonus',c:'prod',x:Math.round(B.x+ux*110*(j+1)),y:Math.round(B.y+uy*110*(j+1)),n:q[0],d:'+1 vaga na fila da '+nm,ic:'e:📦',l:q[1],k:[prev.i],e:{['wq:'+b]:1}};
+      prev.k.push(o.i);SKT.push(o);by[o.i]=o});
+  });})();
+/* afasta nós que ficaram por cima ou colados (raio visual de cada tipo + folga) */
+function nodeR(o){const t=o.t,lb=o.l?10:0;if(t==='hub'||t==='mhub'||t==='phub')return 75;if(t==='cap')return 60;if(t==='notable')return (o.sm?37:48)+lb;
+  if(t==='plant'||t==='start')return 31+lb;if(t==='bonus')return 29+lb;if(t==='bridge')return 34+lb;if(t==='pbonus')return 31+lb;
+  if(t.indexOf('mc')===0)return 44;if(t.indexOf('mg')===0||t.indexOf('mh')===0)return 38;return 32}
+function relax(L,gap){const fix=o=>/hub$/.test(o.t)||o.t==='start';
+  for(let it=0;it<300;it++){let moved=0;
+    for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b];let dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);const m=nodeR(A)+nodeR(B)+gap;
+      if(d>=m)continue;if(d<.01){dx=Math.cos(a+b);dy=Math.sin(a+b);d=1}
+      const push=(m-d)/2+.5,ux=dx/d,uy=dy/d,fa=fix(A),fb=fix(B);if(fa&&fb)continue;
+      const ka=fa?0:fb?2:1,kb=fb?0:fa?2:1;A.x-=ux*push*ka;A.y-=uy*push*ka;B.x+=ux*push*kb;B.y+=uy*push*kb;moved++}
+    if(!moved)break}
+  L.forEach(o=>{o.x=Math.round(o.x);o.y=Math.round(o.y)})}
+/* Produção e Animais: cada sub-ramo sai em leque, com espaço entre as linhas */
+(function(){const by={};SKT.forEach(o=>by[o.i]=o);
+  [['prod0','prod_'],['ani0','ani_']].forEach(([rid,pre])=>{const R=by[rid],a=Math.atan2(R.y,R.x);
+    const subs=R.k.filter(j=>j.indexOf(pre)===0&&/0$/.test(j)).map(j=>j.slice(0,-1));
+    subs.forEach((sb,j)=>{const aj=a+(j-(subs.length-1)/2)*0.3,cx=Math.cos(aj),cy=Math.sin(aj);
+      for(let n=0;by[sb+n];n++){const o=by[sb+n],d=230+n*115+(o.t==='notable'?30:0)+(n>3?30:0);o.x=R.x+cx*d;o.y=R.y+cy*d}});
+  });})();
+SKT.forEach(o=>{if(o.n)o.n=o.n.replace('Mestre das Legumes','Mestre dos Legumes').replace('Mestre das Grãos','Mestre dos Grãos')});
+relax(SKT,14);
+const SKN={};SKT.forEach(o=>SKN[o.i]=o);
+
+/* ---------- estado da simulação ---------- */
+const st={tab:'h',lv:24,ms:12,fl:16,h:new Set(),m:new Set(),p:new Set(),sel:null};
+const $=id=>document.getElementById(id);
+const msCat=()=>{const o={};let used=0;const rem=[];MCATS.forEach(c=>{const v=st.ms*CSZ[c[0]]/TOTP;o[c[0]]=Math.floor(v);used+=o[c[0]];rem.push([v-o[c[0]],c[0]])});rem.sort((a,b)=>b[0]-a[0]);for(let k=0;k<st.ms-used;k++)o[rem[k][1]]++;return o};
+const costOf=id=>st.tab==='m'?(MSN[id].cost||1):1;
+const bonusSP=()=>[...st.m].reduce((s,id)=>s+(MSN[id].sp||0),0);
+const ptsH=()=>Math.floor(st.lv/2)+bonusSP()-st.h.size;
+const ptsP=()=>Math.floor(st.fl/2)-st.p.size;
+const ptsM=()=>st.ms-[...st.m].reduce((a,id)=>a+(MSN[id].cost||1),0);
+const hasH=id=>{const o=SKN[id];return !!o&&(o.f||o.t==='hub'||st.h.has(id))};
+const hasM=id=>{const o=MSN[id];return !!o&&(o.f||st.m.has(id))};
+const hasP=id=>{const o=PSN[id];return !!o&&(o.f||st.p.has(id))};
+const N=()=>st.tab==='h'?SKN:st.tab==='p'?PSN:MSN;
+const has=id=>st.tab==='h'?hasH(id):st.tab==='p'?hasP(id):hasM(id);
+const MLIM=4,isPM=o=>st.tab==='h'&&o&&o.t==='notable'&&!o.sm;
+const pmUsed=()=>SKT.filter(o=>o.t==='notable'&&!o.sm&&st.h.has(o.i)).length;
+const pmBlock=id=>{const o=N()[id];return isPM(o)&&!has(id)&&pmUsed()>=MLIM};
+const avail=id=>{const o=N()[id];return !!o&&!has(id)&&o.k.some(has)};
+const reqOk=id=>{const o=N()[id];if(st.tab==='h')return !o.l||o.l<=st.lv;if(st.tab==='p')return !o.l||o.l<=st.fl;if(o.rq)return msCat()[o.c]>=o.rq;if(o.rqT)return st.ms>=o.rqT;return true};
+const pts=()=>st.tab==='h'?ptsH():st.tab==='p'?ptsP():ptsM();
+
+/* ---------- desenho ---------- */
+const W=$('w'),SVG=$('svg'),VP=$('vp'),C=1800,ns='http://www.w3.org/2000/svg';
+let V={x:0,y:0,z:.45},EL={},LN={};
+function icon(o,px){
+  if(st.tab==='p'){
+    if(o.t==='phub')return ico('🎣',90);
+    if(String(o.em).indexOf('p:')===0)return img((IC.p||{})[o.em.slice(2)],px,'🐟');
+    return ico(o.em,px);
+  }
+  if(st.tab==='m'){
+    if(o.t==='mhub')return ico('🏅',90);
+    if(o.c)return cic(lastOf(o.c),px)+`<span class="crw">${ico('👑',24)}</span>`;
+    return ico(o.em,px);
+  }
+  const k=(o.ic||'').slice(0,2),v=(o.ic||'').slice(2);
+  if(o.t==='hub')return bic('casagrande',100);
+  if(k==='c:'){const P=o.p||[v];if(P.length<2||px>50)return cic(P[0],px);
+    return `<span style="position:relative;display:block;width:${px+6}px;height:${px}px">${P.slice(0,3).map((id,i,a)=>{const off=(i-(a.length-1)/2)*11;return `<span style="position:absolute;left:${3+off}px;top:${Math.abs(off)*.4}px">${cic(id,px-6)}</span>`}).join('')}</span>`}
+  if(k==='b:')return bic(v,px);
+  if(k==='m:')return cic(lastOf(v),px);
+  return ico(v,px);
+}
+function build(){
+  W.querySelectorAll('.nd,.lab').forEach(e=>e.remove());SVG.innerHTML='';EL={};LN={};
+  VP.classList.toggle('mast',st.tab==='m');VP.classList.toggle('fish',st.tab==='p');
+  const P=(a,r)=>(C+Math.cos(a)*r)+' '+(C+Math.sin(a)*r);
+  if(st.tab==='h'){
+    CATS.forEach((ct,si)=>{const a0=-Math.PI/2+(si-.5)*Math.PI/6,a1=a0+Math.PI/6,p=document.createElementNS(ns,'path');
+      p.setAttribute('d',`M${P(a0,140)} L${P(a0,1650)} A1650 1650 0 0 1 ${P(a1,1650)} L${P(a1,140)} A140 140 0 0 0 ${P(a0,140)}`);
+      p.setAttribute('fill',COL[ct[0]]);p.setAttribute('fill-opacity','.07');SVG.appendChild(p);
+      const a=-Math.PI/2+si*Math.PI/6;W.insertAdjacentHTML('beforeend',`<div class="lab" style="left:${C+Math.cos(a)*205}px;top:${C+Math.sin(a)*205}px"><i style="background:${COL[ct[0]]}"></i>${ct[1]}</div>`)});
+  }else if(st.tab==='p'){
+    PCATS.forEach((c,bi)=>{const a0=-Math.PI/2+(bi-.5)*Math.PI*2/5,a1=a0+Math.PI*2/5,p=document.createElementNS(ns,'path');
+      p.setAttribute('d',`M${P(a0,140)} L${P(a0,1300)} A1300 1300 0 0 1 ${P(a1,1300)} L${P(a1,140)} A140 140 0 0 0 ${P(a0,140)}`);p.setAttribute('fill',c[2]);p.setAttribute('fill-opacity','.08');SVG.appendChild(p);
+      const a=-Math.PI/2+bi*Math.PI*2/5;W.insertAdjacentHTML('beforeend',`<div class="lab" style="left:${C+Math.cos(a)*175}px;top:${C+Math.sin(a)*175}px"><i style="background:${c[2]}"></i>${c[1]}</div>`)});
+  }else{
+    MCATS.forEach((c,j)=>{const a=-Math.PI/2+(j+.5)*Math.PI*2/10;W.insertAdjacentHTML('beforeend',`<div class="lab" style="left:${C+Math.cos(a)*1520}px;top:${C+Math.sin(a)*1520}px"><i style="background:${COL[c[0]]}"></i>${c[1]}</div>`)});
+    [440,620,1100,1400].forEach(r=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',C);c.setAttribute('cy',C);c.setAttribute('r',r);c.setAttribute('fill','none');c.setAttribute('stroke','rgba(255,216,74,.08)');c.setAttribute('stroke-width','2');SVG.appendChild(c)});
+  }
+  const L=st.tab==='h'?SKT:st.tab==='p'?PST:MST,seen={};
+  L.forEach(o=>o.k.forEach(j=>{const b=N()[j];if(!b)return;const key=o.i<j?o.i+'|'+j:j+'|'+o.i;if(seen[key])return;seen[key]=1;
+    const p=document.createElementNS(ns,'path');p.setAttribute('d',`M${C+o.x} ${C+o.y} L${C+b.x} ${C+b.y}`);p.setAttribute('class','ln');SVG.appendChild(p);LN[o.i+'|'+j]=p;LN[j+'|'+o.i]=p}));
+  L.forEach(o=>{const d=document.createElement('div');d.className='nd '+o.t+(o.sm?' sm':'');d.style.left=(C+o.x)+'px';d.style.top=(C+o.y)+'px';
+    const px=o.t==='hub'||o.t==='mhub'||o.t==='phub'?96:o.t==='pbonus'?36:o.t==='notable'?(o.sm?40:46):o.t==='bonus'||o.t==='bridge'?24:o.t==='cap'?64:o.t==='mg'?40:o.t.indexOf('mc')===0?44:36;
+    let h=icon(o,px);
+    if(o.p&&o.p.length>1)h+=`<span class="ct">${o.p.length}</span>`;
+    if(o.l&&o.t!=='start')h+=`<span class="lv">${st.tab==='p'?'Pesca ':'Nv '}${o.l}</span>`;
+    if(st.tab==='m'&&o.cost)h+=`<span class="lv">${o.cost} pt${o.cost>1?'s':''}</span>`;if(o.rq)h+=`<span class="rq">${o.rq} no máx.</span>`;if(o.rqT)h+=`<span class="rq">${o.rqT} no máx.</span>`;
+    d.innerHTML=(o.t==='bonus'||o.t==='bridge')?`<span class="in">${h}</span>`:h;
+    d.onclick=e=>{e.stopPropagation();show(o.i)};W.appendChild(d);EL[o.i]=d});
+  $('leg').innerHTML=st.tab==='p'?'<span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="d"></i>Ponte</span><span><i class="m"></i>Mestre</span>':st.tab==='h'?'<span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="d"></i>Bônus</span><span><i class="m"></i>Mestre</span>':'<span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="m"></i>Bônus geral</span><span><i style="border-radius:5px;border-color:#a06a1c;background:#f0d78c"></i>Coroa da categoria</span>';
+  paint();
+}
+function paint(){
+  const p=pts();
+  for(const id in EL){const on=has(id),av=!on&&avail(id)&&reqOk(id)&&!pmBlock(id)&&p>=costOf(id);EL[id].classList.toggle('on',on);EL[id].classList.toggle('av',av);EL[id].classList.toggle('lock',!on&&!(avail(id)&&reqOk(id)&&!pmBlock(id)));EL[id].classList.toggle('sel',id===st.sel)}
+  for(const key in LN){const q=key.split('|'),a=has(q[0]),b=has(q[1]);LN[key].classList.toggle('on',a&&b);LN[key].classList.toggle('avl',(a&&!b&&avail(q[1]))||(b&&!a&&avail(q[0])))}
+  $('ptH').textContent=ptsH();$('ptM').textContent=ptsM();$('ptP').textContent=ptsP();
+  $('rst').disabled=st.tab==='m'||!(st.tab==='p'?st.p.size:st.h.size);$('rst').title=st.tab==='m'?'A Maestria não reinicia':'Devolve os pontos de habilidade';
+  const mc=msCat();$('simtx').textContent=`Pontos de habilidade: ${Math.floor(st.lv/2)} pelo nível`+(bonusSP()?` + ${bonusSP()} da Maestria`:'')+` · Maestria por categoria: `+MCATS.filter(c=>mc[c[0]]).map(c=>c[1]+' '+mc[c[0]]).join(', ');
+}
+function apply(inst){const vw=VP.clientWidth,vh=VP.clientHeight;W.style.transition=inst?'none':'';W.style.transform=`translate(${vw/2-(C+V.x)*V.z}px,${vh/2-(C+V.y)*V.z}px) scale(${V.z})`}
+const kindH={hub:'Centro',start:'Início do ramo',plant:'Libera plantas',bonus:'Bônus',notable:'Mestre do ramo',bridge:'Ponte entre ramos'};
+function show(id){
+  st.sel=id;const o=N()[id],t=$('tip');let h;
+  if(st.tab==='h'){
+    const cat=(CATS.find(c=>c[0]===o.c)||[0,''])[1];
+    h=`<h3>${o.t==='hub'?bic('casagrande',34):icon(o,34)}<span>${esc(o.p&&o.p.length>1?o.p.length+' plantas':o.n)}</span></h3><span class="tg" style="background:${COL[o.c]||'#b07a2a'}">${kindH[o.t]}${cat?' · '+cat:''}</span>`;
+    if(o.t==='hub')h+=`<p>O centro da sua árvore. Você ganha <b>1 ponto a cada 2 níveis</b> (o primeiro no nível 2), mais os pontos da <b>Herança</b> na Maestria.</p><div class="box"><div>Pontos livres: <b>${ptsH()}</b></div><div>Nós liberados: <b>${st.h.size}</b> de ${SKT.filter(q=>!q.f&&q.t!=='hub').length-(10-MLIM)} possíveis</div><div>Mestres de plantas: <b>${pmUsed()}</b> de ${MLIM}</div></div>`;
+    else h+=`<p>${esc(o.d)}</p>`;
+    if(o.p)h+=`<div class="pl">${o.p.map(c=>`<div>${cic(c,40)}<span>${esc(CROPN[c][0])}</span><span class="lvx${CROPN[c][1]>st.lv?' no':''}">Nv ${CROPN[c][1]}</span></div>`).join('')}</div>`;
+  }else if(st.tab==='p'){
+    const pc=PCATS.find(c=>c[0]===o.c);
+    h=`<h3>${icon(o,34)}<span>${esc(o.n)}</span></h3><span class="tg" style="background:${pc?pc[2]:'#2a8fc0'}">${o.t==='phub'?'Centro':o.t==='bridge'?'Ponte entre ramos':o.t==='notable'?'Mestre · '+pc[1]:pc[1]}</span><p>${esc(o.d)}</p>`;
+    if(o.t==='phub')h+=`<div class="box"><div>Nível de pesca: <b>${st.fl}</b> de 60</div><div>Pontos de pesca livres: <b>${ptsP()}</b></div><div>Nós liberados: <b>${st.p.size}</b> de ${PST.length-1}</div></div>`;
+    else if(o.l)h+=`<div class="box"><div>Requisito: <b>nível de pesca ${o.l}</b></div></div>`;
+  }else{
+    const cat=o.c?(MCATS.find(c=>c[0]===o.c)||[0,''])[1]:'';
+    h=`<h3>${icon(o,34)}<span>${esc(o.n)}</span></h3><span class="tg" style="background:${o.c?COL[o.c]:'#b8862a'}">${o.t==='mhub'?'Centro':o.c?'Coroa · '+cat:o.t==='cap'?'Grão-Mestre':o.sp?'Herança':'Bônus geral'}</span><p>${esc(o.d)}</p>`;
+    if(o.t==='mhub'){const mc=msCat();h+=`<div class="box"><div>Plantas no prestígio máximo: <b>${st.ms}</b></div><div>Pontos de maestria livres: <b>${ptsM()}</b></div><div>Para fechar tudo: <b>${TOTP} plantas</b> (todas)</div></div><div class="chips">${MCATS.map(c=>`<span class="${mc[c[0]]?'ok':''}">${c[1]} ${mc[c[0]]}</span>`).join('')}</div><p style="opacity:.8">Na simulação, as plantas no máximo são distribuídas entre as categorias proporcionalmente ao tamanho de cada uma.</p>`}
+    if(o.cost)h+=`<div class="box"><div>Custo: <b>${o.cost} ponto${o.cost>1?'s':''} de maestria</b></div></div>`;
+    if(o.rq)h+=`<div class="box"><div>Requisito: <b>${o.rq} planta${o.rq>1?'s':''} de ${esc(cat.toLowerCase())}</b> no prestígio máximo</div><div>Você tem: <b>${msCat()[o.c]}</b></div></div>`;
+    if(o.rqT)h+=`<div class="box"><div>Requisito: <b>${o.rqT} plantas</b> no prestígio máximo</div><div>Você tem: <b>${st.ms}</b></div></div>`;
+  }
+  if(isPM(o))h+=`<div class="box"><div>Mestres de plantas escolhidos: <b>${pmUsed()}</b> de ${MLIM}</div><div style="opacity:.8">Só dá para ter ${MLIM} dos 10 Mestres de plantas. Para trocar, é preciso reiniciar a árvore.</div></div>`;
+  if(o.t!=='hub'&&o.t!=='mhub'&&o.t!=='phub'){
+    if(has(id))h+=`<button class="bt off" disabled>✓ ${o.f?'Já vem liberado':'Liberado'}</button>`;
+    else if(!avail(id))h+=`<button class="bt off" disabled>🔒 Ligue um nó vizinho primeiro</button>`;
+    else if(pmBlock(id))h+=`<button class="bt off" disabled>🔒 Você já tem ${MLIM} Mestres de plantas</button>`;
+    else if(!reqOk(id))h+=`<button class="bt off" disabled>🔒 ${st.tab==='h'?'Precisa do nível '+o.l:st.tab==='p'?'Precisa do nível de pesca '+o.l:'Requisito de maestria'}</button>`;
+    else if(pts()<costOf(id))h+=`<button class="bt off" disabled>Faltam ${costOf(id)-Math.max(0,pts())} ponto${costOf(id)-Math.max(0,pts())>1?'s':''}</button>`;
+    else h+=`<button class="bt${st.tab==='m'?' gold':st.tab==='p'?' blue':''}" id="go">Desbloquear · ${costOf(id)} ponto${costOf(id)>1?'s':''}${st.tab==='m'?' de maestria':st.tab==='p'?' de pesca':''}</button>`;
+  }
+  t.innerHTML=h;const b=$('go');if(b)b.onclick=()=>unlock(id);paint();
+}
+function unlock(id){
+  (st.tab==='h'?st.h:st.tab==='p'?st.p:st.m).add(id);
+  N()[id].k.forEach(q=>{if(has(q)){const p=LN[id+'|'+q];if(p){const len=p.getTotalLength();p.style.setProperty('--l',len);p.classList.add('on','grow');setTimeout(()=>p.classList.remove('grow'),800)}}});
+  const d=EL[id];setTimeout(()=>{d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');show(id)},420);
+}
+function setTab(t){
+  st.tab=t;st.sel=null;$('tabH').setAttribute('aria-selected',t==='h');$('tabM').setAttribute('aria-selected',t==='m');$('tabP').setAttribute('aria-selected',t==='p');
+  build();V={x:0,y:t==='m'?-60:0,z:innerWidth<700?(t==='m'?.2:t==='p'?.28:.32):(t==='m'?.24:t==='p'?.4:.45)};apply(1);show(t==='h'?'hub':t==='p'?'ph':'mh');
+}
+function resetAsk(){
+  if(st.tab==='m')return;const P=st.tab==='p',set=P?st.p:st.h,lv=st.lv,cost=5000+Math.max(0,lv-20)*2000;
+  $('tip').innerHTML=`<h3>↻ Reiniciar a árvore</h3><p>Todos os <b>${set.size} pontos${P?' de pesca':''}</b> voltam para você escolher de novo.</p><div class="box"><div>Custo: <b>${cost.toLocaleString('pt-BR')} Koins</b> (nível ${lv})</div>${P?'':'<div>🥀 Plantas dos ramos devolvidos murcham</div><div>💤 Árvores frutíferas desses ramos ficam dormentes</div>'}<div>⏳ Depois, só dá para reiniciar de novo em 7 dias</div></div><button class="bt danger" id="rok">Reiniciar por ${cost.toLocaleString('pt-BR')} Koins</button><button class="bt off" id="rno">Cancelar</button>`;
+  $('rok').onclick=()=>{set.clear();show(P?'ph':'hub')};$('rno').onclick=()=>show(st.sel||'hub');
+}
+/* arrastar e zoom */
+const ptr={};let drag=null,pin=null;const cz=z=>Math.max(.18,Math.min(1.4,z));
+VP.addEventListener('pointerdown',e=>{if(e.target.closest('.tip,.zm,.nd'))return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};const k=Object.keys(ptr);
+  if(k.length===1)drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};else if(k.length===2){const a=ptr[k[0]],b=ptr[k[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z};drag=null}});
+VP.addEventListener('pointermove',e=>{if(!ptr[e.pointerId])return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};const k=Object.keys(ptr);
+  if(pin&&k.length===2){const a=ptr[k[0]],b=ptr[k[1]];V.z=cz(pin.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pin.d));apply(1)}
+  else if(drag){V.x=drag.vx-(e.clientX-drag.x)/V.z;V.y=drag.vy-(e.clientY-drag.y)/V.z;apply(1)}});
+const up=e=>{delete ptr[e.pointerId];if(Object.keys(ptr).length<2)pin=null;if(!Object.keys(ptr).length)drag=null};
+VP.addEventListener('pointerup',up);VP.addEventListener('pointercancel',up);
+VP.addEventListener('wheel',e=>{e.preventDefault();V.z=cz(V.z*Math.exp(-e.deltaY*.0015));apply(1)},{passive:false});
+$('zi').onclick=()=>{V.z=cz(V.z*1.3);apply()};$('zo').onclick=()=>{V.z=cz(V.z/1.3);apply()};$('zc').onclick=()=>setTab(st.tab);
+$('tabH').onclick=()=>setTab('h');$('tabM').onclick=()=>setTab('m');$('tabP').onclick=()=>setTab('p');
+$('rst').onclick=resetAsk;$('how').onclick=()=>{$('dlg').hidden=false};$('dlgx').onclick=()=>{$('dlg').hidden=true};
+$('dlg').onclick=e=>{if(e.target.id==='dlg')$('dlg').hidden=true};
+$('lv').oninput=e=>{st.lv=+e.target.value;$('lvo').textContent=st.lv;
+  /* tira nós acima do nível e o excesso de pontos */
+  for(const id of [...st.h]){const o=SKN[id];if(o.l&&o.l>st.lv)st.h.delete(id)}
+  while(ptsH()<0){st.h.delete([...st.h].pop())}
+  show(st.sel||(st.tab==='h'?'hub':st.tab==='p'?'ph':'mh'))};
+$('fl').oninput=e=>{st.fl=+e.target.value;$('flo').textContent=st.fl;
+  for(const id of [...st.p]){const o=PSN[id];if(o.l&&o.l>st.fl)st.p.delete(id)}
+  while(ptsP()<0)st.p.delete([...st.p].pop());
+  show(st.sel||(st.tab==='h'?'hub':st.tab==='p'?'ph':'mh'))};
+$('ms').oninput=e=>{st.ms=+e.target.value;$('mso').textContent=st.ms;
+  for(const id of [...st.m]){const o=MSN[id];if((o.rq&&msCat()[o.c]<o.rq)||(o.rqT&&st.ms<o.rqT))st.m.delete(id)}
+  while(ptsM()<0)st.m.delete([...st.m].pop());
+  for(const id of [...st.m]){if(!MSN[id].k.some(q=>q==='mh'||st.m.has(q)))st.m.delete(id)}
+  while(ptsH()<0)st.h.delete([...st.h].pop());
+  show(st.sel||(st.tab==='h'?'hub':st.tab==='p'?'ph':'mh'))};
+addEventListener('resize',()=>apply(1));
+Promise.all(['icones1.json','icones2.json'].map(f=>fetch(f).then(r=>r.json()).catch(()=>({})))).then(a=>{
+  IC.p={};a.forEach(p=>{Object.assign(IC.c,p.c||{});Object.assign(IC.b,p.b||{});Object.assign(IC.i,p.i||{});Object.assign(IC.p,p.p||{})});
+  $('ld').remove();
+  if(IC.b.arvore)$('ttic').innerHTML=img(IC.b.arvore,32);
+  if(IC.b.arvore)$('tabHi').innerHTML=img(IC.b.arvore,26);
+  if(IC.i['🏅'])$('tabMi').innerHTML=img(IC.i['🏅'],26);
+  if(IC.i['🎣'])$('tabPi').innerHTML=img(IC.i['🎣'],26);
+  setTab('h');
+});
+}
+</script>
+</body>
+</html>

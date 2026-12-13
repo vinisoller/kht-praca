@@ -1,0 +1,73 @@
+/* ===== Árvore de Habilidades (visual aprovado no protótipo) ===== */
+#sk{position:fixed;inset:0;z-index:60;font-family:"Baloo 2",sans-serif;color:#3b2a14;display:flex;flex-direction:column;background:#2a1a0c}
+#sk .skhd{min-height:60px;display:flex;align-items:center;gap:10px;padding:6px 14px;background:linear-gradient(#a0683a,#7d4c26);border-bottom:4px solid #4a2d14;box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative;z-index:3;flex-wrap:wrap}
+#sk .skt{font:800 24px "Baloo 2",sans-serif;color:#fff3c4;text-shadow:0 2px 0 #4a2d14;display:flex;align-items:center;gap:8px}
+#sk .skp{margin-left:auto;background:#fff3c4;border:3px solid #4a2d14;border-radius:14px;padding:3px 12px;font:800 17px "Baloo 2",sans-serif;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 #4a2d14}
+#sk .skp b{font-size:23px;color:#2f7d1e}#sk .skp span{font-size:13px;opacity:.8}
+#sk .skb{background:#fff3c4;border:3px solid #4a2d14;border-radius:12px;padding:5px 12px;font:800 14px "Baloo 2",sans-serif;box-shadow:0 3px 0 #4a2d14;color:#3b2a14;cursor:pointer}
+#sk .skb:disabled{opacity:.55;cursor:default}
+#sk .skx{width:42px;height:42px;border-radius:50%;background:#fff3c4;border:3px solid #4a2d14;font:900 20px sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #4a2d14;cursor:pointer;color:#3b2a14}
+#sk .skv{flex:1;position:relative;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,#2f5a24 0,#1f3d19 30%,#142a12 60%,#0d1c0c 100%);cursor:grab}
+#sk .skv:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:26px 26px;pointer-events:none}
+#sk .skw{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;transition:transform .9s cubic-bezier(.45,0,.2,1)}
+#sk svg{position:absolute;left:0;top:0;width:3600px;height:3600px;overflow:visible;pointer-events:none}
+#sk .ln{stroke:rgba(255,243,196,.16);stroke-width:3;fill:none;stroke-linecap:round}
+#sk .ln.avl{stroke:rgba(255,236,170,.55);stroke-width:3.5;stroke-dasharray:2 9}
+#sk .ln.on{stroke:#ffd84a;stroke-width:6;filter:drop-shadow(0 0 6px rgba(255,210,80,.8))}
+#sk .ln.grow{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:skgrow .7s ease-out forwards}
+@keyframes skgrow{to{stroke-dashoffset:0}}
+#sk .nd{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:filter .3s,box-shadow .3s}
+#sk .nd img{pointer-events:none}
+#sk .nd.plant,#sk .nd.start{width:62px;height:62px;background:radial-gradient(#fffaea,#e9d29c);border:4px solid #7a5230;box-shadow:0 4px 0 #3a2410}
+#sk .nd.bonus,#sk .nd.bridge{width:40px;height:40px;background:radial-gradient(#fff6dc,#dcc28a);border:3px solid #7a5230;box-shadow:0 3px 0 #3a2410;border-radius:12px;rotate:45deg}
+#sk .nd .in{rotate:-45deg;display:grid;place-items:center}
+#sk .nd.bridge{width:48px;height:48px;border-color:#b07a2a;background:radial-gradient(#fff3b0,#e6b94a)}
+#sk .nd.notable{width:96px;height:96px;background:radial-gradient(#fff6d0,#e8c766);border:6px solid #b8862a;box-shadow:0 5px 0 #5a3a10,0 0 0 6px rgba(255,216,74,.15)}
+#sk .nd.notable.sm{width:74px;height:74px;border-width:5px}
+#sk .nd.hub{width:150px;height:150px;background:radial-gradient(#fff8e0,#e6c98a);border:8px solid #6e4524;box-shadow:0 6px 0 #3a2410,0 0 40px rgba(255,220,120,.35)}
+#sk .nd.lock{filter:grayscale(.85) brightness(.55)}
+#sk .nd.av{animation:skpulse 1.6s ease-in-out infinite}
+#sk .nd.av.plant{border-color:#ffd84a}
+#sk .nd.on{filter:none;border-color:#3f9a2a;box-shadow:0 4px 0 #1f4d12,0 0 18px rgba(140,230,90,.75)}
+#sk .nd.on.notable{border-color:#ffd84a;box-shadow:0 5px 0 #5a3a10,0 0 30px rgba(255,216,74,.9)}
+#sk .nd.on.bridge{box-shadow:0 3px 0 #3a2410,0 0 18px rgba(255,216,74,.9)}
+#sk .nd.sel{outline:4px solid #fff3c4;outline-offset:3px}
+#sk .nd .ct{position:absolute;bottom:-9px;right:-9px;min-width:22px;height:22px;border-radius:11px;background:#3f9a2a;color:#fff;font:800 12px "Baloo 2",sans-serif;display:grid;place-items:center;border:2px solid #fff3c4;padding:0 4px}
+#sk .nd .lv{position:absolute;top:-12px;left:50%;translate:-50% 0;background:#4a2d14;color:#fff3c4;font:800 11px "Baloo 2",sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap}
+#sk .nd.lock .lv{background:#8a2a1a}
+#sk .nd.pop{animation:skpop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes skpop{0%{scale:.6}60%{scale:1.25}100%{scale:1}}
+@keyframes skpulse{0%,100%{box-shadow:0 4px 0 #3a2410,0 0 0 0 rgba(255,216,74,0)}50%{box-shadow:0 4px 0 #3a2410,0 0 0 8px rgba(255,216,74,.35)}}
+#sk .sklab{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#a0683a,#7d4c26);border:3px solid #4a2d14;border-radius:12px;color:#fff3c4;font:800 15px "Baloo 2",sans-serif;padding:1px 10px;white-space:nowrap;box-shadow:0 3px 0 #2a1a0c;text-shadow:0 1px 0 #4a2d14;pointer-events:none}
+#sk .sklab i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:2px solid #fff3c4;vertical-align:-1px}
+#sk .sktip{position:absolute;right:14px;top:14px;width:320px;max-width:calc(100% - 28px);max-height:calc(100% - 90px);overflow:auto;background:#fff3c4;border:4px solid #7a5230;border-radius:16px;box-shadow:0 6px 0 #4a2d14,0 10px 30px rgba(0,0,0,.4);padding:12px;z-index:4;cursor:default}
+#sk .sktip h3{margin:0 0 4px;font:800 20px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
+#sk .sktip .tg{display:inline-block;font:800 12px "Baloo 2",sans-serif;border-radius:8px;padding:1px 8px;color:#fff;margin-bottom:6px}
+#sk .sktip p{margin:6px 0;font:600 15px "Baloo 2",sans-serif;line-height:1.25}
+#sk .sktip .pl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#sk .sktip .pl div{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font:700 12px "Baloo 2",sans-serif;min-width:66px}
+#sk .sktip .lvx{opacity:.75}#sk .sktip .lvx.no{color:#b3261e;opacity:1}
+#sk .sktip .rsw{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:6px 8px;font:600 14px "Baloo 2",sans-serif;display:flex;flex-direction:column;gap:4px;margin:8px 0}
+#sk .sktip .bt{width:100%;margin-top:6px;background:linear-gradient(#7ed957,#4fae2e);border:3px solid #2f6d1a;border-radius:12px;color:#fff;font:800 17px "Baloo 2",sans-serif;padding:7px;box-shadow:0 3px 0 #2f6d1a;text-shadow:0 1px 0 #2f6d1a;cursor:pointer}
+#sk .sktip .bt.off,#sk .sktip .bt:disabled{background:#cdbb92;border-color:#8a7350;box-shadow:0 3px 0 #8a7350;text-shadow:none;color:#5a4528;cursor:default}
+#sk .sktip .bt.danger{background:linear-gradient(#f08a4b,#d0602a);border-color:#8a3a14;box-shadow:0 3px 0 #8a3a14;text-shadow:0 1px 0 #8a3a14}
+#sk .skleg{position:absolute;left:14px;bottom:12px;background:rgba(255,243,196,.95);border:3px solid #7a5230;border-radius:14px;padding:6px 10px;font:700 12px "Baloo 2",sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:4;box-shadow:0 4px 0 #4a2d14;pointer-events:none}
+#sk .skleg span{display:flex;align-items:center;gap:5px}
+#sk .skleg i{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #7a5230;background:#e9d29c}
+#sk .skleg i.g{border-color:#3f9a2a;background:#dff3c4}#sk .skleg i.y{border-color:#ffd84a}#sk .skleg i.l{filter:grayscale(1) brightness(.6)}
+#sk .skleg i.d{border-radius:4px;rotate:45deg;width:13px;height:13px}#sk .skleg i.m{border-color:#b8862a;width:20px;height:20px;background:#e8c766}
+#sk .skzm{position:absolute;right:14px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#sk .skzm button{width:42px;height:42px;border-radius:12px;background:#fff3c4;border:3px solid #4a2d14;font:900 20px "Baloo 2",sans-serif;box-shadow:0 3px 0 #4a2d14;cursor:pointer;color:#3b2a14}
+@media (max-width:700px){
+  #sk .skt{font-size:19px}#sk .skhd{gap:6px;padding:6px 8px}
+  #sk .sktip{top:auto;bottom:70px;left:10px;right:10px;width:auto;max-height:46%}
+  #sk .skleg{display:none}
+  #sk .skzm{right:auto;left:10px;top:10px;bottom:auto;flex-direction:row}
+  #sk .skzm button{width:38px;height:38px}
+}
+/* plantas travadas pela árvore: loja e menu de sementes */
+#shop .sc.skl .ic{filter:grayscale(.5)}
+#menu .lk.sk{background:#e9f5dc;color:#2f6d1a;border-color:#3f9a2a}
+#skbtn{position:relative}
+#skbtn em{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px;z-index:2}
+#skbtn em[hidden]{display:none}

@@ -2310,6 +2310,79 @@ body.kx-off .kx-in,body.kx-off .kx-in .mbox,body.kx-off .kx-bump,body.kx-off .kx
 #galbtn{position:relative}
 #galbtn em.gpe{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px;z-index:2}
 #galbtn em.gpe[hidden]{display:none}
+</style><style id="skcss">/* ===== Árvore de Habilidades (visual aprovado no protótipo) ===== */
+#sk{position:fixed;inset:0;z-index:60;font-family:"Baloo 2",sans-serif;color:#3b2a14;display:flex;flex-direction:column;background:#2a1a0c}
+#sk .skhd{min-height:60px;display:flex;align-items:center;gap:10px;padding:6px 14px;background:linear-gradient(#a0683a,#7d4c26);border-bottom:4px solid #4a2d14;box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative;z-index:3;flex-wrap:wrap}
+#sk .skt{font:800 24px "Baloo 2",sans-serif;color:#fff3c4;text-shadow:0 2px 0 #4a2d14;display:flex;align-items:center;gap:8px}
+#sk .skp{margin-left:auto;background:#fff3c4;border:3px solid #4a2d14;border-radius:14px;padding:3px 12px;font:800 17px "Baloo 2",sans-serif;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 #4a2d14}
+#sk .skp b{font-size:23px;color:#2f7d1e}#sk .skp span{font-size:13px;opacity:.8}
+#sk .skb{background:#fff3c4;border:3px solid #4a2d14;border-radius:12px;padding:5px 12px;font:800 14px "Baloo 2",sans-serif;box-shadow:0 3px 0 #4a2d14;color:#3b2a14;cursor:pointer}
+#sk .skb:disabled{opacity:.55;cursor:default}
+#sk .skx{width:42px;height:42px;border-radius:50%;background:#fff3c4;border:3px solid #4a2d14;font:900 20px sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #4a2d14;cursor:pointer;color:#3b2a14}
+#sk .skv{flex:1;position:relative;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,#2f5a24 0,#1f3d19 30%,#142a12 60%,#0d1c0c 100%);cursor:grab}
+#sk .skv:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:26px 26px;pointer-events:none}
+#sk .skw{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;transition:transform .9s cubic-bezier(.45,0,.2,1)}
+#sk svg{position:absolute;left:0;top:0;width:3600px;height:3600px;overflow:visible;pointer-events:none}
+#sk .ln{stroke:rgba(255,243,196,.16);stroke-width:3;fill:none;stroke-linecap:round}
+#sk .ln.avl{stroke:rgba(255,236,170,.55);stroke-width:3.5;stroke-dasharray:2 9}
+#sk .ln.on{stroke:#ffd84a;stroke-width:6;filter:drop-shadow(0 0 6px rgba(255,210,80,.8))}
+#sk .ln.grow{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:skgrow .7s ease-out forwards}
+@keyframes skgrow{to{stroke-dashoffset:0}}
+#sk .nd{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:filter .3s,box-shadow .3s}
+#sk .nd img{pointer-events:none}
+#sk .nd.plant,#sk .nd.start{width:62px;height:62px;background:radial-gradient(#fffaea,#e9d29c);border:4px solid #7a5230;box-shadow:0 4px 0 #3a2410}
+#sk .nd.bonus,#sk .nd.bridge{width:40px;height:40px;background:radial-gradient(#fff6dc,#dcc28a);border:3px solid #7a5230;box-shadow:0 3px 0 #3a2410;border-radius:12px;rotate:45deg}
+#sk .nd .in{rotate:-45deg;display:grid;place-items:center}
+#sk .nd.bridge{width:48px;height:48px;border-color:#b07a2a;background:radial-gradient(#fff3b0,#e6b94a)}
+#sk .nd.notable{width:96px;height:96px;background:radial-gradient(#fff6d0,#e8c766);border:6px solid #b8862a;box-shadow:0 5px 0 #5a3a10,0 0 0 6px rgba(255,216,74,.15)}
+#sk .nd.notable.sm{width:74px;height:74px;border-width:5px}
+#sk .nd.hub{width:150px;height:150px;background:radial-gradient(#fff8e0,#e6c98a);border:8px solid #6e4524;box-shadow:0 6px 0 #3a2410,0 0 40px rgba(255,220,120,.35)}
+#sk .nd.lock{filter:grayscale(.85) brightness(.55)}
+#sk .nd.av{animation:skpulse 1.6s ease-in-out infinite}
+#sk .nd.av.plant{border-color:#ffd84a}
+#sk .nd.on{filter:none;border-color:#3f9a2a;box-shadow:0 4px 0 #1f4d12,0 0 18px rgba(140,230,90,.75)}
+#sk .nd.on.notable{border-color:#ffd84a;box-shadow:0 5px 0 #5a3a10,0 0 30px rgba(255,216,74,.9)}
+#sk .nd.on.bridge{box-shadow:0 3px 0 #3a2410,0 0 18px rgba(255,216,74,.9)}
+#sk .nd.sel{outline:4px solid #fff3c4;outline-offset:3px}
+#sk .nd .ct{position:absolute;bottom:-9px;right:-9px;min-width:22px;height:22px;border-radius:11px;background:#3f9a2a;color:#fff;font:800 12px "Baloo 2",sans-serif;display:grid;place-items:center;border:2px solid #fff3c4;padding:0 4px}
+#sk .nd .lv{position:absolute;top:-12px;left:50%;translate:-50% 0;background:#4a2d14;color:#fff3c4;font:800 11px "Baloo 2",sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap}
+#sk .nd.lock .lv{background:#8a2a1a}
+#sk .nd.pop{animation:skpop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes skpop{0%{scale:.6}60%{scale:1.25}100%{scale:1}}
+@keyframes skpulse{0%,100%{box-shadow:0 4px 0 #3a2410,0 0 0 0 rgba(255,216,74,0)}50%{box-shadow:0 4px 0 #3a2410,0 0 0 8px rgba(255,216,74,.35)}}
+#sk .sklab{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#a0683a,#7d4c26);border:3px solid #4a2d14;border-radius:12px;color:#fff3c4;font:800 15px "Baloo 2",sans-serif;padding:1px 10px;white-space:nowrap;box-shadow:0 3px 0 #2a1a0c;text-shadow:0 1px 0 #4a2d14;pointer-events:none}
+#sk .sklab i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:2px solid #fff3c4;vertical-align:-1px}
+#sk .sktip{position:absolute;right:14px;top:14px;width:320px;max-width:calc(100% - 28px);max-height:calc(100% - 90px);overflow:auto;background:#fff3c4;border:4px solid #7a5230;border-radius:16px;box-shadow:0 6px 0 #4a2d14,0 10px 30px rgba(0,0,0,.4);padding:12px;z-index:4;cursor:default}
+#sk .sktip h3{margin:0 0 4px;font:800 20px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
+#sk .sktip .tg{display:inline-block;font:800 12px "Baloo 2",sans-serif;border-radius:8px;padding:1px 8px;color:#fff;margin-bottom:6px}
+#sk .sktip p{margin:6px 0;font:600 15px "Baloo 2",sans-serif;line-height:1.25}
+#sk .sktip .pl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#sk .sktip .pl div{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font:700 12px "Baloo 2",sans-serif;min-width:66px}
+#sk .sktip .lvx{opacity:.75}#sk .sktip .lvx.no{color:#b3261e;opacity:1}
+#sk .sktip .rsw{background:#fffaea;border:2px solid #d8bf86;border-radius:10px;padding:6px 8px;font:600 14px "Baloo 2",sans-serif;display:flex;flex-direction:column;gap:4px;margin:8px 0}
+#sk .sktip .bt{width:100%;margin-top:6px;background:linear-gradient(#7ed957,#4fae2e);border:3px solid #2f6d1a;border-radius:12px;color:#fff;font:800 17px "Baloo 2",sans-serif;padding:7px;box-shadow:0 3px 0 #2f6d1a;text-shadow:0 1px 0 #2f6d1a;cursor:pointer}
+#sk .sktip .bt.off,#sk .sktip .bt:disabled{background:#cdbb92;border-color:#8a7350;box-shadow:0 3px 0 #8a7350;text-shadow:none;color:#5a4528;cursor:default}
+#sk .sktip .bt.danger{background:linear-gradient(#f08a4b,#d0602a);border-color:#8a3a14;box-shadow:0 3px 0 #8a3a14;text-shadow:0 1px 0 #8a3a14}
+#sk .skleg{position:absolute;left:14px;bottom:12px;background:rgba(255,243,196,.95);border:3px solid #7a5230;border-radius:14px;padding:6px 10px;font:700 12px "Baloo 2",sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:4;box-shadow:0 4px 0 #4a2d14;pointer-events:none}
+#sk .skleg span{display:flex;align-items:center;gap:5px}
+#sk .skleg i{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #7a5230;background:#e9d29c}
+#sk .skleg i.g{border-color:#3f9a2a;background:#dff3c4}#sk .skleg i.y{border-color:#ffd84a}#sk .skleg i.l{filter:grayscale(1) brightness(.6)}
+#sk .skleg i.d{border-radius:4px;rotate:45deg;width:13px;height:13px}#sk .skleg i.m{border-color:#b8862a;width:20px;height:20px;background:#e8c766}
+#sk .skzm{position:absolute;right:14px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#sk .skzm button{width:42px;height:42px;border-radius:12px;background:#fff3c4;border:3px solid #4a2d14;font:900 20px "Baloo 2",sans-serif;box-shadow:0 3px 0 #4a2d14;cursor:pointer;color:#3b2a14}
+@media (max-width:700px){
+  #sk .skt{font-size:19px}#sk .skhd{gap:6px;padding:6px 8px}
+  #sk .sktip{top:auto;bottom:70px;left:10px;right:10px;width:auto;max-height:46%}
+  #sk .skleg{display:none}
+  #sk .skzm{right:auto;left:10px;top:10px;bottom:auto;flex-direction:row}
+  #sk .skzm button{width:38px;height:38px}
+}
+/* plantas travadas pela árvore: loja e menu de sementes */
+#shop .sc.skl .ic{filter:grayscale(.5)}
+#menu .lk.sk{background:#e9f5dc;color:#2f6d1a;border-color:#3f9a2a}
+#skbtn{position:relative}
+#skbtn em{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px;z-index:2}
+#skbtn em[hidden]{display:none}
 </style><div id="topr">
     <div id="gclk" title="Hora do jogo" hidden><span class="gi" id="gci">☀️</span><b id="gct">12:00</b><small id="gcl">Manhã</small></div>
     <button id="recbtn" hidden aria-label="Voltar ao personagem" title="Voltar ao personagem">🎯 Voltar</button>
@@ -3168,7 +3241,7 @@ SV.refresh=function(){
     (j.animals||[]).forEach(function(sa){var a=A[sa.x+','+sa.y+','+sa.id];if(a)anX(sa,SV.T,a)});if(j.brd)S.brd=brdX(j.brd,SV.T);if(j.pend)S.pend=pendX(j.pend,SV.T);
     var D={};S.deco.forEach(function(d){D[d.id+'|'+d.x+'|'+d.y]=d});
     (j.deco||[]).forEach(function(sd){var d=D[sd.id+'|'+sd.x+'|'+sd.y];if(!d)return;
-      if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){return{r:q.r,t:SV.T(q.t)}});
+      if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
       if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return anX(a,SV.T)});if(sd.id==='lagop')pondApply(d,(sd.extra&&sd.extra.fi)||[])});
     SV.ordApply(j);save();hud();
   });
@@ -3182,7 +3255,7 @@ SV.mapDeco=function(d){
   var e={id:d.id,x:d.x,y:d.y,r:d.r||0};
   if(d.lv>1||BLD[d.id]||WSLIM[d.id]||d.id==='galpao')e.lv=d.lv||1;
   if(d.t)e.t=SV.T(d.t);if(d.last)e.last=d.last;
-  if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
+  if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
   if(d.id==='porteira'&&d.extra&&d.extra.open)e.open=1;
   if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return anX(a,SV.T)});
   if(d.id==='lagop')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}});
@@ -3219,7 +3292,7 @@ SV.lerr=function(j){
   if(e==='busy')say('Espaço ocupado ou fora do mapa.');
   else if(e==='none')say('Não encontrei isso aí. Atualizando o mapa…');
   else SV.err(j);
-  if(e!=='coins'&&e!=='lvl'&&e!=='auth'&&e!=='net')SV.resync();
+  if(e!=='coins'&&e!=='lvl'&&e!=='auth'&&e!=='net'&&e!=='skill'&&e!=='dormant'&&e!=='link'&&e!=='pts'&&e!=='cool'&&e!=='have')SV.resync();
 };
 /* chama o servidor, aplica saldo e retrato do mundo e só então executa o que for visual */
 SV.act=function(fn,args,ok,fail){
@@ -3645,7 +3718,7 @@ SV.jobs=function(d,cb){
   SV.call('fm_jobs_collect',{p_req:SV.uuid(),p_x:d.x,p_y:d.y}).then(function(j){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
-    d.jobs=(j.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
+    d.jobs=(j.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
     var names=(j.done||[]).map(function(id){return PROD[id].e});qAdd('ws',names.length);
     var o=fp(d),s=w2s(d.x+o.w/2,1.4,d.y+o.h/2);floatText('+'+j.gxp+' XP',s.x,s.y,'#cfff9a');itemFly('<span style="font-size:24px">'+names[0]+'</span>',s.x,s.y);
     sfx('harvest');buzz([12,30,12]);say(names.join(' ')+' guardado no galpão: +'+j.gxp+' XP.'+(j.lvUp?' Subiu para o nível '+level().l+'!':''));
@@ -3662,7 +3735,7 @@ SV.produce=function(d,rid,quiet){
   SV.call('fm_produce',{p_req:SV.uuid(),p_x:d.x,p_y:d.y,p_rid:rid}).then(function(j){
     SV.bz[key]=0;
     if(!j||!j.ok){SV.err(j);return}
-    d.jobs=(j.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});d.last=j.last||rid;
+    d.jobs=(j.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});d.last=j.last||rid;
     save();hud();sfx('plant');buzz(12);
     if(quiet)say(PROD[rid].e+' '+PROD[rid].n+' em produção.');else wsDialog(d,true);
   });
@@ -6345,9 +6418,9 @@ function seedsUI(){
   CROPS.forEach(function(c){
     if(c.tree)return;
     if(SEEDQ?norm(c.n).indexOf(SEEDQ)<0:c.cat!==SEEDCAT)return;
-    var lock=c.lvl>L,pl=prestige(c.id),d=document.createElement('div');d.className='sc pl2'+(lock?' lock':'');
+    var skl=c.lvl<=L&&!skOk(c.id),lock=c.lvl>L||skl,pl=prestige(c.id),d=document.createElement('div');d.className='sc pl2'+(lock?' lock':'');
     var isNew=!lock&&c.lvl>=L-1;
-    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i><b class="cv">⭐ '+c.xp+'</b></span><span><i>Vende</i><b class="cv">🪙 '+(c.sell+goldBonus(c,pl))+'</b></span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>':'');
+    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i><b class="cv">⭐ '+c.xp+'</b></span><span><i>Vende</i><b class="cv">🪙 '+(c.sell+goldBonus(c,pl))+'</b></span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?(skl?'<div class="lk sk">🌳 Desbloqueie na<br>Árvore de Habilidades</div>':'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>'):'');
     if(!lock){
       var b=document.createElement('button');b.className='buy';b.innerHTML=(PICKALL?'Plantar tudo':'Plantar')+' <span class="bcost">🪙 '+NF(c.cost)+'</span>';
       if(S.coins<c.cost){d.className+=' nomoney';b.textContent='Faltam '+NF(c.cost-S.coins)}
@@ -6357,7 +6430,7 @@ function seedsUI(){
         if(plantAt(pp,c.id))setSeed(c.id);
       };
       d.appendChild(b);
-    }
+    }else if(skl){var b2=document.createElement('button');b2.className='buy';b2.textContent='🌳 Ver na árvore';b2.onclick=function(){closeMenu();skOpen(skNodeOf(c.id))};d.appendChild(b2)}
     sd.appendChild(d);
   });
 }
@@ -6737,7 +6810,8 @@ function isReady(p){return !!(p.c&&(Date.now()-p.t)/1000>=(p.d||crop(p.c).time))
 function eventCrop(){return null}
 function invAdd(k,n){S.inv=S.inv||{};S.inv[k]=(S.inv[k]||0)+n;colAdd(k)}
 function invTotal(){var n=0;for(var k in (S.inv||{}))n+=S.inv[k]||0;return n}
-function unitPrice(k){
+function unitPrice(k){var b=unitPrice0(k),m=typeof skSellM==='function'?skSellM(k):1;return m===1?b:Math.round(b*m)}
+function unitPrice0(k){
   if(k.indexOf('c:')===0){var c=crop(k.slice(2));return Math.round((c.sell+goldBonus(c,prestige(c.id)))*(eventCrop()===c.id?1.25:1))}
   if(k.indexOf('p:')===0)return PROD[k.slice(2)].sell;
   return ANIMALS[k.slice(2)].sell;
@@ -6899,6 +6973,7 @@ function plantAll(){
 function plantAllWith(id){
   var c=crop(id);
   if(c.lvl>level().l){say('Você precisa do nível '+c.lvl+' para plantar '+c.n+'.');return}
+  if(!skOk(id)){skLockedSay(id);return}
   var E=S.plots.filter(function(p){return !p.c});
   if(!E.length){say('Não há canteiros vazios.');return}
   if(S.coins<c.cost){say('Koins insuficientes para '+c.n+'.');return}
@@ -6920,7 +6995,7 @@ function nextPlant(){
   if(dist(best)<1.7){if(!plantAt(best,PSEED))PA=false;return}
   pending=best;target={x:bt.x+.5,y:bt.y+.5};ppathFor=null;
 }
-function animalReady(an){var A=ANIMALS[an.id];return !!A&&!an.bs&&!(an.ad&&an.ad>Date.now())&&(Date.now()-an.t)/1000>=A.time}
+function animalReady(an){var A=ANIMALS[an.id];return !!A&&!an.bs&&!(an.ad&&an.ad>Date.now())&&(Date.now()-an.t)/1000>=anTime(an.id)}
 function bldReady(d){return !!BLD[d.id]&&(d.an||[]).some(animalReady)}
 function decoReady(d){return (d.id==='lagop'&&pondReady(d))||(d.id==='colmeia'&&hiveReady(d))||(!!WS[d.id]&&(d.jobs||[]).some(jobDone))||bldReady(d)}
 var RDX=0;
@@ -7093,10 +7168,10 @@ function offlineSummary(){
   var now=Date.now(),away=OFF0?(now-OFF0)/1000:0;if(away<180)return;
   var pr={},n=0,ap={},an=0,wp={},wn=0,hv=0;
   S.plots.forEach(function(p){if(!p.c)return;var c=crop(p.c),rt=p.t+(p.d||c.time)*1000;if(rt<=now&&rt>OFF0){pr[p.c]=(pr[p.c]||0)+1;n++}});
-  function ar(a){var A=ANIMALS[a.id];if(A){var rt=a.t+A.time*1000;if(rt<=now&&rt>OFF0){an++;ap[A.prod]=(ap[A.prod]||0)+1}}}
+  function ar(a){var A=ANIMALS[a.id];if(A){var rt=a.t+anTime(a.id)*1000;if(rt<=now&&rt>OFF0){an++;ap[A.prod]=(ap[A.prod]||0)+1}}}
   S.animals.forEach(ar);
   S.deco.forEach(function(d){(d.an||[]).forEach(ar);
-    (d.jobs||[]).forEach(function(j){var r=recOf(j.r);if(!r)return;var rt=j.t+r.t*1000;if(rt<=now&&rt>OFF0){wn++;var e=PROD[r.id].e;wp[e]=(wp[e]||0)+r.n}});
+    (d.jobs||[]).forEach(function(j){var r=recOf(j.r);if(!r)return;var rt=j.t+r.t*1000*(j.d||1);if(rt<=now&&rt>OFF0){wn++;var e=PROD[r.id].e;wp[e]=(wp[e]||0)+r.n}});
     if(d.id==='colmeia'){var rt=(d.t||0)+HIVET*1000;if(rt<=now&&rt>OFF0)hv++}});
   var oc=ordReady();
   if(!n&&!an&&!wn&&!hv&&!oc)return;
@@ -9304,7 +9379,7 @@ function bldTap(d){
   var b=BLD[d.id],now=Date.now(),mult=b.mult[(d.lv||1)-1],tg=0,tx=0,cnt=0,hg=hasGalpao(),un=0;
   (d.an||[]).forEach(function(a){
     var A=ANIMALS[a.id];
-    if((now-a.t)/1000>=A.time){
+    if((now-a.t)/1000>=anTime(a.id)){
       tx+=A.xp;cnt++;a.t=now;qAdd('animal',1);colAdd('a:'+a.id);S.st.prod=(S.st.prod||0)+1;
       if(hg){var u=Math.max(1,Math.floor(mult)+(Math.random()<mult%1?1:0));invAdd('a:'+a.id,u);un+=u}
       else{var g=Math.round(A.sell*mult);tg+=g;S.coins+=g;S.st.earned+=g;qAdd('earn',g)}
@@ -9395,7 +9470,7 @@ function bldDialog(d){
   [].forEach.call(document.querySelectorAll('#mb [data-s]'),function(el){el.onclick=function(){sellOneOf(d,ids[+el.getAttribute('data-s')]);if(!SV.on)bldDialog(d)}});
   ic2Tick(function(){
     var now=Date.now(),nx=null,fr=0;
-    an.forEach(function(a){var A=ANIMALS[a.id],left=A.time-(now-a.t)/1000;if(nx===null||left<nx){nx=left;fr=(now-a.t)/1000/A.time}});
+    an.forEach(function(a){var A=ANIMALS[a.id],AT=anTime(a.id),left=AT-(now-a.t)/1000;if(nx===null||left<nx){nx=left;fr=(now-a.t)/1000/AT}});
     var e=document.getElementById('ic2nx');if(e)e.textContent=an.length?(nx<=0?'Pronto!':fmtDur(nx)):'—';
     if(an.length)ic2Bar(fr,nx<=0?'✅ Produto pronto para coletar!':'⏳ Próximo produto em '+fmtDur(nx),nx<=0);
   });
@@ -9661,10 +9736,10 @@ function recChain(id){
   }
   return true;
 }
-/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3 */
-function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)}
+/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3, mais as vagas da árvore */
+function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)+(typeof skV==='function'&&d&&d.id?skV('wq:'+d.id):0)}
 function recOf(id){return REC.filter(function(r){return r.id===id})[0]}
-function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000}
+function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000*(j.d||1)}
 function collectJobs(d,cb){
   if(SV.on)return SV.jobs(d,cb);
   var jobs=d.jobs||[],done=jobs.filter(jobDone);if(!done.length)return 0;
@@ -9695,7 +9770,7 @@ function wsSlotsHTML(d){
   for(var i=0;i<mx;i++){
     var j=jobs[i];
     if(!j){h2+='<div class="t free"><b>+</b>Livre</div>';continue}
-    var r=recOf(j.r),P=PROD[r.id],left=(j.t+r.t*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/r.t*100));
+    var r=recOf(j.r),P=PROD[r.id],rt=r.t*(j.d||1),left=(j.t+rt*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/rt*100));
     h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDurC(left))+'</small></div>';
   }
   return h2+'</div></div>';
@@ -9736,7 +9811,7 @@ var WSCD={
  ['q','queijo queijo_mel queijo_bufala'],['m','manteiga manteiga_mel manteiga_jersey'],['rec','adubo_simples adubo_rico adubo_dourado adubo_magico'],['isc','isca_frutas isca_larvas isca_especial']].forEach(function(c){c[1].split(' ').forEach(function(id){WSCM[id]=c[0]})});
 /* ===== Lago da fazenda, peixes no estoque e Peixaria (pesca, etapas 2 e 3) ===== */
 var PD={busy:0};
-function pondT(sp){return 2*{lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]||1800}
+function pondT(sp){return 2*{lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]*(typeof skTF==='function'?skTF('ft'):1)||1800}
 function pondApply(d,fi){d.fi=(fi||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}})}
 function pondOf(){return S.deco.filter(function(d){return d.id==='lago'})[0]}
 function pondReadyN(d){var n=0,now=Date.now();(d.fi||[]).forEach(function(f){if((now-f.t)/1000>=pondT(f.s)-.5)n++});return n}
@@ -10693,7 +10768,7 @@ function decoDialog(d){
 var PTH=[250,500,1000,2000];
 function prestige(id){var n=(S.pr&&S.pr[id])||0,l=0;PTH.forEach(function(t,i){if(n>=t)l=i+1});return l}
 function pph(c,p){var pl=prestige(c.id),t=(p&&p.d)||effTime(c,pl),g=c.sell+(p?(p.b||0):goldBonus(c,pl))-(c.tree?0:c.cost),v=g/(t/3600);return (Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString('pt-BR')}
-function effTime(c,l){return c.time*(1-.0125*l)}
+function effTime(c,l){return c.time*(1-.0125*l)*(typeof skTF==='function'?skTF('t:'+(CROPCAT[c.id]||c.cat)):1)}
 function goldBonus(c,l){return l?Math.max(1,Math.round(c.cost*.05*l)):0}
 function prShort(c){var l=prestige(c.id),n=(S.pr&&S.pr[c.id])||0,st='';for(var i=0;i<l;i++)st+='⭐';return (st||'☆')+' Prestígio '+l+(l>=4?' (máx.)':' · '+n+'/'+PTH[l])}
 function psHTML(n){
@@ -11511,6 +11586,7 @@ function startFert(id){
 }
 
 function plantAt(p,id){
+  if(!skOk(id)){skLockedSay(id);return false}
   if(SV.on)return SV.plant(p,id);
   var c=crop(id);
   if(c.tree){say('Árvores são plantadas direto no chão: compre na loja (aba Plantas).');return false}
@@ -12640,7 +12716,8 @@ function shopUI(){
     CROPS.forEach(function(c){
       if(!!c.tree!==(TAB==='arvores'))return;
       if(SHOPQ){if(norm(c.n).indexOf(SHOPQ)<0)return}else if(TAB==='plantas'&&SUB!=='todos'&&CROPCAT[c.id]!==SUB)return;
-      var pl=prestige(c.id);
+      var pl=prestige(c.id),skl=c.lvl<=L&&!skOk(c.id);
+      if(skl){card({n:c.n,e:cicon(c.id,64),lock:0,rk:3,cls:'skl',pg:{lv:c.lvl,pst:['🌳 Desbloqueie na','Árvore de Habilidades'],chips:['⭐ '+c.xp,'🪙 '+(c.sell+goldBonus(c,pl))]},btn:'🌳 Ver na árvore',fn:function(){document.getElementById('shop').hidden=true;skOpen(skNodeOf(c.id))}});return}
       card({n:c.n,e:cicon(c.id,64),lock:c.lvl>L?c.lvl:0,lines:['📈 Nível '+c.lvl,'XP: '+c.xp+' · ⏱ '+fmtEff(effTime(c,pl)),'Vender por: '+(c.sell+goldBonus(c,pl))].concat(c.tree?['🌳 Fica no chão para sempre','Dá frutos de novo a cada colheita']:[]),note:prShort(c),price:c.cost,btn:c.tree?'Plantar árvore':'Plantar',fn:function(){document.getElementById('shop').hidden=true;if(c.tree){setMode({type:'tree',id:c.id});say('Toque num quadrado livre para plantar '+c.n+'.');return}setSeed(c.id);say('Toque nos canteiros vazios para plantar '+c.n+'.')}});
     });
   }else if(TAB==='animais'){
@@ -16775,6 +16852,180 @@ function birdStep(ts,dt,vis){
   });
   if(d>BIRD2.R+1.5){BIRD2.on=false;BIRD2.g.visible=false;BIRD2.next=ts+35000+Math.random()*50000}
 }
+
+/* Árvore de Habilidades: desenho dos nós (gerado a partir do protótipo aprovado; o servidor tem a mesma estrutura em fm_skn).
+   i=id t=tipo c=ramo x,y=posição n=nome d=descrição ic=ícone (c:planta, b:construção/animal, e:emoji, m:mestre) k=ligações p=plantas l=nível f=grátis e=bônus */
+var SKT=[{"i":"hub","t":"hub","c":"","x":0,"y":0,"n":"Sua Fazenda","d":"O centro da árvore. A cada nível você ganha 1 ponto de habilidade para gastar nos ramos ligados a ela.","ic":"b:casagrande","k":["rai0","fol0","leg0","gra0","prod0","ani0","erv0","flo0","fru0","arv0","esp0"]},{"i":"rai0","t":"start","c":"rai","x":0,"y":-300,"n":"Cenoura","d":"Primeira planta do ramo: já vem liberada.","ic":"c:cenoura","k":["hub","rai1"],"p":["cenoura"],"f":1},{"i":"rai1","t":"plant","c":"rai","x":0,"y":-392,"n":"Batata, Batata-doce, Mandioca","d":"Libera as plantas Batata, Batata-doce, Mandioca na loja.","ic":"c:batata","k":["rai0","rai2","rai3"],"p":["batata","batata_doce","mandioca"],"l":4},{"i":"rai2","t":"plant","c":"rai","x":-58,"y":-484,"n":"Inhame, Cará, Beterraba","d":"Libera as plantas Inhame, Cará, Beterraba na loja.","ic":"c:inhame","k":["rai1","rai3","rai4"],"p":["inhame","cara","beterraba"],"l":8},{"i":"rai3","t":"plant","c":"rai","x":58,"y":-576,"n":"Rabanete, Nabo, Rutabaga","d":"Libera as plantas Rabanete, Nabo, Rutabaga na loja.","ic":"c:rabanete","k":["rai2","rai1","rai3a","rai4","rai5","br0","br11"],"p":["rabanete","nabo","rutabaga"],"l":10},{"i":"rai3a","t":"bonus","c":"rai","x":175,"y":-596,"n":"Bom de feira","d":"+5% no valor de venda de raízes","ic":"e:📈","k":["rai3","rai3b"],"e":{"s:rai":5}},{"i":"rai3b","t":"bonus","c":"rai","x":240,"y":-681,"n":"Mão na terra","d":"-5% no tempo de crescimento de raízes","ic":"e:⏱","k":["rai3a"],"e":{"t:rai":5}},{"i":"rai4","t":"plant","c":"rai","x":-58,"y":-668,"n":"Pastinaca, Aipo-rábano, Gengibre","d":"Libera as plantas Pastinaca, Aipo-rábano, Gengibre na loja.","ic":"c:pastinaca","k":["rai3","rai2","rai5","rai6"],"p":["pastinaca","aipo_rabano","gengibre"],"l":13},{"i":"rai5","t":"plant","c":"rai","x":58,"y":-760,"n":"Cúrcuma, Alho, Cebola","d":"Libera as plantas Cúrcuma, Alho, Cebola na loja.","ic":"c:curcuma","k":["rai4","rai3","rai6","rai7"],"p":["curcuma","alho","cebola"],"l":15},{"i":"rai6","t":"plant","c":"rai","x":-58,"y":-852,"n":"Cebola roxa, Cebolinha, Alho-poró","d":"Libera as plantas Cebola roxa, Cebolinha, Alho-poró na loja.","ic":"c:cebola_roxa","k":["rai5","rai4","rai6a","rai7","rai8"],"p":["cebola_roxa","cebolinha","alho_poro"],"l":19},{"i":"rai6a","t":"bonus","c":"rai","x":-175,"y":-872,"n":"Mão na terra","d":"-5% no tempo de crescimento de raízes","ic":"e:⏱","k":["rai6","rai6b"],"e":{"t:rai":5}},{"i":"rai6b","t":"bonus","c":"rai","x":-240,"y":-957,"n":"Aprendiz","d":"+10% de XP ao colher raízes","ic":"e:⭐","k":["rai6a"],"e":{"x:rai":10}},{"i":"rai7","t":"plant","c":"rai","x":58,"y":-944,"n":"Chalota, Batata-baroa, Raiz-forte","d":"Libera as plantas Chalota, Batata-baroa, Raiz-forte na loja.","ic":"c:chalota","k":["rai6","rai5","rai8","raiN"],"p":["chalota","batata_baroa","raiz_forte"],"l":21},{"i":"rai8","t":"plant","c":"rai","x":-58,"y":-1036,"n":"Jicama","d":"Libera a planta Jicama na loja.","ic":"c:jicama","k":["rai7","rai6","raiN"],"p":["jicama"],"l":24},{"i":"raiN","t":"notable","c":"rai","x":0,"y":-1151,"n":"Mestre das Raízes","d":"+10% no valor de venda, -10% no tempo e +10% de XP em raízes.","ic":"m:rai","k":["rai8","rai7"],"e":{"s:rai":10,"t:rai":10,"x:rai":10}},{"i":"fol0","t":"start","c":"fol","x":150,"y":-260,"n":"Alface","d":"Primeira planta do ramo: já vem liberada.","ic":"c:alface","k":["hub","fol1"],"p":["alface"],"f":1},{"i":"fol1","t":"plant","c":"fol","x":196,"y":-339,"n":"Couve, Espinafre","d":"Libera as plantas Couve, Espinafre na loja.","ic":"c:couve","k":["fol0","fol2","fol3"],"p":["couve","espinafre"],"l":3},{"i":"fol2","t":"plant","c":"fol","x":192,"y":-448,"n":"Rúcula, Agrião","d":"Libera as plantas Rúcula, Agrião na loja.","ic":"c:rucula","k":["fol1","fol3","fol4"],"p":["rucula","agriao"],"l":5},{"i":"fol3","t":"plant","c":"fol","x":338,"y":-470,"n":"Repolho, Repolho roxo","d":"Libera as plantas Repolho, Repolho roxo na loja.","ic":"c:repolho","k":["fol2","fol1","fol3a","fol4","fol5","br0","br1"],"p":["repolho","repolho_roxo"],"l":7},{"i":"fol3a","t":"bonus","c":"fol","x":450,"y":-429,"n":"Mão na terra","d":"-5% no tempo de crescimento de folhosas","ic":"e:⏱","k":["fol3","fol3b"],"e":{"t:fol":5}},{"i":"fol3b","t":"bonus","c":"fol","x":548,"y":-470,"n":"Aprendiz","d":"+10% de XP ao colher folhosas","ic":"e:⭐","k":["fol3a"],"e":{"x:fol":10}},{"i":"fol4","t":"plant","c":"fol","x":284,"y":-608,"n":"Acelga, Chicória","d":"Libera as plantas Acelga, Chicória na loja.","ic":"c:acelga","k":["fol3","fol2","fol5","fol6"],"p":["acelga","chicoria"],"l":9},{"i":"fol5","t":"plant","c":"fol","x":430,"y":-629,"n":"Endívia, Escarola","d":"Libera as plantas Endívia, Escarola na loja.","ic":"c:endivia","k":["fol4","fol3","fol6","fol7"],"p":["endivia","escarola"],"l":10},{"i":"fol6","t":"plant","c":"fol","x":376,"y":-767,"n":"Couve-flor, Brócolis","d":"Libera as plantas Couve-flor, Brócolis na loja.","ic":"c:couve_flor","k":["fol5","fol4","fol6a","fol7","fol8"],"p":["couve_flor","brocolis"],"l":12},{"i":"fol6a","t":"bonus","c":"fol","x":284,"y":-843,"n":"Aprendiz","d":"+10% de XP ao colher folhosas","ic":"e:⭐","k":["fol6","fol6b"],"e":{"x:fol":10}},{"i":"fol6b","t":"bonus","c":"fol","x":271,"y":-949,"n":"Colheita farta","d":"+3% de chance de colheita dupla em folhosas","ic":"e:🎲","k":["fol6a"],"e":{"d:fol":3}},{"i":"fol7","t":"plant","c":"fol","x":522,"y":-789,"n":"Couve-de-bruxelas, Mostarda","d":"Libera as plantas Couve-de-bruxelas, Mostarda na loja.","ic":"c:couve_de_bruxelas","k":["fol6","fol5","fol8","fol9"],"p":["couve_de_bruxelas","mostarda"],"l":13},{"i":"fol8","t":"plant","c":"fol","x":468,"y":-926,"n":"Alface roxa, Alface crespa","d":"Libera as plantas Alface roxa, Alface crespa na loja.","ic":"c:alface_roxa","k":["fol7","fol6","fol9","fol10"],"p":["alface_roxa","alface_crespa"],"l":15},{"i":"fol9","t":"plant","c":"fol","x":614,"y":-948,"n":"Almeirão, Taioba","d":"Libera as plantas Almeirão, Taioba na loja.","ic":"c:almeirao","k":["fol8","fol7","fol9a","fol10","folN"],"p":["almeirao","taioba"],"l":18},{"i":"fol9a","t":"bonus","c":"fol","x":726,"y":-907,"n":"Colheita farta","d":"+3% de chance de colheita dupla em folhosas","ic":"e:🎲","k":["fol9","fol9b"],"e":{"d:fol":3}},{"i":"fol9b","t":"bonus","c":"fol","x":824,"y":-948,"n":"Bom de feira","d":"+5% no valor de venda de folhosas","ic":"e:📈","k":["fol9a"],"e":{"s:fol":5}},{"i":"fol10","t":"plant","c":"fol","x":560,"y":-1086,"n":"Ora-pro-nóbis, Bertalha","d":"Libera as plantas Ora-pro-nóbis, Bertalha na loja.","ic":"c:ora_pro_nobis","k":["fol9","fol8","folN"],"p":["ora_pro_nobis","bertalha"],"l":19},{"i":"folN","t":"notable","c":"fol","x":667,"y":-1156,"n":"Mestre das Folhosas","d":"+10% no valor de venda, -10% no tempo e +10% de XP em folhosas.","ic":"m:fol","k":["fol10","fol9"],"e":{"s:fol":10,"t:fol":10,"x:fol":10}},{"i":"leg0","t":"start","c":"leg","x":260,"y":-150,"n":"Tomate","d":"Primeira planta do ramo: já vem liberada.","ic":"c:tomate","k":["hub","leg1"],"p":["tomate"],"f":1},{"i":"leg1","t":"plant","c":"leg","x":339,"y":-196,"n":"Abóbora, Pepino, Pimentão verde","d":"Libera as plantas Abóbora, Pepino, Pimentão verde na loja.","ic":"c:abobora","k":["leg0","leg2","leg3"],"p":["abobora","pepino","pimentao_verde"],"l":5},{"i":"leg2","t":"plant","c":"leg","x":390,"y":-292,"n":"Pimentão vermelho, Pimentão amarelo, Berinjela","d":"Libera as plantas Pimentão vermelho, Pimentão amarelo, Berinjela na loja.","ic":"c:pimentao_vermelho","k":["leg1","leg3","leg4"],"p":["pimentao_vermelho","pimentao_amarelo","berinjela"],"l":8},{"i":"leg3","t":"plant","c":"leg","x":528,"y":-238,"n":"Abobrinha, Chuchu, Quiabo","d":"Libera as plantas Abobrinha, Chuchu, Quiabo na loja.","ic":"c:abobrinha","k":["leg2","leg1","leg3a","leg4","leg5","br1","br2"],"p":["abobrinha","chuchu","quiabo"],"l":11},{"i":"leg3a","t":"bonus","c":"leg","x":604,"y":-146,"n":"Aprendiz","d":"+10% de XP ao colher legumes","ic":"e:⭐","k":["leg3","leg3b"],"e":{"x:leg":10}},{"i":"leg3b","t":"bonus","c":"leg","x":710,"y":-133,"n":"Colheita farta","d":"+3% de chance de colheita dupla em legumes","ic":"e:🎲","k":["leg3a"],"e":{"d:leg":3}},{"i":"leg4","t":"plant","c":"leg","x":550,"y":-384,"n":"Jiló, Maxixe, Vagem","d":"Libera as plantas Jiló, Maxixe, Vagem na loja.","ic":"c:jilo","k":["leg3","leg2","leg5","leg6"],"p":["jilo","maxixe","vagem"],"l":14},{"i":"leg5","t":"plant","c":"leg","x":687,"y":-330,"n":"Ervilha, Feijão-preto, Feijão-carioca","d":"Libera as plantas Ervilha, Feijão-preto, Feijão-carioca na loja.","ic":"c:ervilha","k":["leg4","leg3","leg6","leg7"],"p":["ervilha","feijao_preto","feijao_carioca"],"l":18},{"i":"leg6","t":"plant","c":"leg","x":709,"y":-476,"n":"Feijão-fradinho, Lentilha, Grão-de-bico","d":"Libera as plantas Feijão-fradinho, Lentilha, Grão-de-bico na loja.","ic":"c:feijao_fradinho","k":["leg5","leg4","leg6a","leg7","leg8"],"p":["feijao_fradinho","lentilha","grao_de_bico"],"l":21},{"i":"leg6a","t":"bonus","c":"leg","x":668,"y":-588,"n":"Colheita farta","d":"+3% de chance de colheita dupla em legumes","ic":"e:🎲","k":["leg6","leg6b"],"e":{"d:leg":3}},{"i":"leg6b","t":"bonus","c":"leg","x":709,"y":-686,"n":"Bom de feira","d":"+5% no valor de venda de legumes","ic":"e:📈","k":["leg6a"],"e":{"s:leg":5}},{"i":"leg7","t":"plant","c":"leg","x":847,"y":-422,"n":"Soja, Fava, Tomate-cereja","d":"Libera as plantas Soja, Fava, Tomate-cereja na loja.","ic":"c:soja","k":["leg6","leg5","leg8","leg9"],"p":["soja","fava","tomate_cereja"],"l":24},{"i":"leg8","t":"plant","c":"leg","x":868,"y":-568,"n":"Tomate italiano, Pimenta-malagueta, Pimenta dedo-de-moça","d":"Libera as plantas Tomate italiano, Pimenta-malagueta, Pimenta dedo-de-moça na loja.","ic":"c:tomate_italiano","k":["leg7","leg6","leg9","leg10"],"p":["tomate_italiano","pimenta_malagueta","pimenta_dedo_de_moca"],"l":28},{"i":"leg9","t":"plant","c":"leg","x":1006,"y":-514,"n":"Pimenta jalapeño, Pimenta biquinho, Pimenta habanero","d":"Libera as plantas Pimenta jalapeño, Pimenta biquinho, Pimenta habanero na loja.","ic":"c:pimenta_jalapeno","k":["leg8","leg7","leg9a","leg10","legN"],"p":["pimenta_jalapeno","pimenta_biquinho","pimenta_habanero"],"l":31},{"i":"leg9a","t":"bonus","c":"leg","x":1082,"y":-422,"n":"Bom de feira","d":"+5% no valor de venda de legumes","ic":"e:📈","k":["leg9","leg9b"],"e":{"s:leg":5}},{"i":"leg9b","t":"bonus","c":"leg","x":1188,"y":-409,"n":"Mão na terra","d":"-5% no tempo de crescimento de legumes","ic":"e:⏱","k":["leg9a"],"e":{"t:leg":5}},{"i":"leg10","t":"plant","c":"leg","x":1028,"y":-660,"n":"Moranga, Abóbora japonesa","d":"Libera as plantas Moranga, Abóbora japonesa na loja.","ic":"c:moranga","k":["leg9","leg8","legN"],"p":["moranga","abobora_japonesa"],"l":34},{"i":"legN","t":"notable","c":"leg","x":1156,"y":-667,"n":"Mestre das Legumes","d":"+10% no valor de venda, -10% no tempo e +10% de XP em legumes.","ic":"m:leg","k":["leg10","leg9"],"e":{"s:leg":10,"t:leg":10,"x:leg":10}},{"i":"gra0","t":"start","c":"gra","x":300,"y":0,"n":"Milho","d":"Primeira planta do ramo: já vem liberada.","ic":"c:milho","k":["hub","gra1"],"p":["milho"],"f":1},{"i":"gra1","t":"plant","c":"gra","x":392,"y":0,"n":"Trigo, Arroz","d":"Libera as plantas Trigo, Arroz na loja.","ic":"c:trigo","k":["gra0","gra2","gra3"],"p":["trigo","arroz"],"l":7},{"i":"gra2","t":"plant","c":"gra","x":484,"y":-58,"n":"Aveia, Cevada","d":"Libera as plantas Aveia, Cevada na loja.","ic":"c:aveia","k":["gra1","gra3","gra4"],"p":["aveia","cevada"],"l":11},{"i":"gra3","t":"plant","c":"gra","x":576,"y":58,"n":"Centeio, Sorgo","d":"Libera as plantas Centeio, Sorgo na loja.","ic":"c:centeio","k":["gra2","gra1","gra3a","gra4","gra5","br2","br3"],"p":["centeio","sorgo"],"l":14},{"i":"gra3a","t":"bonus","c":"gra","x":596,"y":175,"n":"Colheita farta","d":"+3% de chance de colheita dupla em grãos","ic":"e:🎲","k":["gra3","gra3b"],"e":{"d:gra":3}},{"i":"gra3b","t":"bonus","c":"gra","x":681,"y":240,"n":"Bom de feira","d":"+5% no valor de venda de grãos","ic":"e:📈","k":["gra3a"],"e":{"s:gra":5}},{"i":"gra4","t":"plant","c":"gra","x":668,"y":-58,"n":"Painço, Quinoa","d":"Libera as plantas Painço, Quinoa na loja.","ic":"c:painco","k":["gra3","gra2","gra5","gra6"],"p":["painco","quinoa"],"l":19},{"i":"gra5","t":"plant","c":"gra","x":760,"y":58,"n":"Amaranto, Milho-pipoca","d":"Libera as plantas Amaranto, Milho-pipoca na loja.","ic":"c:amaranto","k":["gra4","gra3","gra6","gra7"],"p":["amaranto","milho_pipoca"],"l":23},{"i":"gra6","t":"plant","c":"gra","x":852,"y":-58,"n":"Linhaça, Gergelim","d":"Libera as plantas Linhaça, Gergelim na loja.","ic":"c:linhaca","k":["gra5","gra4","gra6a","gra7","graN"],"p":["linhaca","gergelim"],"l":27},{"i":"gra6a","t":"bonus","c":"gra","x":872,"y":-175,"n":"Bom de feira","d":"+5% no valor de venda de grãos","ic":"e:📈","k":["gra6","gra6b"],"e":{"s:gra":5}},{"i":"gra6b","t":"bonus","c":"gra","x":957,"y":-240,"n":"Mão na terra","d":"-5% no tempo de crescimento de grãos","ic":"e:⏱","k":["gra6a"],"e":{"t:gra":5}},{"i":"gra7","t":"plant","c":"gra","x":944,"y":58,"n":"Canola, Cana-de-açúcar","d":"Libera as plantas Canola, Cana-de-açúcar na loja.","ic":"c:canola","k":["gra6","gra5","graN"],"p":["canola","cana_de_acucar"],"l":31},{"i":"graN","t":"notable","c":"gra","x":1059,"y":0,"n":"Mestre das Grãos","d":"+10% no valor de venda, -10% no tempo e +10% de XP em grãos.","ic":"m:gra","k":["gra7","gra6"],"e":{"s:gra":10,"t:gra":10,"x:gra":10}},{"i":"prod0","t":"start","c":"prod","x":260,"y":150,"n":"Oficina","d":"Começo do ramo das oficinas: já vem liberado.","ic":"b:moinho","k":["hub","prod_moinho0","prod_padaria0","prod_queijaria0","prod_composteira0","br3","br4"],"f":1},{"i":"prod_moinho0","t":"bonus","c":"prod","x":395,"y":128,"n":"Fornada rápida","d":"-10% no tempo de produção da Moinho","ic":"b:moinho","k":["prod0","prod_moinho1"],"e":{"wt:moinho":10}},{"i":"prod_moinho1","t":"bonus","c":"prod","x":504,"y":163,"n":"Receita caprichada","d":"+5% no valor de farinha","ic":"e:📈","k":["prod_moinho0","prod_moinho2"],"e":{"ws:moinho":5}},{"i":"prod_moinho2","t":"bonus","c":"prod","x":614,"y":199,"n":"Fila maior","d":"+1 vaga na fila da Moinho","ic":"e:📦","k":["prod_moinho1","prod_moinho3"],"e":{"wq:moinho":1}},{"i":"prod_moinho3","t":"notable","c":"prod","x":780,"y":253,"n":"Mestre: Moinho","d":"+1 vaga na fila e -10% no tempo da Moinho","ic":"b:moinho","k":["prod_moinho2"],"sm":1,"e":{"wq:moinho":1,"wt:moinho":10}},{"i":"prod_padaria0","t":"bonus","c":"prod","x":373,"y":182,"n":"Fornada rápida","d":"-10% no tempo de produção da Padaria","ic":"b:padaria","k":["prod0","prod_padaria1"],"e":{"wt:padaria":10}},{"i":"prod_padaria1","t":"bonus","c":"prod","x":476,"y":232,"n":"Receita caprichada","d":"+5% no valor de pães","ic":"e:📈","k":["prod_padaria0","prod_padaria2"],"e":{"ws:padaria":5}},{"i":"prod_padaria2","t":"bonus","c":"prod","x":580,"y":283,"n":"Fila maior","d":"+1 vaga na fila da Padaria","ic":"e:📦","k":["prod_padaria1","prod_padaria3"],"e":{"wq:padaria":1}},{"i":"prod_padaria3","t":"notable","c":"prod","x":822,"y":401,"n":"Mestre: Padaria","d":"+1 vaga na fila e -10% no tempo da Padaria","ic":"b:padaria","k":["prod_padaria2"],"sm":1,"e":{"wq:padaria":1,"wt:padaria":10}},{"i":"prod_queijaria0","t":"bonus","c":"prod","x":344,"y":232,"n":"Fornada rápida","d":"-10% no tempo de produção da Queijaria","ic":"b:queijaria","k":["prod0","prod_queijaria1"],"e":{"wt:queijaria":10}},{"i":"prod_queijaria1","t":"bonus","c":"prod","x":439,"y":296,"n":"Receita caprichada","d":"+5% no valor de queijos","ic":"e:📈","k":["prod_queijaria0","prod_queijaria2"],"e":{"ws:queijaria":5}},{"i":"prod_queijaria2","t":"bonus","c":"prod","x":535,"y":361,"n":"Fila maior","d":"+1 vaga na fila da Queijaria","ic":"e:📦","k":["prod_queijaria1","prod_queijaria3"],"e":{"wq:queijaria":1}},{"i":"prod_queijaria3","t":"notable","c":"prod","x":680,"y":459,"n":"Mestre: Queijaria","d":"+1 vaga na fila e -10% no tempo da Queijaria","ic":"b:queijaria","k":["prod_queijaria2"],"sm":1,"e":{"wq:queijaria":1,"wt:queijaria":10}},{"i":"prod_composteira0","t":"bonus","c":"prod","x":308,"y":278,"n":"Fornada rápida","d":"-10% no tempo de produção da Composteira","ic":"b:composteira","k":["prod0","prod_composteira1"],"e":{"wt:composteira":10}},{"i":"prod_composteira1","t":"bonus","c":"prod","x":394,"y":355,"n":"Receita caprichada","d":"+5% no valor de adubos e iscas","ic":"e:📈","k":["prod_composteira0","prod_composteira2"],"e":{"ws:composteira":5}},{"i":"prod_composteira2","t":"bonus","c":"prod","x":479,"y":432,"n":"Fila maior","d":"+1 vaga na fila da Composteira","ic":"e:📦","k":["prod_composteira1","prod_composteira3"],"e":{"wq:composteira":1}},{"i":"prod_composteira3","t":"notable","c":"prod","x":680,"y":613,"n":"Mestre: Composteira","d":"+1 vaga na fila e -10% no tempo da Composteira","ic":"b:composteira","k":["prod_composteira2"],"sm":1,"e":{"wq:composteira":1,"wt:composteira":10}},{"i":"ani0","t":"start","c":"ani","x":150,"y":260,"n":"Pasto","d":"Começo do ramo dos animais: já vem liberado.","ic":"b:celeiro","k":["hub","ani_galinha0","ani_porco0","ani_vaca0","ani_ovelha0","ani_lagop0","br4","br5"],"f":1},{"i":"ani_galinha0","t":"bonus","c":"ani","x":286,"y":301,"n":"Criação valiosa","d":"+10% no valor dos produtos de galinhas","ic":"b:galinha","k":["ani0","ani_galinha1"],"e":{"as:galinha":10}},{"i":"ani_galinha1","t":"bonus","c":"ani","x":365,"y":384,"n":"Trato em dia","d":"-10% no tempo de produção de galinhas","ic":"e:⏱","k":["ani_galinha0","ani_galinha2"],"e":{"at:galinha":10}},{"i":"ani_galinha2","t":"bonus","c":"ani","x":444,"y":468,"n":"Ninhada boa","d":"+5% de chance de produto extra ao coletar galinhas","ic":"e:🎲","k":["ani_galinha1","ani_galinha3"],"e":{"ae:galinha":5}},{"i":"ani_galinha3","t":"notable","c":"ani","x":565,"y":595,"n":"Mestre: Galinhas","d":"+10% no valor e -5% no tempo de galinhas","ic":"b:galinha","k":["ani_galinha2"],"sm":1,"e":{"as:galinha":10,"at:galinha":5}},{"i":"ani_porco0","t":"bonus","c":"ani","x":248,"y":332,"n":"Criação valiosa","d":"+10% no valor dos produtos de porcos","ic":"b:porco","k":["ani0","ani_porco1"],"e":{"as:porco":10}},{"i":"ani_porco1","t":"bonus","c":"ani","x":317,"y":425,"n":"Trato em dia","d":"-10% no tempo de produção de porcos","ic":"e:⏱","k":["ani_porco0","ani_porco2"],"e":{"at:porco":10}},{"i":"ani_porco2","t":"bonus","c":"ani","x":386,"y":517,"n":"Ninhada boa","d":"+5% de chance de produto extra ao coletar porcos","ic":"e:🎲","k":["ani_porco1","ani_porco3"],"e":{"ae:porco":5}},{"i":"ani_porco3","t":"notable","c":"ani","x":548,"y":733,"n":"Mestre: Porcos","d":"+10% no valor e -5% no tempo de porcos","ic":"b:porco","k":["ani_porco2"],"sm":1,"e":{"as:porco":10,"at:porco":5}},{"i":"ani_vaca0","t":"bonus","c":"ani","x":207,"y":359,"n":"Criação valiosa","d":"+10% no valor dos produtos de vacas","ic":"b:vaca","k":["ani0","ani_vaca1"],"e":{"as:vaca":10}},{"i":"ani_vaca1","t":"bonus","c":"ani","x":265,"y":459,"n":"Trato em dia","d":"-10% no tempo de produção de vacas","ic":"e:⏱","k":["ani_vaca0","ani_vaca2"],"e":{"at:vaca":10}},{"i":"ani_vaca2","t":"bonus","c":"ani","x":322,"y":559,"n":"Ninhada boa","d":"+5% de chance de produto extra ao coletar vacas","ic":"e:🎲","k":["ani_vaca1","ani_vaca3"],"e":{"ae:vaca":5}},{"i":"ani_vaca3","t":"notable","c":"ani","x":410,"y":710,"n":"Mestre: Vacas","d":"+10% no valor e -5% no tempo de vacas","ic":"b:vaca","k":["ani_vaca2"],"sm":1,"e":{"as:vaca":10,"at:vaca":5}},{"i":"ani_ovelha0","t":"bonus","c":"ani","x":164,"y":381,"n":"Criação valiosa","d":"+10% no valor dos produtos de ovelhas","ic":"b:ovelha","k":["ani0","ani_ovelha1"],"e":{"as:ovelha":10}},{"i":"ani_ovelha1","t":"bonus","c":"ani","x":209,"y":487,"n":"Trato em dia","d":"-10% no tempo de produção de ovelhas","ic":"e:⏱","k":["ani_ovelha0","ani_ovelha2"],"e":{"at:ovelha":10}},{"i":"ani_ovelha2","t":"bonus","c":"ani","x":254,"y":593,"n":"Ninhada boa","d":"+5% de chance de produto extra ao coletar ovelhas","ic":"e:🎲","k":["ani_ovelha1","ani_ovelha3"],"e":{"ae:ovelha":5}},{"i":"ani_ovelha3","t":"notable","c":"ani","x":361,"y":841,"n":"Mestre: Ovelhas","d":"+10% no valor e -5% no tempo de ovelhas","ic":"b:ovelha","k":["ani_ovelha2"],"sm":1,"e":{"as:ovelha":10,"at:ovelha":5}},{"i":"ani_lagop0","t":"bonus","c":"ani","x":118,"y":398,"n":"Pescado valioso","d":"+10% no valor de todos os peixes","ic":"b:lagop","k":["ani0","ani_lagop1"],"e":{"fs":10}},{"i":"ani_lagop1","t":"bonus","c":"ani","x":150,"y":508,"n":"Água boa","d":"-10% no tempo dos peixes no Lago de pesca","ic":"e:⏱","k":["ani_lagop0","ani_lagop2"],"e":{"ft":10}},{"i":"ani_lagop2","t":"bonus","c":"ani","x":183,"y":619,"n":"Desova farta","d":"+5% de chance de ova extra ao coletar o Lago de pesca","ic":"e:🎲","k":["ani_lagop1","ani_lagop3"],"e":{"fe":5}},{"i":"ani_lagop3","t":"notable","c":"ani","x":233,"y":786,"n":"Mestre: Peixes","d":"+10% no valor dos peixes e -5% no tempo do Lago de pesca","ic":"b:lagop","k":["ani_lagop2"],"sm":1,"e":{"fs":10,"ft":5}},{"i":"erv0","t":"start","c":"erv","x":0,"y":300,"n":"Salsinha","d":"Primeira planta do ramo: já vem liberada.","ic":"c:salsinha","k":["hub","erv1"],"p":["salsinha"],"f":1},{"i":"erv1","t":"plant","c":"erv","x":0,"y":392,"n":"Coentro, Hortelã, Manjericão","d":"Libera as plantas Coentro, Hortelã, Manjericão na loja.","ic":"c:coentro","k":["erv0","erv2","erv3"],"p":["coentro","hortela","manjericao"],"l":8},{"i":"erv2","t":"plant","c":"erv","x":58,"y":484,"n":"Orégano, Alecrim, Tomilho","d":"Libera as plantas Orégano, Alecrim, Tomilho na loja.","ic":"c:oregano","k":["erv1","erv3","erv4"],"p":["oregano","alecrim","tomilho"],"l":11},{"i":"erv3","t":"plant","c":"erv","x":-58,"y":576,"n":"Sálvia, Louro, Endro","d":"Libera as plantas Sálvia, Louro, Endro na loja.","ic":"c:salvia","k":["erv2","erv1","erv3a","erv4","erv5","br5","br6"],"p":["salvia","louro","endro"],"l":14},{"i":"erv3a","t":"bonus","c":"erv","x":-175,"y":596,"n":"Aprendiz","d":"+10% de XP ao colher ervas","ic":"e:⭐","k":["erv3","erv3b"],"e":{"x:erv":10}},{"i":"erv3b","t":"bonus","c":"erv","x":-240,"y":681,"n":"Colheita farta","d":"+3% de chance de colheita dupla em ervas","ic":"e:🎲","k":["erv3a"],"e":{"d:erv":3}},{"i":"erv4","t":"plant","c":"erv","x":58,"y":668,"n":"Cebolinha-francesa, Estragão, Manjerona","d":"Libera as plantas Cebolinha-francesa, Estragão, Manjerona na loja.","ic":"c:cebolinha_francesa","k":["erv3","erv2","erv5","erv6"],"p":["cebolinha_francesa","estragao","manjerona"],"l":18},{"i":"erv5","t":"plant","c":"erv","x":-58,"y":760,"n":"Lavanda, Camomila, Capim-limão","d":"Libera as plantas Lavanda, Camomila, Capim-limão na loja.","ic":"c:lavanda","k":["erv4","erv3","erv6","erv7"],"p":["lavanda","camomila","capim_limao"],"l":22},{"i":"erv6","t":"plant","c":"erv","x":58,"y":852,"n":"Erva-cidreira, Boldo, Losna","d":"Libera as plantas Erva-cidreira, Boldo, Losna na loja.","ic":"c:erva_cidreira","k":["erv5","erv4","erv6a","erv7","erv8"],"p":["erva_cidreira","boldo","losna"],"l":25},{"i":"erv6a","t":"bonus","c":"erv","x":175,"y":872,"n":"Colheita farta","d":"+3% de chance de colheita dupla em ervas","ic":"e:🎲","k":["erv6","erv6b"],"e":{"d:erv":3}},{"i":"erv6b","t":"bonus","c":"erv","x":240,"y":957,"n":"Bom de feira","d":"+5% no valor de venda de ervas","ic":"e:📈","k":["erv6a"],"e":{"s:erv":5}},{"i":"erv7","t":"plant","c":"erv","x":-58,"y":944,"n":"Melissa, Citronela, Açafrão","d":"Libera as plantas Melissa, Citronela, Açafrão na loja.","ic":"c:melissa","k":["erv6","erv5","erv8","erv9"],"p":["melissa","citronela","acafrao"],"l":29},{"i":"erv8","t":"plant","c":"erv","x":58,"y":1036,"n":"Baunilha, Pimenta-do-reino, Erva-doce","d":"Libera as plantas Baunilha, Pimenta-do-reino, Erva-doce na loja.","ic":"c:baunilha","k":["erv7","erv6","erv9","ervN"],"p":["baunilha","pimenta_do_reino","erva_doce"],"l":32},{"i":"erv9","t":"plant","c":"erv","x":-58,"y":1128,"n":"Cominho","d":"Libera a planta Cominho na loja.","ic":"c:cominho","k":["erv8","erv7","erv9a","ervN"],"p":["cominho"],"l":35},{"i":"erv9a","t":"bonus","c":"erv","x":-175,"y":1148,"n":"Bom de feira","d":"+5% no valor de venda de ervas","ic":"e:📈","k":["erv9","erv9b"],"e":{"s:erv":5}},{"i":"erv9b","t":"bonus","c":"erv","x":-240,"y":1233,"n":"Mão na terra","d":"-5% no tempo de crescimento de ervas","ic":"e:⏱","k":["erv9a"],"e":{"t:erv":5}},{"i":"ervN","t":"notable","c":"erv","x":0,"y":1243,"n":"Mestre das Ervas","d":"+10% no valor de venda, -10% no tempo e +10% de XP em ervas.","ic":"m:erv","k":["erv9","erv8"],"e":{"s:erv":10,"t:erv":10,"x:erv":10}},{"i":"flo0","t":"start","c":"flo","x":-150,"y":260,"n":"Rosa vermelha","d":"Primeira planta do ramo: já vem liberada.","ic":"c:rosa_vermelha","k":["hub","flo1"],"p":["rosa_vermelha"],"f":1},{"i":"flo1","t":"plant","c":"flo","x":-196,"y":339,"n":"Rosa branca, Tulipa, Girassol, Margarida","d":"Libera as plantas Rosa branca, Tulipa, Girassol, Margarida na loja.","ic":"c:rosa_branca","k":["flo0","flo2","flo3"],"p":["rosa_branca","tulipa","girassol","margarida"],"l":10},{"i":"flo2","t":"plant","c":"flo","x":-192,"y":448,"n":"Lírio, Orquídea, Violeta, Cravo","d":"Libera as plantas Lírio, Orquídea, Violeta, Cravo na loja.","ic":"c:lirio","k":["flo1","flo3","flo4"],"p":["lirio","orquidea","violeta","cravo"],"l":14},{"i":"flo3","t":"plant","c":"flo","x":-338,"y":470,"n":"Crisântemo, Dália, Jasmim, Hortênsia","d":"Libera as plantas Crisântemo, Dália, Jasmim, Hortênsia na loja.","ic":"c:crisantemo","k":["flo2","flo1","flo3a","flo4","flo5","br6","br7"],"p":["crisantemo","dalia","jasmim","hortensia"],"l":20},{"i":"flo3a","t":"bonus","c":"flo","x":-450,"y":429,"n":"Colheita farta","d":"+3% de chance de colheita dupla em flores","ic":"e:🎲","k":["flo3","flo3b"],"e":{"d:flo":3}},{"i":"flo3b","t":"bonus","c":"flo","x":-548,"y":470,"n":"Bom de feira","d":"+5% no valor de venda de flores","ic":"e:📈","k":["flo3a"],"e":{"s:flo":5}},{"i":"flo4","t":"plant","c":"flo","x":-284,"y":608,"n":"Azaleia, Begônia, Petúnia, Gérbera","d":"Libera as plantas Azaleia, Begônia, Petúnia, Gérbera na loja.","ic":"c:azaleia","k":["flo3","flo2","flo5","flo6"],"p":["azaleia","begonia","petunia","gerbera"],"l":25},{"i":"flo5","t":"plant","c":"flo","x":-430,"y":629,"n":"Copo-de-leite, Amor-perfeito, Narciso, Íris","d":"Libera as plantas Copo-de-leite, Amor-perfeito, Narciso, Íris na loja.","ic":"c:copo_de_leite","k":["flo4","flo3","flo6","flo7"],"p":["copo_de_leite","amor_perfeito","narciso","iris"],"l":31},{"i":"flo6","t":"plant","c":"flo","x":-376,"y":767,"n":"Papoula, Miosótis, Camélia, Hibisco","d":"Libera as plantas Papoula, Miosótis, Camélia, Hibisco na loja.","ic":"c:papoula","k":["flo5","flo4","flo6a","flo7","flo8"],"p":["papoula","miosotis","camelia","hibisco"],"l":37},{"i":"flo6a","t":"bonus","c":"flo","x":-284,"y":843,"n":"Bom de feira","d":"+5% no valor de venda de flores","ic":"e:📈","k":["flo6","flo6b"],"e":{"s:flo":5}},{"i":"flo6b","t":"bonus","c":"flo","x":-271,"y":949,"n":"Mão na terra","d":"-5% no tempo de crescimento de flores","ic":"e:⏱","k":["flo6a"],"e":{"t:flo":5}},{"i":"flo7","t":"plant","c":"flo","x":-522,"y":789,"n":"Bromélia, Lótus, Ipê-amarelo, Margarida azul","d":"Libera as plantas Bromélia, Lótus, Ipê-amarelo, Margarida azul na loja.","ic":"c:bromelia","k":["flo6","flo5","flo8","flo9"],"p":["bromelia","lotus","ipe_amarelo","margarida_azul"],"l":42},{"i":"flo8","t":"plant","c":"flo","x":-468,"y":926,"n":"Flor-de-lis, Gladíolo, Peônia, Zínia","d":"Libera as plantas Flor-de-lis, Gladíolo, Peônia, Zínia na loja.","ic":"c:flor_de_lis","k":["flo7","flo6","flo9","floN"],"p":["flor_de_lis","gladiolo","peonia","zinia"],"l":48},{"i":"flo9","t":"plant","c":"flo","x":-614,"y":948,"n":"Calêndula, Celósia, Antúrio, Sempre-viva","d":"Libera as plantas Calêndula, Celósia, Antúrio, Sempre-viva na loja.","ic":"c:calendula","k":["flo8","flo7","flo9a","floN"],"p":["calendula","celosia","anturio","sempre_viva"],"l":53},{"i":"flo9a","t":"bonus","c":"flo","x":-726,"y":907,"n":"Mão na terra","d":"-5% no tempo de crescimento de flores","ic":"e:⏱","k":["flo9","flo9b"],"e":{"t:flo":5}},{"i":"flo9b","t":"bonus","c":"flo","x":-824,"y":948,"n":"Aprendiz","d":"+10% de XP ao colher flores","ic":"e:⭐","k":["flo9a"],"e":{"x:flo":10}},{"i":"floN","t":"notable","c":"flo","x":-621,"y":1076,"n":"Mestre das Flores","d":"+10% no valor de venda, -10% no tempo e +10% de XP em flores.","ic":"m:flo","k":["flo9","flo8"],"e":{"s:flo":10,"t:flo":10,"x:flo":10}},{"i":"fru0","t":"start","c":"fru","x":-260,"y":150,"n":"Morango","d":"Primeira planta do ramo: já vem liberada.","ic":"c:morango","k":["hub","fru1"],"p":["morango"],"f":1},{"i":"fru1","t":"plant","c":"fru","x":-339,"y":196,"n":"Melancia, Morango silvestre, Framboesa","d":"Libera as plantas Melancia, Morango silvestre, Framboesa na loja.","ic":"c:melancia","k":["fru0","fru2","fru3"],"p":["melancia","morango_silvestre","framboesa"],"l":9},{"i":"fru2","t":"plant","c":"fru","x":-390,"y":292,"n":"Amora, Mirtilo, Groselha","d":"Libera as plantas Amora, Mirtilo, Groselha na loja.","ic":"c:amora","k":["fru1","fru3","fru4"],"p":["amora","mirtilo","groselha"],"l":14},{"i":"fru3","t":"plant","c":"fru","x":-528,"y":238,"n":"Cranberry, Uva verde, Uva roxa","d":"Libera as plantas Cranberry, Uva verde, Uva roxa na loja.","ic":"c:cranberry","k":["fru2","fru1","fru3a","fru4","fru5","br7","br8"],"p":["cranberry","uva_verde","uva_roxa"],"l":19},{"i":"fru3a","t":"bonus","c":"fru","x":-604,"y":146,"n":"Bom de feira","d":"+5% no valor de venda de frutas","ic":"e:📈","k":["fru3","fru3b"],"e":{"s:fru":5}},{"i":"fru3b","t":"bonus","c":"fru","x":-710,"y":133,"n":"Mão na terra","d":"-5% no tempo de crescimento de frutas","ic":"e:⏱","k":["fru3a"],"e":{"t:fru":5}},{"i":"fru4","t":"plant","c":"fru","x":-550,"y":384,"n":"Uva rubi, Melão, Melão cantaloupe","d":"Libera as plantas Uva rubi, Melão, Melão cantaloupe na loja.","ic":"c:uva_rubi","k":["fru3","fru2","fru5","fru6"],"p":["uva_rubi","melao","melao_cantaloupe"],"l":23},{"i":"fru5","t":"plant","c":"fru","x":-687,"y":330,"n":"Melão honeydew, Abacaxi, Maracujá","d":"Libera as plantas Melão honeydew, Abacaxi, Maracujá na loja.","ic":"c:melao_honeydew","k":["fru4","fru3","fru6","fru7"],"p":["melao_honeydew","abacaxi","maracuja"],"l":28},{"i":"fru6","t":"plant","c":"fru","x":-709,"y":476,"n":"Physalis, Kiwi, Pitaya","d":"Libera as plantas Physalis, Kiwi, Pitaya na loja.","ic":"c:physalis","k":["fru5","fru4","fru6a","fru7","fru8"],"p":["physalis","kiwi","pitaya"],"l":32},{"i":"fru6a","t":"bonus","c":"fru","x":-668,"y":588,"n":"Mão na terra","d":"-5% no tempo de crescimento de frutas","ic":"e:⏱","k":["fru6","fru6b"],"e":{"t:fru":5}},{"i":"fru6b","t":"bonus","c":"fru","x":-709,"y":686,"n":"Aprendiz","d":"+10% de XP ao colher frutas","ic":"e:⭐","k":["fru6a"],"e":{"x:fru":10}},{"i":"fru7","t":"plant","c":"fru","x":-847,"y":422,"n":"Mamão, Acerola, Pitanga","d":"Libera as plantas Mamão, Acerola, Pitanga na loja.","ic":"c:mamao","k":["fru6","fru5","fru8","fru9"],"p":["mamao","acerola","pitanga"],"l":37},{"i":"fru8","t":"plant","c":"fru","x":-868,"y":568,"n":"Jabuticaba, Goiaba, Banana","d":"Libera as plantas Jabuticaba, Goiaba, Banana na loja.","ic":"c:jabuticaba","k":["fru7","fru6","fru9","fruN"],"p":["jabuticaba","goiaba","banana"],"l":41},{"i":"fru9","t":"plant","c":"fru","x":-1006,"y":514,"n":"Figo, Romã","d":"Libera as plantas Figo, Romã na loja.","ic":"c:figo","k":["fru8","fru7","fru9a","fruN"],"p":["figo","roma"],"l":45},{"i":"fru9a","t":"bonus","c":"fru","x":-1082,"y":422,"n":"Aprendiz","d":"+10% de XP ao colher frutas","ic":"e:⭐","k":["fru9","fru9b"],"e":{"x:fru":10}},{"i":"fru9b","t":"bonus","c":"fru","x":-1188,"y":409,"n":"Colheita farta","d":"+3% de chance de colheita dupla em frutas","ic":"e:🎲","k":["fru9a"],"e":{"d:fru":3}},{"i":"fruN","t":"notable","c":"fru","x":-1076,"y":622,"n":"Mestre das Frutas","d":"+10% no valor de venda, -10% no tempo e +10% de XP em frutas.","ic":"m:fru","k":["fru9","fru8"],"e":{"s:fru":10,"t:fru":10,"x:fru":10}},{"i":"arv0","t":"start","c":"arv","x":-300,"y":0,"n":"Laranja","d":"Primeira planta do ramo: já vem liberada.","ic":"c:laranja","k":["hub","arv1"],"p":["laranja"],"f":1},{"i":"arv1","t":"plant","c":"arv","x":-392,"y":0,"n":"Limão, Tangerina, Abacate, Coco","d":"Libera as plantas Limão, Tangerina, Abacate, Coco na loja.","ic":"c:limao","k":["arv0","arv2","arv3"],"p":["limao","tangerina","abacate","coco"],"l":23},{"i":"arv2","t":"plant","c":"arv","x":-484,"y":58,"n":"Manga, Caju, Caqui, Ameixa","d":"Libera as plantas Manga, Caju, Caqui, Ameixa na loja.","ic":"c:manga","k":["arv1","arv3","arv4"],"p":["manga","caju","caqui","ameixa"],"l":29},{"i":"arv3","t":"plant","c":"arv","x":-576,"y":-58,"n":"Pêssego, Nectarina, Maçã, Pera","d":"Libera as plantas Pêssego, Nectarina, Maçã, Pera na loja.","ic":"c:pessego","k":["arv2","arv1","arv3a","arv4","arv5","br8"],"p":["pessego","nectarina","maca","pera"],"l":34},{"i":"arv3a","t":"bonus","c":"arv","x":-596,"y":-175,"n":"Mão na terra","d":"-5% no tempo de crescimento de árvores","ic":"e:⏱","k":["arv3","arv3b"],"e":{"t:arv":5}},{"i":"arv3b","t":"bonus","c":"arv","x":-681,"y":-240,"n":"Aprendiz","d":"+10% de XP ao colher árvores","ic":"e:⭐","k":["arv3a"],"e":{"x:arv":10}},{"i":"arv4","t":"plant","c":"arv","x":-668,"y":58,"n":"Cereja, Damasco, Jaca, Carambola","d":"Libera as plantas Cereja, Damasco, Jaca, Carambola na loja.","ic":"c:cereja","k":["arv3","arv2","arv5","arv6"],"p":["cereja","damasco","jaca","carambola"],"l":40},{"i":"arv5","t":"plant","c":"arv","x":-760,"y":-58,"n":"Graviola, Cupuaçu, Açaí, Cacau","d":"Libera as plantas Graviola, Cupuaçu, Açaí, Cacau na loja.","ic":"c:graviola","k":["arv4","arv3","arv6","arv7"],"p":["graviola","cupuacu","acai","cacau"],"l":44},{"i":"arv6","t":"plant","c":"arv","x":-852,"y":58,"n":"Café, Tâmara, Azeitona, Lichia","d":"Libera as plantas Café, Tâmara, Azeitona, Lichia na loja.","ic":"c:cafe","k":["arv5","arv4","arv6a","arv7","arv8"],"p":["cafe","tamara","azeitona","lichia"],"l":50},{"i":"arv6a","t":"bonus","c":"arv","x":-872,"y":175,"n":"Aprendiz","d":"+10% de XP ao colher árvores","ic":"e:⭐","k":["arv6","arv6b"],"e":{"x:arv":10}},{"i":"arv6b","t":"bonus","c":"arv","x":-957,"y":240,"n":"Colheita farta","d":"+3% de chance de colheita dupla em árvores","ic":"e:🎲","k":["arv6a"],"e":{"d:arv":3}},{"i":"arv7","t":"plant","c":"arv","x":-944,"y":-58,"n":"Fruta-do-conde, Siriguela, Umbu, Limão-siciliano","d":"Libera as plantas Fruta-do-conde, Siriguela, Umbu, Limão-siciliano na loja.","ic":"c:fruta_do_conde","k":["arv6","arv5","arv8","arv9"],"p":["fruta_do_conde","siriguela","umbu","limao_siciliano"],"l":56},{"i":"arv8","t":"plant","c":"arv","x":-1036,"y":58,"n":"Lima, Toranja, Bergamota, Noz-pecã","d":"Libera as plantas Lima, Toranja, Bergamota, Noz-pecã na loja.","ic":"c:lima","k":["arv7","arv6","arv9","arvN"],"p":["lima","toranja","bergamota","noz_peca"],"l":61},{"i":"arv9","t":"plant","c":"arv","x":-1128,"y":-58,"n":"Castanha-do-pará, Macadâmia, Amêndoa","d":"Libera as plantas Castanha-do-pará, Macadâmia, Amêndoa na loja.","ic":"c:castanha_do_para","k":["arv8","arv7","arv9a","arvN","br9"],"p":["castanha_do_para","macadamia","amendoa"],"l":67},{"i":"arv9a","t":"bonus","c":"arv","x":-1148,"y":-175,"n":"Colheita farta","d":"+3% de chance de colheita dupla em árvores","ic":"e:🎲","k":["arv9","arv9b"],"e":{"d:arv":3}},{"i":"arv9b","t":"bonus","c":"arv","x":-1233,"y":-240,"n":"Bom de feira","d":"+5% no valor de venda de árvores","ic":"e:📈","k":["arv9a"],"e":{"s:arv":5}},{"i":"arvN","t":"notable","c":"arv","x":-1243,"y":0,"n":"Mestre das Árvores","d":"+10% no valor de venda, -10% no tempo e +10% de XP em árvores.","ic":"m:arv","k":["arv9","arv8"],"e":{"s:arv":10,"t:arv":10,"x:arv":10}},{"i":"mag0","t":"plant","c":"mag","x":-667,"y":-385,"n":"Abóbora-fantasma","d":"Entrada das Mágicas: só se chega aqui pelas pontes das Árvores ou das Especiais.","ic":"c:abobora_fantasma","k":["mag1","br9","br10"],"p":["abobora_fantasma"],"l":76},{"i":"mag1","t":"plant","c":"mag","x":-747,"y":-431,"n":"Flor lunar","d":"Libera a planta Flor lunar na loja.","ic":"c:flor_lunar","k":["mag0","mag2","mag3"],"p":["flor_lunar"],"l":78},{"i":"mag2","t":"plant","c":"mag","x":-855,"y":-427,"n":"Flor de fogo","d":"Libera a planta Flor de fogo na loja.","ic":"c:flor_de_fogo","k":["mag1","mag3","mag4"],"p":["flor_de_fogo"],"l":81},{"i":"mag3","t":"plant","c":"mag","x":-877,"y":-573,"n":"Flor de cristal","d":"Libera a planta Flor de cristal na loja.","ic":"c:flor_de_cristal","k":["mag2","mag1","mag3a","mag4","mag5"],"p":["flor_de_cristal"],"l":83},{"i":"mag3a","t":"bonus","c":"mag","x":-836,"y":-685,"n":"Aprendiz","d":"+10% de XP ao colher mágicas","ic":"e:⭐","k":["mag3","mag3b"],"e":{"x:mag":10}},{"i":"mag3b","t":"bonus","c":"mag","x":-877,"y":-783,"n":"Colheita farta","d":"+3% de chance de colheita dupla em mágicas","ic":"e:🎲","k":["mag3a"],"e":{"d:mag":3}},{"i":"mag4","t":"plant","c":"mag","x":-1015,"y":-519,"n":"Trigo dourado","d":"Libera a planta Trigo dourado na loja.","ic":"c:trigo_dourado","k":["mag3","mag2","mag5","mag6"],"p":["trigo_dourado"],"l":87},{"i":"mag5","t":"plant","c":"mag","x":-1036,"y":-665,"n":"Maçã dourada","d":"Libera a planta Maçã dourada na loja.","ic":"c:maca_dourada","k":["mag4","mag3","mag6","mag7"],"p":["maca_dourada"],"l":89},{"i":"mag6","t":"plant","c":"mag","x":-1174,"y":-611,"n":"Árvore do dinheiro","d":"Libera a planta Árvore do dinheiro na loja.","ic":"c:arvore_do_dinheiro","k":["mag5","mag4","mag6a","mag7","mag8"],"p":["arvore_do_dinheiro"],"l":92},{"i":"mag6a","t":"bonus","c":"mag","x":-1250,"y":-519,"n":"Colheita farta","d":"+3% de chance de colheita dupla em mágicas","ic":"e:🎲","k":["mag6","mag6b"],"e":{"d:mag":3}},{"i":"mag6b","t":"bonus","c":"mag","x":-1356,"y":-506,"n":"Bom de feira","d":"+5% no valor de venda de mágicas","ic":"e:📈","k":["mag6a"],"e":{"s:mag":5}},{"i":"mag7","t":"plant","c":"mag","x":-1196,"y":-757,"n":"Mandrágora","d":"Libera a planta Mandrágora na loja.","ic":"c:mandragora","k":["mag6","mag5","mag8","mag9"],"p":["mandragora"],"l":94},{"i":"mag8","t":"plant","c":"mag","x":-1333,"y":-703,"n":"Planta arco-íris","d":"Libera a planta Planta arco-íris na loja.","ic":"c:planta_arco_iris","k":["mag7","mag6","mag9","magN"],"p":["planta_arco_iris"],"l":98},{"i":"mag9","t":"plant","c":"mag","x":-1355,"y":-849,"n":"Girassol gigante","d":"Libera a planta Girassol gigante na loja.","ic":"c:girassol_gigante","k":["mag8","mag7","mag9a","magN"],"p":["girassol_gigante"],"l":100},{"i":"mag9a","t":"bonus","c":"mag","x":-1314,"y":-961,"n":"Bom de feira","d":"+5% no valor de venda de mágicas","ic":"e:📈","k":["mag9","mag9b"],"e":{"s:mag":5}},{"i":"mag9b","t":"bonus","c":"mag","x":-1355,"y":-1059,"n":"Mão na terra","d":"-5% no tempo de crescimento de mágicas","ic":"e:⏱","k":["mag9a"],"e":{"t:mag":5}},{"i":"magN","t":"notable","c":"mag","x":-1484,"y":-857,"n":"Mestre das Mágicas","d":"+10% no valor de venda, -10% no tempo e +10% de XP em mágicas.","ic":"m:mag","k":["mag9","mag8"],"e":{"s:mag":10,"t:mag":10,"x:mag":10}},{"i":"esp0","t":"start","c":"esp","x":-150,"y":-260,"n":"Champignon","d":"Primeira planta do ramo: já vem liberada.","ic":"c:champignon","k":["hub","esp1"],"p":["champignon"],"f":1},{"i":"esp1","t":"plant","c":"esp","x":-196,"y":-339,"n":"Shiitake, Shimeji","d":"Libera as plantas Shiitake, Shimeji na loja.","ic":"c:shiitake","k":["esp0","esp2","esp3"],"p":["shiitake","shimeji"],"l":35},{"i":"esp2","t":"plant","c":"esp","x":-292,"y":-390,"n":"Portobello, Trufa","d":"Libera as plantas Portobello, Trufa na loja.","ic":"c:portobello","k":["esp1","esp3","esp4"],"p":["portobello","trufa"],"l":41},{"i":"esp3","t":"plant","c":"esp","x":-238,"y":-528,"n":"Algodão, Linho","d":"Libera as plantas Algodão, Linho na loja.","ic":"c:algodao","k":["esp2","esp1","esp3a","esp4","esp5","br11"],"p":["algodao","linho"],"l":45},{"i":"esp3a","t":"bonus","c":"esp","x":-146,"y":-604,"n":"Colheita farta","d":"+3% de chance de colheita dupla em especiais","ic":"e:🎲","k":["esp3","esp3b"],"e":{"d:esp":3}},{"i":"esp3b","t":"bonus","c":"esp","x":-133,"y":-710,"n":"Bom de feira","d":"+5% no valor de venda de especiais","ic":"e:📈","k":["esp3a"],"e":{"s:esp":5}},{"i":"esp4","t":"plant","c":"esp","x":-384,"y":-550,"n":"Bambu, Babosa","d":"Libera as plantas Bambu, Babosa na loja.","ic":"c:bambu","k":["esp3","esp2","esp5","esp6"],"p":["bambu","babosa"],"l":51},{"i":"esp5","t":"plant","c":"esp","x":-330,"y":-687,"n":"Cacto, Papiro","d":"Libera as plantas Cacto, Papiro na loja.","ic":"c:cacto","k":["esp4","esp3","esp6","esp7"],"p":["cacto","papiro"],"l":56},{"i":"esp6","t":"plant","c":"esp","x":-476,"y":-709,"n":"Chá verde, Erva-mate","d":"Libera as plantas Chá verde, Erva-mate na loja.","ic":"c:cha_verde","k":["esp5","esp4","esp6a","esp7","esp8"],"p":["cha_verde","erva_mate"],"l":61},{"i":"esp6a","t":"bonus","c":"esp","x":-588,"y":-668,"n":"Bom de feira","d":"+5% no valor de venda de especiais","ic":"e:📈","k":["esp6","esp6b"],"e":{"s:esp":5}},{"i":"esp6b","t":"bonus","c":"esp","x":-686,"y":-709,"n":"Mão na terra","d":"-5% no tempo de crescimento de especiais","ic":"e:⏱","k":["esp6a"],"e":{"t:esp":5}},{"i":"esp7","t":"plant","c":"esp","x":-422,"y":-847,"n":"Guaraná, Urucum","d":"Libera as plantas Guaraná, Urucum na loja.","ic":"c:guarana","k":["esp6","esp5","esp8","espN"],"p":["guarana","urucum"],"l":66},{"i":"esp8","t":"plant","c":"esp","x":-568,"y":-868,"n":"Mandacaru","d":"Libera a planta Mandacaru na loja.","ic":"c:mandacaru","k":["esp7","esp6","espN","br10"],"p":["mandacaru"],"l":71},{"i":"espN","t":"notable","c":"esp","x":-576,"y":-997,"n":"Mestre das Especiais","d":"+10% no valor de venda, -10% no tempo e +10% de XP em especiais.","ic":"m:esp","k":["esp8","esp7"],"e":{"s:esp":10,"t:esp":10,"x:esp":10}},{"i":"br0","t":"bridge","c":"br","x":219,"y":-579,"n":"Horta completa","d":"-5% no tempo de raízes e folhosas","ic":"e:🥕","k":["rai3","fol3"],"e":{"t:rai":5,"t:fol":5}},{"i":"br1","t":"bridge","c":"br","x":479,"y":-392,"n":"Salada da casa","d":"+5% no valor de folhosas e legumes","ic":"e:🥗","k":["fol3","leg3"],"e":{"s:fol":5,"s:leg":5}},{"i":"br2","t":"bridge","c":"br","x":611,"y":-100,"n":"Rotação de culturas","d":"+5% de XP em legumes e grãos","ic":"e:🫘","k":["leg3","gra3"],"e":{"x:leg":5,"x:gra":5}},{"i":"br3","t":"bridge","c":"br","x":476,"y":118,"n":"Do campo ao moinho","d":"-10% no tempo do Moinho","ic":"e:🌾","k":["gra3","prod0"],"e":{"wt:moinho":10}},{"i":"br4","t":"bridge","c":"br","x":247,"y":247,"n":"Ração caseira","d":"-5% no tempo de todos os animais","ic":"e:🧺","k":["prod0","ani0"],"e":{"at:all":5}},{"i":"br5","t":"bridge","c":"br","x":53,"y":478,"n":"Pasto cheiroso","d":"+5% no valor de todos os produtos animais","ic":"e:🧪","k":["ani0","erv3"],"e":{"as:all":5}},{"i":"br6","t":"bridge","c":"br","x":-219,"y":579,"n":"Jardim perfumado","d":"+5% no valor de ervas e flores","ic":"e:🐝","k":["erv3","flo3"],"e":{"s:erv":5,"s:flo":5}},{"i":"br7","t":"bridge","c":"br","x":-479,"y":392,"n":"Polinização","d":"+3% de colheita dupla em flores e frutas","ic":"e:🌸","k":["flo3","fru3"],"e":{"d:flo":3,"d:fru":3}},{"i":"br8","t":"bridge","c":"br","x":-611,"y":100,"n":"Pomar","d":"-5% no tempo de frutas e árvores","ic":"e:🍎","k":["fru3","arv3"],"e":{"t:fru":5,"t:arv":5}},{"i":"br9","t":"bridge","c":"br","x":-956,"y":-236,"n":"Raízes antigas","d":"Liga as Árvores às Mágicas e dá +5% no valor das árvores","ic":"e:✨","k":["arv9","mag0"],"e":{"s:arv":5}},{"i":"br10","t":"bridge","c":"br","x":-660,"y":-669,"n":"Alquimia","d":"Liga as Especiais às Mágicas e dá +5% no valor das especiais","ic":"e:🔮","k":["mag0","esp8"],"e":{"s:esp":5}},{"i":"br11","t":"bridge","c":"br","x":-100,"y":-611,"n":"Solo vivo","d":"+5% no valor de especiais e raízes","ic":"e:🍄","k":["esp3","rai3"],"e":{"s:esp":5,"s:rai":5}}];
+
+/* ===== Árvore de Habilidades =====
+   - 1 ponto por nível; cada nó custa 1 ponto e só pode ser liberado se estiver ligado a um nó já liberado.
+   - Nós de plantas liberam plantas para plantar (cada planta ainda exige o próprio nível).
+   - Bônus (venda, tempo, XP, colheita dupla, animais, oficinas, peixes) valem no servidor; aqui o jogo só espelha para mostrar tempos e preços certos.
+   - Reiniciar: custa Koins (5.000 até o nível 20, +2.000 por nível depois), só a cada 7 dias; plantas dos ramos devolvidos murcham e árvores ficam dormentes.
+   O servidor é quem decide tudo (fm_sk_unlock, fm_sk_reset, fm_plant...). Sem a árvore ligada (ou jogando sem conta), tudo segue como antes. */
+var SKN={},SKCROP={},SKEC=null,SKEK='';
+SKT.forEach(function(o){SKN[o.i]=o;(o.p||[]).forEach(function(c){SKCROP[c]=o.i})});
+function skOn(){return !!(SV.on&&S.sk&&S.sk.on)}
+function skOwn(){return (S.sk&&S.sk.n)||[]}
+function skHas(id){var o=SKN[id];return !!o&&(o.f||o.t==='hub'||skOwn().indexOf(id)>=0)}
+function skNodeOf(crop){return SKCROP[crop]||null}
+function skOk(crop){if(!skOn())return true;var n=SKCROP[crop];return !n||skHas(n)}
+function skPts(){return Math.max(0,level().l-1-skOwn().length)}
+function skE(){var k=skOn()?skOwn().join(','):'';if(k===SKEK&&SKEC)return SKEC;var e={};if(k)skOwn().forEach(function(id){var o=SKN[id];if(o&&o.e)for(var q in o.e)e[q]=(e[q]||0)+o.e[q]});SKEK=k;SKEC=e;return e}
+function skV(k){return skE()[k]||0}
+function skTF(k){return 1-Math.min(40,skV(k))/100}
+function skSp(id){return id==='galinha'||/^g_/.test(id)?'galinha':id==='porco'||/^p_/.test(id)?'porco':id==='vaca'||/^v_/.test(id)?'vaca':id==='ovelha'||/^o_/.test(id)?'ovelha':id}
+function anTime(id){var A=ANIMALS[id];if(!A)return 0;var b=skV('at:'+skSp(id))+skV('at:all');return b?A.time*(1-Math.min(40,b)/100):A.time}
+function skSellM(k){
+  if(!skOn())return 1;var e=0;
+  if(k.indexOf('c:')===0)e=skV('s:'+(CROPCAT[k.slice(2)]||''));
+  else if(k.indexOf('a:')===0)e=skV('as:'+skSp(k.slice(2)))+skV('as:all');
+  else if(k.indexOf('p:')===0){var P=PROD[k.slice(2)];if(P)e=P.b==='pesca'?skV('fs'):skV('ws:'+P.b)}
+  return 1+e/100;
+}
+function skLockedSay(id){var c=crop(id);say('🌳 '+(c?c.n:'Esta planta')+' está bloqueada: desbloqueie na Árvore de Habilidades.')}
+(function(){var E=SV.ERR;
+  E.skill='🌳 Esta planta ainda está bloqueada: desbloqueie na Árvore de Habilidades.';
+  E.dormant='💤 Esta árvore está dormente: desbloqueie o ramo dela na Árvore de Habilidades para voltar a dar frutos.';
+  E.link='Ligue um nó vizinho primeiro.';E.pts='Você não tem pontos de habilidade livres. Suba de nível para ganhar mais.';
+  E.cool='Você só pode reiniciar a árvore uma vez a cada 7 dias.';E.off='A Árvore de Habilidades ainda não está ativa.';E.node='Nó não encontrado.';E.free='Este nó já vem liberado.';
+})();
+function skLoad(cb){if(!SV.on)return;SV.call('fm_sk_get',{},true).then(function(j){if(j&&j.ok&&j.sk){S.sk=j.sk;SKEK='';skBtn();skIntro();if(cb)cb()}})}
+/* ---------- botão no topo ---------- */
+function skBtn(){
+  var tb=document.getElementById('topb');if(!tb)return;var b=document.getElementById('skbtn');
+  if(!skOn()){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.className='camb';b.id='skbtn';b.setAttribute('aria-label','Árvore de Habilidades');b.title='Árvore de Habilidades';
+    var p=BPRV.arvore;b.innerHTML=(p?'<img alt="" src="'+p[2]+'" style="width:30px;height:30px;object-fit:contain">':'🌳')+'<small class="v269l">Árvore</small><em id="skbadge" hidden></em>';
+    b.onclick=function(e){e.stopPropagation();skOpen()};tb.appendChild(b)}
+  b.hidden=false;var e=document.getElementById('skbadge'),n=skPts();e.hidden=!n;e.textContent=n;
+}
+var SKLV=0;setInterval(function(){try{if(!skOn())return;var l=level().l;if(SKLV&&l>SKLV){say('🌳 +'+(l-SKLV)+' ponto'+(l-SKLV>1?'s':'')+' de habilidade! Abra a Árvore para usar.');var b=document.getElementById('skbtn');if(b&&typeof kxClass==='function')kxClass(b,'kx-bump',450)}SKLV=l;skBtn()}catch(e){}},1500);
+function skIntro(){
+  try{if(!skOn()||localStorage.getItem('kht_skintro'))return;localStorage.setItem('kht_skintro','1')}catch(e){return}
+  setTimeout(function(){var m=document.getElementById('modal');if(m&&!m.hidden)return;
+    showModal('🌳 Árvore de Habilidades','<p style="font-size:16px">Agora as plantas são liberadas por uma <b>Árvore de Habilidades</b>.</p><p>Você tem <b>'+skPts()+' pontos</b> para distribuir: cada nível dá 1 ponto. Escolha um caminho a partir da sua fazenda e libere plantas, bônus de venda, tempo, animais e oficinas.</p><p style="opacity:.8">O que já está plantado continua crescendo e pode ser colhido. As árvores frutíferas seguem dando frutos por 7 dias; depois disso, só as dos ramos liberados.</p>',[{t:'🌳 Abrir a árvore',f:function(){skOpen()}},{t:'Depois',f:function(){}}])},2500);
+}
+/* ---------- tela ---------- */
+var SKCOL={rai:'#c9803f',fol:'#5cb85c',leg:'#e8483c',gra:'#f0c64a',erv:'#6fcf7a',fru:'#ff5d73',arv:'#4aa84a',flo:'#ff9ecb',esp:'#c58cf0',mag:'#7ad7ff',prod:'#e0a04a',ani:'#d9a066',br:'#b07a2a'};
+var SKCAT=[['rai','Raízes'],['fol','Folhosas'],['leg','Legumes'],['gra','Grãos'],['prod','Produção'],['ani','Animais'],['erv','Ervas'],['flo','Flores'],['fru','Frutas'],['arv','Árvores'],['mag','Mágicas'],['esp','Especiais']];
+var SKV={x:0,y:0,z:.6},SKSEL=null,SKW=3600;
+function skIcon(o,px){
+  var ic=o.ic||'',k=ic.slice(0,2),v=ic.slice(2);
+  if(k==='c:'){var P=o.p||[v];if(P.length<2||px>50)return cicon(P[0],px);
+    return '<span style="position:relative;display:block;width:'+(px+6)+'px;height:'+px+'px">'+P.slice(0,3).map(function(id,i,a){var off=(i-(a.length-1)/2)*11;return '<span style="position:absolute;left:'+(3+off)+'px;top:'+Math.abs(off)*.4+'px">'+cicon(id,px-6)+'</span>'}).join('')+'</span>'}
+  if(k==='b:')return pvimg(v,'🌳',px);
+  if(k==='m:'){var L=SKT.filter(function(q){return q.c===v&&q.p}),last=L[L.length-1];return last?cicon(last.p[last.p.length-1],px):'⭐'}
+  return '<span style="font-size:'+Math.round(px*.55)+'px">'+v+'</span>';
+}
+function skAvail(id){var o=SKN[id];if(!o||skHas(id))return false;return o.k.some(function(j){return skHas(j)})}
+function skLvOk(id){var o=SKN[id];return !o.l||o.l<=level().l}
+function skOpen(focus){
+  if(!SV.on){say('A Árvore de Habilidades funciona no jogo online.');return}
+  if(!S.sk){skLoad(function(){skOpen(focus)});return}
+  if(!skOn()){say('A Árvore de Habilidades ainda não está ativa.');return}
+  var el=document.getElementById('sk');if(el)el.remove();
+  el=document.createElement('div');el.id='sk';
+  el.innerHTML='<div class="skhd"><div class="skt">🌳 Árvore de Habilidades</div><button class="skb" id="skrs">↻ Reiniciar</button><div class="skp">Pontos: <b id="skpt">0</b><span>· Nível '+level().l+'</span></div><button class="skx" id="skx" aria-label="Fechar">✕</button></div>'+
+    '<div class="skv" id="skvp"><div class="skw" id="skw"><svg id="sksvg" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="sktip" id="sktip"></div>'+
+    '<div class="skleg"><span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="d"></i>Bônus</span><span><i class="m"></i>Mestre</span></div>'+
+    '<div class="skzm"><button id="skzi" aria-label="Aproximar">+</button><button id="skzo" aria-label="Afastar">−</button><button id="skzc" aria-label="Centralizar">⌂</button></div></div>';
+  document.body.appendChild(el);
+  var W=el.querySelector('#skw'),SVG=el.querySelector('#sksvg'),ns='http://www.w3.org/2000/svg',C=SKW/2;
+  SKCAT.forEach(function(ct,si){var a0=-Math.PI/2+(si-.5)*Math.PI/6,a1=a0+Math.PI/6,r0=140,r1=1650,p=document.createElementNS(ns,'path');
+    function P(a,r){return (C+Math.cos(a)*r)+' '+(C+Math.sin(a)*r)}
+    p.setAttribute('d','M'+P(a0,r0)+' L'+P(a0,r1)+' A'+r1+' '+r1+' 0 0 1 '+P(a1,r1)+' L'+P(a1,r0)+' A'+r0+' '+r0+' 0 0 0 '+P(a0,r0));
+    p.setAttribute('fill',SKCOL[ct[0]]);p.setAttribute('fill-opacity','.07');p.setAttribute('stroke','rgba(255,243,196,.06)');SVG.appendChild(p);
+    var a=-Math.PI/2+si*Math.PI/6,lb=document.createElement('div');lb.className='sklab';lb.style.left=(C+Math.cos(a)*205)+'px';lb.style.top=(C+Math.sin(a)*205)+'px';lb.innerHTML='<i style="background:'+SKCOL[ct[0]]+'"></i>'+ct[1];W.appendChild(lb)});
+  var LN={},EL={},seen={};
+  SKT.forEach(function(o){o.k.forEach(function(j){var key=o.i<j?o.i+'|'+j:j+'|'+o.i;if(seen[key]||!SKN[j])return;seen[key]=1;var b=SKN[j],p=document.createElementNS(ns,'path');
+    p.setAttribute('d','M'+(C+o.x)+' '+(C+o.y)+' L'+(C+b.x)+' '+(C+b.y));p.setAttribute('class','ln');SVG.appendChild(p);LN[o.i+'|'+j]=p;LN[j+'|'+o.i]=p})});
+  SKT.forEach(function(o){var d=document.createElement('div');d.className='nd '+o.t+(o.sm?' sm':'');d.style.left=(C+o.x)+'px';d.style.top=(C+o.y)+'px';
+    var px=o.t==='hub'?96:o.t==='notable'?(o.sm?40:46):o.t==='bonus'||o.t==='bridge'?24:36,h=o.t==='hub'?pvimg('casagrande','🏡',96):skIcon(o,px);
+    if(o.p&&o.p.length>1)h+='<span class="ct">'+o.p.length+'</span>';
+    if(o.l&&o.t!=='start')h+='<span class="lv">Nv '+o.l+'</span>';
+    d.innerHTML=(o.t==='bonus'||o.t==='bridge')?'<span class="in">'+h+'</span>':h;d.onclick=function(ev){ev.stopPropagation();skShow(o.i)};W.appendChild(d);EL[o.i]=d});
+  el.EL=EL;el.LN=LN;
+  /* arrastar e zoom (mouse, roda e dedos) */
+  var vp=el.querySelector('#skvp'),drag=null,pin=null,ptr={};
+  function apply(inst){var vw=vp.clientWidth,vh=vp.clientHeight;W.style.transition=inst?'none':'';W.style.transform='translate('+(vw/2-(C+SKV.x)*SKV.z)+'px,'+(vh/2-(C+SKV.y)*SKV.z)+'px) scale('+SKV.z+')'}
+  el.apply=apply;
+  function cz(z){return Math.max(.18,Math.min(1.4,z))}
+  vp.addEventListener('pointerdown',function(e){if(e.target.closest('.sktip,.skzm,.nd'))return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(ptr);
+    if(k.length===1)drag={x:e.clientX,y:e.clientY,vx:SKV.x,vy:SKV.y};else if(k.length===2){var a=ptr[k[0]],b=ptr[k[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:SKV.z};drag=null}});
+  vp.addEventListener('pointermove',function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(ptr);
+    if(pin&&k.length===2){var a=ptr[k[0]],b=ptr[k[1]];SKV.z=cz(pin.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pin.d));apply(1)}
+    else if(drag){SKV.x=drag.vx-(e.clientX-drag.x)/SKV.z;SKV.y=drag.vy-(e.clientY-drag.y)/SKV.z;apply(1)}});
+  function up(e){delete ptr[e.pointerId];if(Object.keys(ptr).length<2)pin=null;if(!Object.keys(ptr).length)drag=null}
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  vp.addEventListener('wheel',function(e){e.preventDefault();SKV.z=cz(SKV.z*Math.exp(-e.deltaY*.0015));apply(1)},{passive:false});
+  el.querySelector('#skzi').onclick=function(){SKV.z=cz(SKV.z*1.3);apply()};
+  el.querySelector('#skzo').onclick=function(){SKV.z=cz(SKV.z/1.3);apply()};
+  el.querySelector('#skzc').onclick=function(){SKV={x:0,y:0,z:innerWidth<700?.32:.45};apply()};
+  el.querySelector('#skx').onclick=skClose;
+  el.querySelector('#skrs').onclick=skResetAsk;
+  document.addEventListener('keydown',skKey);
+  skPaint();
+  var f=focus&&SKN[focus]?SKN[focus]:null;
+  if(f){SKV={x:f.x,y:f.y,z:innerWidth<700?.7:.8};apply(1);skShow(f.i)}
+  else{SKV={x:0,y:0,z:innerWidth<700?.32:.45};apply(1);skShow('hub')}
+  if(typeof kxShow==='function')kxShow(el);
+}
+function skKey(e){if(e.key==='Escape')skClose()}
+function skClose(){var el=document.getElementById('sk');if(el)el.remove();document.removeEventListener('keydown',skKey);skBtn()}
+function skPaint(){
+  var el=document.getElementById('sk');if(!el)return;var pts=skPts();
+  SKT.forEach(function(o){var d=el.EL[o.i],on=skHas(o.i),av=!on&&skAvail(o.i)&&skLvOk(o.i)&&pts>0;
+    d.classList.toggle('on',on);d.classList.toggle('av',av);d.classList.toggle('lock',!on&&!(skAvail(o.i)&&skLvOk(o.i)));d.classList.toggle('sel',o.i===SKSEL)});
+  for(var key in el.LN){var q=key.split('|'),p=el.LN[key],a=skHas(q[0]),b=skHas(q[1]);
+    p.classList.toggle('on',a&&b);p.classList.toggle('avl',(a&&!b&&skAvail(q[1]))||(b&&!a&&skAvail(q[0])))}
+  document.getElementById('skpt').textContent=pts;
+  var rb=document.getElementById('skrs'),r=S.sk.r,left=r?SV.T(r)+S.sk.cool-Date.now():0;
+  rb.disabled=!skOwn().length||left>0;rb.title=left>0?'Disponível em '+fmtDur(Math.ceil(left/1000)):'Devolve todos os pontos';
+}
+function skKind(o){return {hub:'Centro',start:'Início do ramo',plant:'Libera plantas',bonus:'Bônus',notable:'Mestre do ramo',bridge:'Ponte entre ramos'}[o.t]||''}
+function skShow(id){
+  var o=SKN[id],t=document.getElementById('sktip');if(!o||!t)return;SKSEL=id;
+  var cat=(SKCAT.filter(function(c){return c[0]===o.c})[0]||[0,''])[1],col=SKCOL[o.c]||'#b07a2a';
+  var h='<h3>'+(o.t==='hub'?pvimg('casagrande','🏡',34):skIcon(o,34))+'<span>'+esc(o.p&&o.p.length>1?o.p.length+' plantas':o.n)+'</span></h3><span class="tg" style="background:'+col+'">'+skKind(o)+(cat?' · '+cat:'')+'</span>';
+  if(o.t==='hub')h+='<p>O centro da sua árvore. A cada nível você ganha <b>1 ponto</b>. Libere nós ligados aos que você já tem.</p><p>Pontos livres: <b>'+skPts()+'</b> · Nós liberados: <b>'+skOwn().length+'</b></p>';
+  else h+='<p>'+esc(o.d)+'</p>';
+  if(o.p&&o.p.length)h+='<div class="pl">'+o.p.map(function(c){var C=crop(c);return C?'<div>'+cicon(c,40)+'<span>'+C.n+'</span><span class="lvx'+(C.lvl>level().l?' no':'')+'">Nv '+C.lvl+'</span></div>':''}).join('')+'</div>';
+  if(o.t!=='hub'){
+    if(skHas(id))h+='<button class="bt off" disabled>✓ '+(o.f?'Já vem liberado':'Liberado')+'</button>';
+    else if(!skAvail(id))h+='<button class="bt off" disabled>🔒 Ligue um nó vizinho primeiro</button>';
+    else if(!skLvOk(id))h+='<button class="bt off" disabled>🔒 Precisa do nível '+o.l+'</button>';
+    else if(skPts()<=0)h+='<button class="bt off" disabled>Sem pontos livres · suba de nível</button>';
+    else h+='<button class="bt" id="skgo">Desbloquear · 1 ponto</button>';
+  }
+  t.innerHTML=h;var b=document.getElementById('skgo');if(b)b.onclick=function(){skUnlock(id)};skPaint();
+}
+function skUnlock(id){
+  if(SV.bz.sk)return;SV.bz.sk=1;
+  SV.act('fm_sk_unlock',{p_node:id},function(j){SV.bz.sk=0;if(j.sk){S.sk=j.sk;SKEK=''}
+    var el=document.getElementById('sk');if(!el)return;var o=SKN[id];
+    o.k.forEach(function(q){if(skHas(q)){var p=el.LN[id+'|'+q];if(p){var len=p.getTotalLength();p.style.setProperty('--l',len);p.classList.add('on','grow');setTimeout(function(){p.classList.remove('grow')},800)}}});
+    var d=el.EL[id];setTimeout(function(){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');skShow(id);
+      try{var r=d.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,['#ffd84a','#fff3a0','#7ed957','#ffffff'],16,60,700)}catch(e){}},420);
+    try{sfx('level')}catch(e){}
+    if(o.p)say('🌱 Liberado: '+o.p.map(function(c){return crop(c).n}).join(', ')+'!');else say('🌳 '+o.n+' liberado!');
+    if(!document.getElementById('shop').hidden)try{shopUI()}catch(e){}
+  },function(){SV.bz.sk=0});
+}
+function skResetAsk(){
+  var t=document.getElementById('sktip');if(!t)return;
+  var dead=S.plots.filter(function(p){return p.c&&!p.tree&&SKCROP[p.c]&&!SKN[SKCROP[p.c]].f}).length,
+      dor=S.plots.filter(function(p){return p.c&&p.tree&&SKCROP[p.c]&&!SKN[SKCROP[p.c]].f}).length,cost=S.sk.cost;
+  t.innerHTML='<h3>↻ Reiniciar a árvore</h3><p>Todos os <b>'+skOwn().length+' pontos</b> voltam para você escolher de novo.</p>'+
+    '<div class="rsw"><div>🪙 Custo: <b>'+NF(cost)+' Koins</b></div>'+(dead?'<div>🥀 <b>'+dead+'</b> canteiro'+(dead>1?'s':'')+' com plantas dos ramos devolvidos vão <b>murchar</b></div>':'')+(dor?'<div>💤 <b>'+dor+'</b> árvore'+(dor>1?'s':'')+' frutífera'+(dor>1?'s':'')+' vão ficar dormentes até você liberar o ramo de novo</div>':'')+'<div>⏳ Depois, só dá para reiniciar de novo em 7 dias</div></div>'+
+    '<button class="bt danger" id="skrsok"'+(S.coins<cost?' disabled':'')+'>'+(S.coins<cost?'Faltam '+NF(cost-S.coins)+' Koins':'Reiniciar por '+NF(cost)+' Koins')+'</button><button class="bt off" id="skrsno">Cancelar</button>';
+  document.getElementById('skrsno').onclick=function(){skShow(SKSEL||'hub')};
+  var ok=document.getElementById('skrsok');if(ok)ok.onclick=function(){
+    if(SV.bz.skr)return;SV.bz.skr=1;
+    SV.act('fm_sk_reset',{},function(j){SV.bz.skr=0;if(j.sk){S.sk=j.sk;SKEK=''}say('↻ Árvore reiniciada'+(j.dead?': '+j.dead+' canteiro'+(j.dead>1?'s':'')+' murcharam.':'.'));skShow('hub')},function(){SV.bz.skr=0});
+  };
+}
+setTimeout(function(){try{skLoad()}catch(e){}},2500);
 </script>
 <script>/* v269: icones padronizados (voxel) */
 (function(){try{

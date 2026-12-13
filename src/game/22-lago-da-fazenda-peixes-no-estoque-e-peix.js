@@ -1,6 +1,6 @@
 /* ===== Lago da fazenda, peixes no estoque e Peixaria (pesca, etapas 2 e 3) ===== */
 var PD={busy:0};
-function pondT(sp){return 2*{lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]||1800}
+function pondT(sp){return 2*{lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]*(typeof skTF==='function'?skTF('ft'):1)||1800}
 function pondApply(d,fi){d.fi=(fi||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}})}
 function pondOf(){return S.deco.filter(function(d){return d.id==='lago'})[0]}
 function pondReadyN(d){var n=0,now=Date.now();(d.fi||[]).forEach(function(f){if((now-f.t)/1000>=pondT(f.s)-.5)n++});return n}

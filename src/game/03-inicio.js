@@ -116,7 +116,7 @@ SV.refresh=function(){
     (j.animals||[]).forEach(function(sa){var a=A[sa.x+','+sa.y+','+sa.id];if(a)anX(sa,SV.T,a)});if(j.brd)S.brd=brdX(j.brd,SV.T);if(j.pend)S.pend=pendX(j.pend,SV.T);
     var D={};S.deco.forEach(function(d){D[d.id+'|'+d.x+'|'+d.y]=d});
     (j.deco||[]).forEach(function(sd){var d=D[sd.id+'|'+sd.x+'|'+sd.y];if(!d)return;
-      if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){return{r:q.r,t:SV.T(q.t)}});
+      if(sd.jobs&&(sd.jobs.length||d.jobs))d.jobs=sd.jobs.map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
       if(sd.extra&&sd.extra.an)d.an=sd.extra.an.map(function(a){return anX(a,SV.T)});if(sd.id==='lagop')pondApply(d,(sd.extra&&sd.extra.fi)||[])});
     SV.ordApply(j);save();hud();
   });
@@ -130,7 +130,7 @@ SV.mapDeco=function(d){
   var e={id:d.id,x:d.x,y:d.y,r:d.r||0};
   if(d.lv>1||BLD[d.id]||WSLIM[d.id]||d.id==='galpao')e.lv=d.lv||1;
   if(d.t)e.t=SV.T(d.t);if(d.last)e.last=d.last;
-  if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){return{r:q.r,t:SV.T(q.t)}});
+  if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
   if(d.id==='porteira'&&d.extra&&d.extra.open)e.open=1;
   if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return anX(a,SV.T)});
   if(d.id==='lagop')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}});
@@ -167,7 +167,7 @@ SV.lerr=function(j){
   if(e==='busy')say('Espaço ocupado ou fora do mapa.');
   else if(e==='none')say('Não encontrei isso aí. Atualizando o mapa…');
   else SV.err(j);
-  if(e!=='coins'&&e!=='lvl'&&e!=='auth'&&e!=='net')SV.resync();
+  if(e!=='coins'&&e!=='lvl'&&e!=='auth'&&e!=='net'&&e!=='skill'&&e!=='dormant'&&e!=='link'&&e!=='pts'&&e!=='cool'&&e!=='have')SV.resync();
 };
 /* chama o servidor, aplica saldo e retrato do mundo e só então executa o que for visual */
 SV.act=function(fn,args,ok,fail){

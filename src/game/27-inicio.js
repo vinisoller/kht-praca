@@ -335,7 +335,7 @@ function decoDialog(d){
 var PTH=[250,500,1000,2000];
 function prestige(id){var n=(S.pr&&S.pr[id])||0,l=0;PTH.forEach(function(t,i){if(n>=t)l=i+1});return l}
 function pph(c,p){var pl=prestige(c.id),t=(p&&p.d)||effTime(c,pl),g=c.sell+(p?(p.b||0):goldBonus(c,pl))-(c.tree?0:c.cost),v=g/(t/3600);return (Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString('pt-BR')}
-function effTime(c,l){return c.time*(1-.0125*l)}
+function effTime(c,l){return c.time*(1-.0125*l)*(typeof skTF==='function'?skTF('t:'+(CROPCAT[c.id]||c.cat)):1)}
 function goldBonus(c,l){return l?Math.max(1,Math.round(c.cost*.05*l)):0}
 function prShort(c){var l=prestige(c.id),n=(S.pr&&S.pr[c.id])||0,st='';for(var i=0;i<l;i++)st+='⭐';return (st||'☆')+' Prestígio '+l+(l>=4?' (máx.)':' · '+n+'/'+PTH[l])}
 function psHTML(n){

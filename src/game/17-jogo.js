@@ -36,9 +36,9 @@ function seedsUI(){
   CROPS.forEach(function(c){
     if(c.tree)return;
     if(SEEDQ?norm(c.n).indexOf(SEEDQ)<0:c.cat!==SEEDCAT)return;
-    var lock=c.lvl>L,pl=prestige(c.id),d=document.createElement('div');d.className='sc pl2'+(lock?' lock':'');
+    var skl=c.lvl<=L&&!skOk(c.id),lock=c.lvl>L||skl,pl=prestige(c.id),d=document.createElement('div');d.className='sc pl2'+(lock?' lock':'');
     var isNew=!lock&&c.lvl>=L-1;
-    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i><b class="cv">⭐ '+c.xp+'</b></span><span><i>Vende</i><b class="cv">🪙 '+(c.sell+goldBonus(c,pl))+'</b></span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>':'');
+    d.innerHTML='<span class="lvc">'+(lock?'🔒 ':'')+'Nv '+c.lvl+'</span>'+(isNew?'<span class="nwr">NOVO</span>':'')+'<div class="ic">'+cicon(c.id,64)+'</div><h3>'+c.n+'</h3>'+psHTML(prShort(c))+'<div class="chs"><span><i>Tempo</i>⏱ '+fmtEff(effTime(c,pl))+'</span><span><i>XP</i><b class="cv">⭐ '+c.xp+'</b></span><span><i>Vende</i><b class="cv">🪙 '+(c.sell+goldBonus(c,pl))+'</b></span></div>'+(L>=10?'<div class="st">💹 '+pph(c)+' 🪙/h</div>':'')+(lock?(skl?'<div class="lk sk">🌳 Desbloqueie na<br>Árvore de Habilidades</div>':'<div class="lk">🔒 Bloqueado<br>Nível '+c.lvl+'</div>'):'');
     if(!lock){
       var b=document.createElement('button');b.className='buy';b.innerHTML=(PICKALL?'Plantar tudo':'Plantar')+' <span class="bcost">🪙 '+NF(c.cost)+'</span>';
       if(S.coins<c.cost){d.className+=' nomoney';b.textContent='Faltam '+NF(c.cost-S.coins)}
@@ -48,7 +48,7 @@ function seedsUI(){
         if(plantAt(pp,c.id))setSeed(c.id);
       };
       d.appendChild(b);
-    }
+    }else if(skl){var b2=document.createElement('button');b2.className='buy';b2.textContent='🌳 Ver na árvore';b2.onclick=function(){closeMenu();skOpen(skNodeOf(c.id))};d.appendChild(b2)}
     sd.appendChild(d);
   });
 }
