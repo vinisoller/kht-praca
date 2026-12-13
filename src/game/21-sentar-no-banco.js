@@ -647,7 +647,8 @@ function recChain(id){
   }
   return true;
 }
-function wsMax(d){return 4}
+/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3 */
+function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)}
 function recOf(id){return REC.filter(function(r){return r.id===id})[0]}
 function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000}
 function collectJobs(d,cb){

@@ -71,7 +71,7 @@ function upgradeWs(d){
   var rq=WSUPL[d.id][lv-1],c=wsUpCost(d.id,lv);
   if(level().l<rq){say('Evoluir exige o nível '+rq+'.');return}
   var miss=S.coins<c;
-  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):'Visual melhor')}]}),[{t:'⬆️ Evoluir',f:function(){
+  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):d.id==='galpao'?'Visual melhor':'+2 vagas na fila'),s:(d.id!=='lagop'&&d.id!=='galpao'?'fila '+wsMax(d)+' → '+wsMax({lv:lv+1}):'')}]}),[{t:'⬆️ Evoluir',f:function(){
     if(S.coins<c){say('Faltam '+(c-S.coins)+' Koins para evoluir.');return}
     if(d.id==='lagop'&&!pondRoom(d)){say('Não há espaço livre ao redor do lago. Mova ou guarde o que está encostado nele.');return}
     if(SV.on){SV.upgrade(d);return}

@@ -3919,7 +3919,7 @@ function upgradeWs(d){
   var rq=WSUPL[d.id][lv-1],c=wsUpCost(d.id,lv);
   if(level().l<rq){say('Evoluir exige o nível '+rq+'.');return}
   var miss=S.coins<c;
-  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):'Visual melhor')}]}),[{t:'⬆️ Evoluir',f:function(){
+  showInfo(ic2({ic:pvimg(d.id,O.e,56),name:'Evoluir '+O.n,tags:['Nível '+lv+' → '+(lv+1),'de 3'],cols:2,tiles:[{e:'🪙',l:'Custo',v:NF(c),s:miss?'<span style="color:#c0392b">faltam '+NF(c-S.coins)+'</span>':''},{e:'✨',l:'Ganha',v:(d.id==='lagop'?'+10 peixes · '+(5+lv)+'×'+(4+lv):d.id==='galpao'?'Visual melhor':'+2 vagas na fila'),s:(d.id!=='lagop'&&d.id!=='galpao'?'fila '+wsMax(d)+' → '+wsMax({lv:lv+1}):'')}]}),[{t:'⬆️ Evoluir',f:function(){
     if(S.coins<c){say('Faltam '+(c-S.coins)+' Koins para evoluir.');return}
     if(d.id==='lagop'&&!pondRoom(d)){say('Não há espaço livre ao redor do lago. Mova ou guarde o que está encostado nele.');return}
     if(SV.on){SV.upgrade(d);return}
@@ -9642,7 +9642,8 @@ function recChain(id){
   }
   return true;
 }
-function wsMax(d){return 4}
+/* fila: 4 vagas no nível 1, +2 no nível 2, +2 no nível 3 */
+function wsMax(d){return 4+2*(Math.min(3,Math.max(1,(d&&d.lv)||1))-1)}
 function recOf(id){return REC.filter(function(r){return r.id===id})[0]}
 function jobDone(j){return Date.now()>=j.t+recOf(j.r).t*1000}
 function collectJobs(d,cb){
@@ -11264,7 +11265,7 @@ var HELPT=[
   var h='<p>As oficinas transformam o estoque em produtos que valem muito mais. Você precisa de um galpão.</p><table class="htbl"><tr><th>Oficina</th><th>Nível</th><th>Receitas</th></tr>';
   ['moinho','padaria','queijaria','composteira','peixaria'].forEach(function(k){h+='<tr><td>'+pvimg(k,DECO[k].e,26)+' '+DECO[k].n+'</td><td>'+hLv(k)+'</td><td>'+REC.filter(function(r){return r.b===k}).length+'</td></tr>'});
   return h+'</table>'+hFlow(['🌽','⚙️','🌾','🥖','🍞'])
-  +hUl(['Toque na oficina e em <b>Produzir</b>. Escolha a receita: os ingredientes saem do estoque.','Cada oficina faz '+wsMax({})+' coisas ao mesmo tempo.','Quando um item fica pronto aparece um balão: toque na oficina para coletar para o galpão e ganhar XP.','Uma oficina parada que já tem ingredientes para alguma receita mostra um balão <b>Zzz</b>: é o aviso de que dá para produzir.','As receitas que você consegue fazer agora aparecem primeiro.','Produtos podem virar ingredientes de outras receitas (a farinha vira pão, por exemplo).','Você pode ter mais de uma oficina do mesmo tipo, conforme o nível.']);
+  +hUl(['Toque na oficina e em <b>Produzir</b>. Escolha a receita: os ingredientes saem do estoque.','Cada oficina faz '+wsMax({})+' coisas ao mesmo tempo no nível 1. Evoluir para o nível 2 e para o nível 3 dá +2 vagas cada (até '+wsMax({lv:3})+').','Quando um item fica pronto aparece um balão: toque na oficina para coletar para o galpão e ganhar XP.','Uma oficina parada que já tem ingredientes para alguma receita mostra um balão <b>Zzz</b>: é o aviso de que dá para produzir.','As receitas que você consegue fazer agora aparecem primeiro.','Produtos podem virar ingredientes de outras receitas (a farinha vira pão, por exemplo).','Você pode ter mais de uma oficina do mesmo tipo, conforme o nível.']);
  }},
  {id:'bees',ic:'🐝',t:'Apiário e mel',f:function(){
   return '<p>A <b>Colmeia</b> (nível '+hLv('colmeia')+') fica na aba Construções da loja. Ocupa 1 quadrado e produz <b>mel a cada '+fmtDur(HIVET)+'</b>.</p>'
