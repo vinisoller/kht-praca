@@ -1862,18 +1862,23 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.m2 #mbtns .dng{background:#9b5a3c!important;border:2px solid #c0472f!important;color:#ffd9c9!important;box-shadow:none!important}
 
 /* oficinas (v268) */
-#modal.pn .wsd{display:flex;flex-direction:column;gap:10px;min-height:100%}
+#modal.pn .wsd{display:flex;flex-direction:column;gap:10px}
 #modal.pn .wsh{display:flex;align-items:center;gap:12px;padding-right:46px;min-height:44px}
 #modal.pn .wsh .wsi{width:46px;height:46px;border-radius:12px;background:#82552d;border:2px solid #b98450;display:grid;place-items:center}
 #modal.pn .wsh b{font-size:24px;color:#fff3c4;text-shadow:0 2px 0 #4a2c14}
-#modal.pn .wsd .fa{display:flex;align-items:center;gap:14px;background:#82552d;border-radius:14px;padding:10px 14px;border:0;box-shadow:none;margin:0}
-#modal.pn .wsd .fa .fh{display:block;flex:none;width:128px;color:#fff3c4;font-weight:800;font-size:14px;line-height:1.2}
+#modal.pn .wsd .fa{display:flex;align-items:center;gap:10px;background:#82552d;border-radius:14px;padding:10px 14px;border:0;box-shadow:none;margin:0}
+#modal.pn .wsd .fa .fh{display:block;flex:none;width:104px;color:#fff3c4;font-weight:800;font-size:14px;line-height:1.2}
 #modal.pn .wsd .fa .fh span{display:block;background:none;padding:0;font-size:11px;color:#f3c987;font-weight:700;float:none;margin:2px 0 0}
-#modal.pn .wsd .fa .fh em{display:block;font-size:9.5px;font-style:normal;color:#f3c987}
-#modal.pn .wsd .fa .fg{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#modal.pn .wsd .fa .t{height:50px;border-radius:12px;margin:0}
-#modal.pn .wsd .fa .t.free{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed #c9a66b;background:#8f6030;color:#fff3c4;font-weight:800;font-size:13px;box-shadow:none}
-#modal.pn .wsd .fa .t.free b{font-size:17px;margin:0}
+#modal.pn .wsd .fa .fh em{display:block;font-size:9.5px;font-style:normal;color:#c9f08a;text-align:left}
+/* fila compacta: casas pequenas que cabem até 12 numa linha */
+#modal.pn .wsd .fa .fg{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-content:center;min-width:0}
+#modal.pn .wsd .fa .t{width:52px;height:56px;min-height:0;flex:none;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:3px 0 2px;box-sizing:border-box;border-radius:12px;margin:0;overflow:hidden}
+#modal.pn .wsd .fa .ring{width:34px;height:34px;flex:none}
+#modal.pn .wsd .fa .ring i{width:28px;height:28px;font-size:17px}
+#modal.pn .wsd .fa .ring img{width:22px;height:22px}
+#modal.pn .wsd .fa .t small{font-size:9.5px;line-height:1.1;white-space:nowrap}
+#modal.pn .wsd .fa .t.free{display:flex;align-items:center;justify-content:center;gap:0;border:2px dashed #c9a66b;background:#8f6030;color:#fff3c4;font-weight:800;font-size:0;box-shadow:none}
+#modal.pn .wsd .fa .t.free b{font-size:20px;margin:0;opacity:.75}
 #modal.pn .wsd .ilay{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
 #modal.pn .wsd .ifl.cq{display:flex;flex-direction:column;gap:8px;flex:none!important;width:auto}
 #modal.pn .wsd .ifl.cq .tab{width:100%;text-align:left;background:#fdf3dc!important;border:2px solid #e8d4a2!important;color:#3b2a14;border-radius:10px;font-size:13px!important;font-weight:800;padding:6px 10px!important;box-shadow:none!important}
@@ -2034,8 +2039,15 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #menu .sc .buy .bcost{margin-left:0;padding:1px 9px}
 #menu .sc.nomoney .buy{font-size:13px}
 /* fila de produção cheia: ícone e tempo lado a lado dentro do quadro */
-#modal.pn .wsd .fa .t:not(.free){flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:4px 8px;overflow:hidden}
-#modal.pn .wsd .fa .t:not(.free) small{white-space:nowrap;font-size:12px;line-height:1}
-#modal.pn .wsd .fa .t:not(.free) .ring{width:40px;height:40px;flex:none}
-#modal.pn .wsd .fa .t:not(.free) .ring i{width:32px;height:32px;font-size:19px}
-#modal.pn .wsd .fa .t:not(.free) .ring img{width:26px;height:26px}
+/* fila compacta no celular: título em cima, casas menores (6 por linha) */
+@media (max-width:600px){
+#modal.pn .wsd .fa{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}
+#modal.pn .wsd .fa .fh{width:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}
+#modal.pn .wsd .fa .fh span{margin:0}
+#modal.pn .wsd .fa .fh em{flex-basis:100%;order:3}
+#modal.pn .wsd .fa .fg{justify-content:flex-start}
+#modal.pn .wsd .fa .t{width:46px;height:52px}
+#modal.pn .wsd .fa .ring{width:30px;height:30px}
+#modal.pn .wsd .fa .ring i{width:25px;height:25px;font-size:15px}
+#modal.pn .wsd .fa .t small{font-size:8.5px}
+}

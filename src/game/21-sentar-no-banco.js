@@ -673,6 +673,8 @@ function produce(d,rid,quiet){
   if(quiet)say(PROD[rid].e+' '+PROD[rid].n+' em produção.');else wsDialog(d,true);
 }
 function redoJob(d){if(d.last&&recOf(d.last))produce(d,d.last,true)}
+/* tempo curto para as casas da fila (cabe em 52px): 45s · 12m 30s · 1h 23m · 23h 59m */
+function fmtDurC(s){s=Math.ceil(s);if(s<60)return s+'s';if(s<3600){var m=Math.floor(s/60),c=s%60;return m+'m'+(c&&m<10?' '+c+'s':'')}var h=Math.floor(s/3600),mm=Math.floor(s%3600/60);return h+'h'+(mm?' '+mm+'m':'')}
 function wsSlotsHTML(d){
   var mx=wsMax(d),jobs=d.jobs||[],dn=jobs.filter(jobDone).length;
   var h2='<div class="fa"><div class="fh">Fila de produção'+(dn?'<em>Toque no pronto para coletar</em>':'')+'<span>'+jobs.length+'/'+mx+' em uso</span></div><div class="fg">';
@@ -680,7 +682,7 @@ function wsSlotsHTML(d){
     var j=jobs[i];
     if(!j){h2+='<div class="t free"><b>+</b>Livre</div>';continue}
     var r=recOf(j.r),P=PROD[r.id],left=(j.t+r.t*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/r.t*100));
-    h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDur(left))+'</small></div>';
+    h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDurC(left))+'</small></div>';
   }
   return h2+'</div></div>';
 }

@@ -1869,18 +1869,23 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.m2 #mbtns .dng{background:#9b5a3c!important;border:2px solid #c0472f!important;color:#ffd9c9!important;box-shadow:none!important}
 
 /* oficinas (v268) */
-#modal.pn .wsd{display:flex;flex-direction:column;gap:10px;min-height:100%}
+#modal.pn .wsd{display:flex;flex-direction:column;gap:10px}
 #modal.pn .wsh{display:flex;align-items:center;gap:12px;padding-right:46px;min-height:44px}
 #modal.pn .wsh .wsi{width:46px;height:46px;border-radius:12px;background:#82552d;border:2px solid #b98450;display:grid;place-items:center}
 #modal.pn .wsh b{font-size:24px;color:#fff3c4;text-shadow:0 2px 0 #4a2c14}
-#modal.pn .wsd .fa{display:flex;align-items:center;gap:14px;background:#82552d;border-radius:14px;padding:10px 14px;border:0;box-shadow:none;margin:0}
-#modal.pn .wsd .fa .fh{display:block;flex:none;width:128px;color:#fff3c4;font-weight:800;font-size:14px;line-height:1.2}
+#modal.pn .wsd .fa{display:flex;align-items:center;gap:10px;background:#82552d;border-radius:14px;padding:10px 14px;border:0;box-shadow:none;margin:0}
+#modal.pn .wsd .fa .fh{display:block;flex:none;width:104px;color:#fff3c4;font-weight:800;font-size:14px;line-height:1.2}
 #modal.pn .wsd .fa .fh span{display:block;background:none;padding:0;font-size:11px;color:#f3c987;font-weight:700;float:none;margin:2px 0 0}
-#modal.pn .wsd .fa .fh em{display:block;font-size:9.5px;font-style:normal;color:#f3c987}
-#modal.pn .wsd .fa .fg{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#modal.pn .wsd .fa .t{height:50px;border-radius:12px;margin:0}
-#modal.pn .wsd .fa .t.free{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed #c9a66b;background:#8f6030;color:#fff3c4;font-weight:800;font-size:13px;box-shadow:none}
-#modal.pn .wsd .fa .t.free b{font-size:17px;margin:0}
+#modal.pn .wsd .fa .fh em{display:block;font-size:9.5px;font-style:normal;color:#c9f08a;text-align:left}
+/* fila compacta: casas pequenas que cabem até 12 numa linha */
+#modal.pn .wsd .fa .fg{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-content:center;min-width:0}
+#modal.pn .wsd .fa .t{width:52px;height:56px;min-height:0;flex:none;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:3px 0 2px;box-sizing:border-box;border-radius:12px;margin:0;overflow:hidden}
+#modal.pn .wsd .fa .ring{width:34px;height:34px;flex:none}
+#modal.pn .wsd .fa .ring i{width:28px;height:28px;font-size:17px}
+#modal.pn .wsd .fa .ring img{width:22px;height:22px}
+#modal.pn .wsd .fa .t small{font-size:9.5px;line-height:1.1;white-space:nowrap}
+#modal.pn .wsd .fa .t.free{display:flex;align-items:center;justify-content:center;gap:0;border:2px dashed #c9a66b;background:#8f6030;color:#fff3c4;font-weight:800;font-size:0;box-shadow:none}
+#modal.pn .wsd .fa .t.free b{font-size:20px;margin:0;opacity:.75}
 #modal.pn .wsd .ilay{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
 #modal.pn .wsd .ifl.cq{display:flex;flex-direction:column;gap:8px;flex:none!important;width:auto}
 #modal.pn .wsd .ifl.cq .tab{width:100%;text-align:left;background:#fdf3dc!important;border:2px solid #e8d4a2!important;color:#3b2a14;border-radius:10px;font-size:13px!important;font-weight:800;padding:6px 10px!important;box-shadow:none!important}
@@ -2041,11 +2046,18 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #menu .sc .buy .bcost{margin-left:0;padding:1px 9px}
 #menu .sc.nomoney .buy{font-size:13px}
 /* fila de produção cheia: ícone e tempo lado a lado dentro do quadro */
-#modal.pn .wsd .fa .t:not(.free){flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:4px 8px;overflow:hidden}
-#modal.pn .wsd .fa .t:not(.free) small{white-space:nowrap;font-size:12px;line-height:1}
-#modal.pn .wsd .fa .t:not(.free) .ring{width:40px;height:40px;flex:none}
-#modal.pn .wsd .fa .t:not(.free) .ring i{width:32px;height:32px;font-size:19px}
-#modal.pn .wsd .fa .t:not(.free) .ring img{width:26px;height:26px}
+/* fila compacta no celular: título em cima, casas menores (6 por linha) */
+@media (max-width:600px){
+#modal.pn .wsd .fa{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}
+#modal.pn .wsd .fa .fh{width:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}
+#modal.pn .wsd .fa .fh span{margin:0}
+#modal.pn .wsd .fa .fh em{flex-basis:100%;order:3}
+#modal.pn .wsd .fa .fg{justify-content:flex-start}
+#modal.pn .wsd .fa .t{width:46px;height:52px}
+#modal.pn .wsd .fa .ring{width:30px;height:30px}
+#modal.pn .wsd .fa .ring i{width:25px;height:25px;font-size:15px}
+#modal.pn .wsd .fa .t small{font-size:8.5px}
+}
 </style>
 </head>
 <body>
@@ -9668,6 +9680,8 @@ function produce(d,rid,quiet){
   if(quiet)say(PROD[rid].e+' '+PROD[rid].n+' em produção.');else wsDialog(d,true);
 }
 function redoJob(d){if(d.last&&recOf(d.last))produce(d,d.last,true)}
+/* tempo curto para as casas da fila (cabe em 52px): 45s · 12m 30s · 1h 23m · 23h 59m */
+function fmtDurC(s){s=Math.ceil(s);if(s<60)return s+'s';if(s<3600){var m=Math.floor(s/60),c=s%60;return m+'m'+(c&&m<10?' '+c+'s':'')}var h=Math.floor(s/3600),mm=Math.floor(s%3600/60);return h+'h'+(mm?' '+mm+'m':'')}
 function wsSlotsHTML(d){
   var mx=wsMax(d),jobs=d.jobs||[],dn=jobs.filter(jobDone).length;
   var h2='<div class="fa"><div class="fh">Fila de produção'+(dn?'<em>Toque no pronto para coletar</em>':'')+'<span>'+jobs.length+'/'+mx+' em uso</span></div><div class="fg">';
@@ -9675,7 +9689,7 @@ function wsSlotsHTML(d){
     var j=jobs[i];
     if(!j){h2+='<div class="t free"><b>+</b>Livre</div>';continue}
     var r=recOf(j.r),P=PROD[r.id],left=(j.t+r.t*1000-Date.now())/1000,pct=Math.max(0,Math.min(100,100-left/r.t*100));
-    h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDur(left))+'</small></div>';
+    h2+='<div class="t'+(left<=0?' ok':'')+'" title="'+P.n+'"><div class="ring" style="--p:'+(left<=0?100:pct)+'"><i>'+P.e+'</i></div><small>'+(left<=0?'Pronto!':fmtDurC(left))+'</small></div>';
   }
   return h2+'</div></div>';
 }
@@ -9844,10 +9858,12 @@ function wsBind(d){
   document.querySelectorAll('#mb .ifl .tab[data-c]').forEach(function(b){b.onclick=function(){WSCAT[d.id]=b.getAttribute('data-c');WSPG[d.id+'|'+WSCAT[d.id]]=0;document.getElementById('wsB').innerHTML=wsBody(d);wsBind(d)}});
   
 }
+/* janela da oficina na altura do conteúdo: sem sobra embaixo das setas */
+function wsFitH(m){gwFit();var mb=document.getElementById('mb'),w=mb&&mb.querySelector('.wsd');if(!w)return;var slack=mb.clientHeight-w.scrollHeight;if(slack>6){m.setAttribute('data-gw','880x'+Math.max(420,Math.round(676-slack+6)));gwFit()}}
 function wsDialog(d,keep){
   d.jobs=d.jobs||[];var O=DECO[d.id],doneN=d.jobs.filter(jobDone).length,full=d.jobs.length>=wsMax(d),mb=document.getElementById('mb'),sc=keep?mb.scrollTop:0;
   var h2='<div class="wsd"><div class="wsh"><div class="wsi">'+pvimg(d.id,O.e,38)+'</div><b>'+O.n+'</b></div><div id="wsSlots">'+wsSlotsHTML(d)+'</div><div id="wsB">'+wsBody(d)+'</div></div>';
-  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x676');mb.scrollTop=sc;
+  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x676');wsFitH(m);mb.scrollTop=sc;
   wsBind(d);
   var sl=document.getElementById('wsSlots');if(sl)sl.onclick=function(e){var t=e.target.closest&&e.target.closest('.t.ok');if(t){if(SV.on){collectJobs(d,function(){wsDialog(d,true)})}else{collectJobs(d);wsDialog(d,true)}}};
   var my=MID;clearInterval(infoT);
