@@ -2051,3 +2051,10 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.pn .wsd .fa .ring i{width:25px;height:25px;font-size:15px}
 #modal.pn .wsd .fa .t small{font-size:8.5px}
 }
+/* receitas das oficinas: cartões de altura fixa, botão sempre embaixo */
+#modal.pn .wsd .wrc{height:192px;box-sizing:border-box}
+#modal.pn .wsd .wrc .rin{flex:1;min-height:0}
+#modal.pn .wsd .wrc .act{margin-top:auto}
+#modal.pn .wsd .wsp.one{visibility:hidden}
+#modal.pn .wsd .wrc .rin{justify-content:flex-start}
+#modal.pn .wsd .wrc .rw b{white-space:nowrap;flex:none}

@@ -2058,6 +2058,13 @@ body.fishing #pzc,body.fishing #pzcb{opacity:.35;pointer-events:none}
 #modal.pn .wsd .fa .ring i{width:25px;height:25px;font-size:15px}
 #modal.pn .wsd .fa .t small{font-size:8.5px}
 }
+/* receitas das oficinas: cartões de altura fixa, botão sempre embaixo */
+#modal.pn .wsd .wrc{height:192px;box-sizing:border-box}
+#modal.pn .wsd .wrc .rin{flex:1;min-height:0}
+#modal.pn .wsd .wrc .act{margin-top:auto}
+#modal.pn .wsd .wsp.one{visibility:hidden}
+#modal.pn .wsd .wrc .rin{justify-content:flex-start}
+#modal.pn .wsd .wrc .rw b{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -9846,7 +9853,8 @@ function wsBody(d){
       h+='<div class="sc wrc'+(can?' ok':'')+'"><div class="wrh"><div class="wri">'+P.e+'</div><div class="wrt"><b>'+P.n+'</b><small>'+fmtDur(r.t)+' · 🪙 '+NF(P.sell)+(r.n>1?' · rende ×'+r.n:'')+'</small></div></div><div class="rin">'+Object.keys(r.in).map(function(k){var have=inv[k]||0,ok=have>=r.in[k];return '<div class="rw"><span>'+stockName(k)+'</span><b class="'+(ok?'okc':'bad')+'">'+have+'/'+r.in[k]+'</b></div>'}).join('')+'</div><button class="act" data-p="'+r.id+'"'+((can&&!full)?'':' disabled')+'>Produzir</button></div>';
     });
     h+='</div>';
-    if(wnp>1)h+='<div class="wsp"><button data-wp="-1"'+(WSPG[wk]<=0?' disabled':'')+'>‹</button><span>'+(WSPG[wk]+1)+'/'+wnp+'</span><button data-wp="1"'+(WSPG[wk]>=wnp-1?' disabled':'')+'>›</button></div>';
+    /* setas sempre ocupam o mesmo lugar (escondidas quando há só uma página), para todas as janelas terem o mesmo tamanho */
+    h+='<div class="wsp'+(wnp>1?'':' one')+'"><button data-wp="-1"'+(WSPG[wk]<=0?' disabled':'')+'>‹</button><span>'+(WSPG[wk]+1)+'/'+wnp+'</span><button data-wp="1"'+(WSPG[wk]>=wnp-1?' disabled':'')+'>›</button></div>';
   }
   return h+'</div></div>';
 }
@@ -9858,12 +9866,12 @@ function wsBind(d){
   document.querySelectorAll('#mb .ifl .tab[data-c]').forEach(function(b){b.onclick=function(){WSCAT[d.id]=b.getAttribute('data-c');WSPG[d.id+'|'+WSCAT[d.id]]=0;document.getElementById('wsB').innerHTML=wsBody(d);wsBind(d)}});
   
 }
-/* janela da oficina na altura do conteúdo: sem sobra embaixo das setas */
-function wsFitH(m){gwFit();var mb=document.getElementById('mb'),w=mb&&mb.querySelector('.wsd');if(!w)return;var slack=mb.clientHeight-w.scrollHeight;if(slack>6){m.setAttribute('data-gw','880x'+Math.max(420,Math.round(676-slack+6)));gwFit()}}
+/* janela das oficinas: mesma altura em todas (fila + 2 linhas de receitas + setas) */
+var WSH=628;
 function wsDialog(d,keep){
   d.jobs=d.jobs||[];var O=DECO[d.id],doneN=d.jobs.filter(jobDone).length,full=d.jobs.length>=wsMax(d),mb=document.getElementById('mb'),sc=keep?mb.scrollTop:0;
   var h2='<div class="wsd"><div class="wsh"><div class="wsi">'+pvimg(d.id,O.e,38)+'</div><b>'+O.n+'</b></div><div id="wsSlots">'+wsSlotsHTML(d)+'</div><div id="wsB">'+wsBody(d)+'</div></div>';
-  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x676');wsFitH(m);mb.scrollTop=sc;
+  showModal('',h2,[]);var m=document.getElementById('modal');m.classList.add('w');m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x'+WSH);mb.scrollTop=sc;
   wsBind(d);
   var sl=document.getElementById('wsSlots');if(sl)sl.onclick=function(e){var t=e.target.closest&&e.target.closest('.t.ok');if(t){if(SV.on){collectJobs(d,function(){wsDialog(d,true)})}else{collectJobs(d);wsDialog(d,true)}}};
   var my=MID;clearInterval(infoT);
