@@ -14244,12 +14244,12 @@ function lgBasin(g){
   var x,y,P=[],C=[],I=[],n=0,col=new THREE.Color();
   function quad(a,b,c,d,ca,cb){P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);[ca,ca,cb,cb].forEach(function(h){col.setHex(h);C.push(col.r,col.g,col.b)});I.push(n,n+1,n+2,n,n+2,n+3);n+=4}
   for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(!lgWet(x,y))continue;
-    var dp=lgDepth(x,y),c=new THREE.Color(0x3d7fb0).lerp(new THREE.Color(0x0f2f5c),dp).getHex();
+    var dp=lgDepth(x,y),c=new THREE.Color(0x2a5f8e).lerp(new THREE.Color(0x0f2f5c),dp).getHex();
     quad([x,LGBT,y],[x+1,LGBT,y],[x+1,LGBT,y+1],[x,LGBT,y+1],c,c);
     if(!lgWet(x,y-1))quad([x,0,y],[x+1,0,y],[x+1,LGBT,y],[x,LGBT,y],0x6b5a44,0x2e3a44);
     if(!lgWet(x-1,y))quad([x,0,y+1],[x,0,y],[x,LGBT,y],[x,LGBT,y+1],0x5f5040,0x2a343d);
-    if(!lgWet(x,y+1))quad([x+1,.2,y+.98],[x,.2,y+.98],[x,LGWS-.02,y+.98],[x+1,LGWS-.02,y+.98],0x7d858c,0x55606a);
-    if(!lgWet(x+1,y))quad([x+.98,.2,y],[x+.98,.2,y+1],[x+.98,LGWS-.02,y+1],[x+.98,LGWS-.02,y],0x7d858c,0x55606a);
+    if(!lgWet(x,y+1))quad([x+1,.2,y+.98],[x,.2,y+.98],[x,LGWS-.02,y+.98],[x+1,LGWS-.02,y+.98],0x5d666e,0x3a434b);
+    if(!lgWet(x+1,y))quad([x+.98,.2,y],[x+.98,.2,y+1],[x+.98,LGWS-.02,y+1],[x+.98,LGWS-.02,y],0x5d666e,0x3a434b);
 }
   var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setIndex(I);bg.computeVertexNormals();
   var bm=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));bm.renderOrder=-8;g.add(bm);
@@ -14262,20 +14262,24 @@ function lgBasin(g){
     for(var q=0;q<26;q++){var h=thash(q*7+seed,q*13+seed*3),px=h&63,py=(h>>6)&63,w=3+(h>>12)%6;c.fillRect(px,py,w,1);c.fillRect(px+1,py+1,Math.max(1,w-2),1)}
     var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
   FSH.sh=[0,1].map(function(i){var m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:rip(i*11+5),transparent:true,opacity:i?.22:.32,depthWrite:false}));m.position.y=.004+i*.002;m.renderOrder=4;g.add(m);return m});
-  /* contorno contínuo de pedra em volta do lago (mureta com musgo por cima) */
-  var R=[];
+  /* contorno de pedras em volta do lago, como no Lago de pesca: blocos de alturas diferentes, colados um no outro, com musgo e sombra no chão */
+  var R=[],SH=[];
   function wetNP(x,y){return lgWet(x,y)&&pzTile(x,y)!==5}
+  function seg(cx,cz,lx,lz,n){for(var q=0;q<n;q++){var u=(q+.5)/n-.5;R.push([cx+lx*u,cz+lz*u,lx?Math.abs(lx)/n+.04:.36,lz?Math.abs(lz)/n+.04:.36])}}
   for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(lgWet(x,y))continue;
     var N=wetNP(x,y-1),S2=wetNP(x,y+1),Wt=wetNP(x-1,y),E=wetNP(x+1,y);
-    if(N)R.push([x+.5,y+.16,1.04,.32]);if(S2)R.push([x+.5,y+.84,1.04,.32]);
-    if(Wt)R.push([x+.16,y+.5,.32,1.04]);if(E)R.push([x+.84,y+.5,.32,1.04]);
-    if(!N&&!Wt&&wetNP(x-1,y-1))R.push([x+.16,y+.16,.32,.32]);if(!N&&!E&&wetNP(x+1,y-1))R.push([x+.84,y+.16,.32,.32]);
-    if(!S2&&!Wt&&wetNP(x-1,y+1))R.push([x+.16,y+.84,.32,.32]);if(!S2&&!E&&wetNP(x+1,y+1))R.push([x+.84,y+.84,.32,.32])}
-  var CH=.24,stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),cc=new THREE.Color();
-  R.forEach(function(q,i){var h=thash(Math.floor(q[0]*7),Math.floor(q[1]*11));DNO.position.set(q[0],CH/2-.02,q[1]);DNO.scale.set(q[2],CH,q[3]);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
-    cc.setHex([0x9aa1a7,0x8f979e,0xa6adb2,0x949a9f][h&3]);stn.setColorAt(i,cc);
-    DNO.position.y=CH-.01;DNO.scale.set(q[2]*.96,.05,q[3]*.96);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix);cc.setHex((h>>3)%3?0x6aa83f:0x8fbf5a);mos.setColorAt(i,cc)});
+    if(N){seg(x+.5,y+.18,1,0,3);SH.push([x+.5,y+.42,1,.18])}if(S2){seg(x+.5,y+.82,1,0,3);SH.push([x+.5,y+.58,1,.18])}
+    if(Wt){seg(x+.18,y+.5,0,1,3);SH.push([x+.42,y+.5,.18,1])}if(E){seg(x+.82,y+.5,0,1,3);SH.push([x+.58,y+.5,.18,1])}
+    if(!N&&!Wt&&wetNP(x-1,y-1))R.push([x+.18,y+.18,.38,.38]);if(!N&&!E&&wetNP(x+1,y-1))R.push([x+.82,y+.18,.38,.38]);
+    if(!S2&&!Wt&&wetNP(x-1,y+1))R.push([x+.18,y+.82,.38,.38]);if(!S2&&!E&&wetNP(x+1,y+1))R.push([x+.82,y+.82,.38,.38])}
+  var stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),cc=new THREE.Color();
+  R.forEach(function(q,i){var h=thash(Math.floor(q[0]*13+3),Math.floor(q[1]*17+5)),H=.26+((h>>2)%5)*.045;
+    DNO.position.set(q[0],H/2,q[1]);DNO.scale.set(q[2],H,q[3]);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
+    cc.setHex([0x7f878e,0x8c949a,0x737b82,0x979ea4,0x868e95][h%5]);stn.setColorAt(i,cc);
+    var mz=(h>>5)%3!==0;DNO.position.y=H+.02;DNO.scale.set(mz?q[2]*.9:.001,.05,mz?q[3]*.9:.001);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix);cc.setHex((h>>7)%2?0x5f9a3a:0x77b04a);mos.setColorAt(i,cc)});
   g.add(stn);g.add(mos);
+  var shm=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x1f2a14,transparent:true,opacity:.22,depthWrite:false}),SH.length);
+  SH.forEach(function(q,i){DNO.rotation.set(-Math.PI/2,0,0);DNO.position.set(q[0],.012,q[1]);DNO.scale.set(q[2],q[3],1);DNO.updateMatrix();shm.setMatrixAt(i,DNO.matrix)});DNO.rotation.set(0,0,0);shm.renderOrder=-6;g.add(shm);
   /* píeres de madeira por cima da água, com estacas */
   var PK=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++)if(pzTile(x,y)===5)PK.push([x,y]);
   var plank=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xc8925a}),PK.length*2),post=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x6a4424}),PK.length*2);
