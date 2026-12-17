@@ -1,6 +1,7 @@
 /* ---------- estado no servidor ---------- */
 function fshApply(j){
   if(!j)return;
+  if(j.fv)S.fv=j.fv;
   if(j.inv){S.inv=invKnown(j.inv);try{fbRender()}catch(e){}}
   var F=FSH;
   if(j.sp){F.spl=j.sp;F.sp={};j.sp.forEach(function(s){F.sp[s.id]=s})}

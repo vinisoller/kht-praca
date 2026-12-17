@@ -81,6 +81,7 @@ SV.apply=function(j,par){
   if(j.coins!=null)S.coins=j.coins;
   if(j.xp!=null&&j.caught===undefined)S.xp=j.xp;   /* resposta da pesca (caught): xp é de pesca, não da conta */
   if(j.inv)S.inv=invKnown(j.inv);
+  if(j.fv)S.fv=j.fv;
   if(j.pr)S.pr=j.pr;
   if(j.q&&j.q.list)S.q=j.q;
   if(j.wq&&j.wq.list)S.wq=j.wq;

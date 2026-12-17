@@ -161,7 +161,9 @@ function isReady(p){return !!(p.c&&(Date.now()-p.t)/1000>=(p.d||crop(p.c).time))
 function eventCrop(){return null}
 function invAdd(k,n){S.inv=S.inv||{};S.inv[k]=(S.inv[k]||0)+n;colAdd(k)}
 function invTotal(){var n=0;for(var k in (S.inv||{}))n+=S.inv[k]||0;return n}
-function unitPrice(k){var b=unitPrice0(k),m=typeof skSellM==='function'?skSellM(k):1;return m===1?b:Math.round(b*m)}
+/* peixe no galpão vale a média do valor real dos peixes guardados (o servidor guarda o total em fv) */
+function fishAvg(k){var n=S.inv&&S.inv[k],v=S.fv&&S.fv[k];return n>0&&v!=null?Math.max(1,Math.round(v/n)):null}
+function unitPrice(k){var fa=k.indexOf('p:peixe_')===0?fishAvg(k):null,b=fa!=null?fa:unitPrice0(k),m=typeof skSellM==='function'?skSellM(k):1;return m===1?b:Math.round(b*m)}
 function unitPrice0(k){
   if(k.indexOf('c:')===0){var c=crop(k.slice(2));return Math.round((c.sell+goldBonus(c,prestige(c.id)))*(eventCrop()===c.id?1.25:1))}
   if(k.indexOf('p:')===0)return PROD[k.slice(2)].sell;
