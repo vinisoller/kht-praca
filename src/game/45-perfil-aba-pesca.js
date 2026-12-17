@@ -38,7 +38,7 @@ function pzEnter(area){
   PZ.old={W:W,H:H,cx:camF.x,cz:camF.z,Z:Z,Zt:Zt,ta:tgtAng,ph:panHold,sp:sun.position.clone(),st:sun.target.position.clone(),sc:[sc.left,sc.right,sc.top,sc.bottom]};
   pzArea(area);W=PW;H=PH;PZ.g.visible=true;
   sun.position.set(PW/2+6,14,PH/2+3);sun.target.position.set(PW/2,0,PH/2);sc.left=-21;sc.right=21;sc.top=21;sc.bottom=-21;sc.updateProjectionMatrix();
-  S.px=PW/2+(Math.random()-.5)*2;S.py=PH-2.4;PGY=0;VX.lx=null;PZ.path=null;PZ.wsit=null;PZ.sent={};
+  if(area==='lagoa'){S.px=22.5+Math.random();S.py=PH-4.4;LGX.arm=false}else{S.px=PW/2+(Math.random()-.5)*2;S.py=PH-2.4}PGY=0;VX.lx=null;PZ.path=null;PZ.wsit=null;PZ.sent={};
   camF.x=S.px;camF.z=S.py;panHold=false;RECENTER=true;Zt=.55;
   PZ.on=true;document.body.classList.add('inplaza');document.body.classList.toggle('inlagoa',area==='lagoa');FSH.st='idle';FSH.pend=null;
   PZ.me={el:pzNewEl(true),bub:null,bubUntil:0,h2:0};PZ.me.el.firstChild.textContent=pzClean(S.fn||'Você',14)||'Você';

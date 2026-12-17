@@ -1,6 +1,6 @@
 /* ---------- mapa da lagoa ---------- */
 /* Lagoa nova (46x36): lago grande e orgânico com ilha, praia, dois píeres, trilha em volta, bancos virados para a água e peixes nadando */
-var LGC={cx:23,cy:14.5,A:16.5,B:9.6};
+var LGC={cx:23,cy:14.5,A:16.5,B:9.6},LGWS=-.16,LGBT=-.7,LGX={arm:false};
 function lgE(x,y){var cx=x+.5,cy=y+.5;return Math.pow((cx-LGC.cx)/LGC.A,2)+Math.pow((cy-LGC.cy)/LGC.B,2)}
 function lgIsle(x,y){return Math.hypot(x+.5-30,(y+.5-11)*1.15)<2.3}
 function lgWater(x,y){var e=lgE(x,y)+.09*Math.sin(x*.7+1.3)+.08*Math.cos(y*.9+.4)+.05*Math.sin((x+y)*.5);return e<1&&!lgIsle(x,y)}
@@ -60,15 +60,7 @@ function lgBuild(){
   var bd=mesh(new THREE.BoxGeometry(PW+.4,.3,PH+.4),0x8a5a33,PW/2,-.16,PH/2);bd.renderOrder=-11;bd.material.depthWrite=false;g.add(bd);
   var x,y;
   for(y=0;y<PH;y++)for(x=0;x<PW;x++){var t=pzTile(x,y);if(t===3)PZ.solid[y*PW+x]=1}
-  /* água de verdade: lâmina translúcida por cima do fundo (os peixes ficam por baixo dela) */
-  var WP=[],WI=[],wc=0;
-  for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(pzTile(x,y)!==3)continue;WP.push(x,.07,y,x+1,.07,y,x+1,.07,y+1,x,.07,y+1);WI.push(wc,wc+3,wc+2,wc,wc+2,wc+1);wc+=4}
-  var wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(WP,3));wg.setIndex(WI);wg.computeVertexNormals();
-  var wat=new THREE.Mesh(wg,new THREE.MeshLambertMaterial({color:0x5fb8dc,transparent:true,opacity:.42,depthWrite:false}));wat.renderOrder=2;g.add(wat);
-  FSH.sh=[0,1].map(function(i){
-    var m=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:lgShimmer(i*7+3),transparent:true,opacity:.3,depthWrite:false}));
-    m.rotation.x=-Math.PI/2;m.position.set(PW/2,.08+i*.002,PH/2);m.renderOrder=3;g.add(m);return m;
-  });
+  lgBasin(g);
   var T=['arvore','pinheiro','cerejeira','arvore','pinheiro'];
   /* entrada: barraca do Mestre Zeca e o depósito */
   pzStruct('barraca',16,26,0);
@@ -76,19 +68,90 @@ function lgBuild(){
   /* lampiões ao longo da trilha */
   [[0.25],[0.75],[1.25],[1.75],[1.0],[0.5],[1.5],[0]].forEach(function(a,n){var ang=a[0]*Math.PI+.2,px=Math.round(LGC.cx-.5+Math.cos(ang)*LGC.A*1.26),py=Math.round(LGC.cy-.5+Math.sin(ang)*LGC.B*1.26);lgPutF('lampiao',px,py,0)});
   lgPut('lampiao',21,25,0);lgPut('lampiao',24,25,0);
+  lgExitMark(g);
   /* bancos virados para a água, em volta do lago */
   [[.5,2],[.62,2],[.38,2],[1.5,0],[1.36,0],[1.64,0],[1.0,3],[0.0,1],[1.12,3],[1.88,1],[.86,2],[.14,2]].forEach(function(b){var ang=b[0]*Math.PI,px=Math.round(LGC.cx-.5+Math.cos(ang)*LGC.A*1.18),py=Math.round(LGC.cy-.5+Math.sin(ang)*LGC.B*1.2);var d=lgPutF('banco',px,py,b[1]);if(d)PZ.benches.push(d)});
   /* cantinho do piquenique e do poço */
   lgPutF('piquenique',33,29,0);lgPutF('piquenique',8,29,0);lgPutF('poco',38,27,0);lgPutF('fonte',5,25,0);
   [['lavanda',3,22],['lavanda',4,22],['margarida',41,20],['margarida',42,21],['tulipas',30,31],['rosas',35,31],['girassol',3,28],['flores',41,26],['lavanda',27,30],['margarida',11,31],['flores',24,31],['lavanda',9,4],['margarida',37,3],['tulipas',15,3],['rosas',31,2],['girassol',43,12],['flores',2,10]].forEach(function(p){lgPutF(p[0],p[1],p[2])});
   /* borda de árvores e bosques */
-  for(x=0;x<PW;x++){lgPut(T[thash(x,1)%5],x,0,0);if(x<21||x>24)lgPut(T[thash(x,2)%5],x,PH-1,0)}
+  for(x=0;x<PW;x++){lgPut(T[thash(x,1)%5],x,0,0);if(x<19||x>27)lgPut(T[thash(x,2)%5],x,PH-1,0)}
   for(y=1;y<PH-1;y++){lgPut(T[thash(3,y)%5],0,y,0);lgPut(T[thash(5,y)%5],PW-1,y,0)}
-  [[2,30],[3,33],[42,33],[43,29],[1,25],[4,6],[42,7],[44,15],[2,16],[39,32],[6,33],[27,33],[10,27],[36,24],[44,24],[1,4],[44,3],[12,2],[33,4],[20,2],[26,1]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
+  [[2,30],[3,33],[42,33],[43,29],[1,25],[4,6],[42,7],[44,15],[2,16],[39,32],[6,33],[10,27],[36,24],[44,24],[1,4],[44,3],[12,2],[33,4],[20,2],[26,1]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
   lgPut('cerejeira',30,11,0);
   /* vida no lago */
   lgLife(g);
   FSH.g=new THREE.Group();g.add(FSH.g);fshGfxInit();
+}
+/* bacia funda como a do Lago de pesca: fundo escuro, paredes de terra e pedra, pedras na borda, água translúcida que corre e uma cascata */
+function lgWet(x,y){var t=pzTile(x,y);return t===3||t===5}
+function lgBasin(g){
+  dnInit();
+  var x,y,P=[],C=[],I=[],n=0,col=new THREE.Color();
+  function quad(a,b,c,d,ca,cb){P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);[ca,ca,cb,cb].forEach(function(h){col.setHex(h);C.push(col.r,col.g,col.b)});I.push(n,n+1,n+2,n,n+2,n+3);n+=4}
+  for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(!lgWet(x,y))continue;
+    var dp=lgDepth(x,y),c=new THREE.Color(0x3d7fb0).lerp(new THREE.Color(0x0f2f5c),dp).getHex();
+    quad([x,LGBT,y],[x+1,LGBT,y],[x+1,LGBT,y+1],[x,LGBT,y+1],c,c);
+    if(!lgWet(x,y-1))quad([x,0,y],[x+1,0,y],[x+1,LGBT,y],[x,LGBT,y],0x6b5a44,0x2e3a44);
+    if(!lgWet(x,y+1))quad([x+1,0,y+1],[x,0,y+1],[x,LGBT,y+1],[x+1,LGBT,y+1],0x6b5a44,0x2e3a44);
+    if(!lgWet(x-1,y))quad([x,0,y+1],[x,0,y],[x,LGBT,y],[x,LGBT,y+1],0x5f5040,0x2a343d);
+    if(!lgWet(x+1,y))quad([x+1,0,y],[x+1,0,y+1],[x+1,LGBT,y+1],[x+1,LGBT,y],0x5f5040,0x2a343d)}
+  var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setIndex(I);bg.computeVertexNormals();
+  var bm=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));bm.renderOrder=-8;g.add(bm);
+  /* superfície: duas camadas de ondinhas que escorrem em direções diferentes */
+  var SP=[],SU=[],SI=[],k=0;
+  for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(!lgWet(x,y))continue;SP.push(x,LGWS,y,x+1,LGWS,y,x+1,LGWS,y+1,x,LGWS,y+1);SU.push(x/4,y/4,(x+1)/4,y/4,(x+1)/4,(y+1)/4,x/4,(y+1)/4);SI.push(k,k+3,k+2,k,k+2,k+1);k+=4}
+  var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(SU,2));sg.setIndex(SI);sg.computeVertexNormals();
+  var surf=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:0x2c6db3,transparent:true,opacity:.55,depthWrite:false}));surf.renderOrder=3;g.add(surf);
+  function rip(seed){var cv=document.createElement('canvas');cv.width=cv.height=64;var c=cv.getContext('2d');c.fillStyle='rgba(255,255,255,.75)';
+    for(var q=0;q<26;q++){var h=thash(q*7+seed,q*13+seed*3),px=h&63,py=(h>>6)&63,w=3+(h>>12)%6;c.fillRect(px,py,w,1);c.fillRect(px+1,py+1,Math.max(1,w-2),1)}
+    var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+  FSH.sh=[0,1].map(function(i){var m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:rip(i*11+5),transparent:true,opacity:i?.22:.32,depthWrite:false}));m.position.y=.004+i*.002;m.renderOrder=4;g.add(m);return m});
+  /* pedras e musgo na borda */
+  var R=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(lgWet(x,y)||pzTile(x,y)===5)continue;
+    [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(d){if(lgWet(x+d[0],y+d[1])&&pzTile(x+d[0],y+d[1])!==5)for(var q=0;q<2;q++){var h=thash(x*5+q,y*9+d[0]*3+d[1]),u=.2+(h&7)/10,ox=d[0]?(d[0]>0?.82:.18):u,oz=d[1]?(d[1]>0?.82:.18):u;R.push([x+ox,y+oz,.14+((h>>4)&7)/40,.3+((h>>8)&7)/22,h])}})}
+  var stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x8f969c}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x5f9a3a}),R.length);
+  R.forEach(function(r,i){DNO.rotation.set(0,(r[4]&15)/10,0);DNO.position.set(r[0],r[2]/2,r[1]);DNO.scale.set(r[3],r[2],r[3]*.9);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
+    DNO.position.y=r[2]+.02;DNO.scale.set(r[3]*((r[4]>>3)%3?.8:.001),.05,r[3]*.7);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix)});
+  DNO.rotation.set(0,0,0);g.add(stn);g.add(mos);
+  /* píeres de madeira por cima da água, com estacas */
+  var PK=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++)if(pzTile(x,y)===5)PK.push([x,y]);
+  var plank=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xc8925a}),PK.length*2),post=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x6a4424}),PK.length*2);
+  PK.forEach(function(p,i){for(var q=0;q<2;q++){DNO.position.set(p[0]+.5,.03,p[1]+.25+q*.5);DNO.scale.set(.98,.07,.46);DNO.updateMatrix();plank.setMatrixAt(i*2+q,DNO.matrix);
+    DNO.position.set(p[0]+(q?.92:.08),(LGBT+.03)/2,p[1]+.5);DNO.scale.set(.1,-LGBT+.06,.1);DNO.updateMatrix();post.setMatrixAt(i*2+q,DNO.matrix)}});
+  g.add(plank);g.add(post);
+  /* cascata: paredão de pedra na margem de cima, com riacho correndo e água caindo */
+  var top=99,fx=23;for(y=0;y<PH;y++)if(pzTile(fx,y)===3){top=y;break}
+  var cl=[],cz=top-1;for(x=fx-3;x<=fx+3;x++)for(y=cz-1;y<=cz;y++){if(lgWet(x,y))continue;var hh=1.1+((thash(x,y)>>3)%5)/6-(Math.abs(x-fx)>2?.35:0);cl.push([x,y,hh]);PZ.solid[y*PW+x]=1}
+  var rock=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x7d858c}),cl.length*3),moss2=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x6aa83f}),cl.length);
+  cl.forEach(function(c,i){for(var q=0;q<3;q++){var h=thash(c[0]*3+q,c[1]*7);DNO.position.set(c[0]+.5+((h&3)-1.5)*.08,c[2]*(q+.5)/3,c[1]+.5);DNO.scale.set(1.02-q*.06,c[2]/3+.02,1-q*.08);DNO.updateMatrix();rock.setMatrixAt(i*3+q,DNO.matrix)}
+    DNO.position.set(c[0]+.5,c[2]+.03,c[1]+.5);DNO.scale.set(.9,.07,.8);DNO.updateMatrix();moss2.setMatrixAt(i,DNO.matrix)});
+  g.add(rock);g.add(moss2);
+  var lip=1.15,stream=new THREE.Mesh(new THREE.BoxGeometry(1.4,.05,2.2),new THREE.MeshBasicMaterial({color:0x5fb8e8,transparent:true,opacity:.8}));stream.position.set(fx+.5,lip,cz-.4);g.add(stream);
+  var NS=28,fall=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xeaf7ff}),NS),foam=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),14);
+  fall.frustumCulled=foam.frustumCulled=false;g.add(fall);g.add(foam);
+  var sheet=new THREE.Mesh(new THREE.PlaneGeometry(1.4,lip-LGWS),new THREE.MeshBasicMaterial({color:0x8fd0f2,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));sheet.position.set(fx+.5,(lip+LGWS)/2,cz+1.02);g.add(sheet);
+  (PZ.an=PZ.an||[]).push(function(ts){var t=ts/1000,i,u;
+    FSH.sh[0].material.map.offset.set(t*.05,t*.018);FSH.sh[1].material.map.offset.set(-t*.03,t*.04);
+    for(i=0;i<NS;i++){u=((t*1.3+i/NS*3.1)%1);DNO.position.set(fx+.5+(((i*37)%13)/13-.5)*1.2,lip-(lip-LGWS)*u,cz+1.05+u*.08);DNO.scale.set(.05,.16+.1*u,.03);DNO.updateMatrix();fall.setMatrixAt(i,DNO.matrix)}
+    for(i=0;i<14;i++){u=((t*.9+i/14)%1);var s=.07+.09*Math.sin(u*3.14);DNO.position.set(fx+.5+(((i*29)%11)/11-.5)*1.5,LGWS+.03+u*.08,cz+1.2+((i*17)%7)/7*.5);DNO.scale.set(s,s*.6,s);DNO.updateMatrix();foam.setMatrixAt(i,DNO.matrix)}
+    fall.instanceMatrix.needsUpdate=foam.instanceMatrix.needsUpdate=true;
+  });
+}
+/* caminho de volta para a fazenda: faixa de terra com setas no chão */
+function lgExitMark(g){
+  var cv=document.createElement('canvas');cv.width=64;cv.height=32;var c=cv.getContext('2d');c.fillStyle='rgba(255,243,196,.9)';
+  [[10,8],[34,8]].forEach(function(p){c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+20,p[1]);c.lineTo(p[0]+10,p[1]+16);c.closePath();c.fill()});
+  var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(2,1),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(23,.02,PH-1.2);m.renderOrder=-5;g.add(m);
+  /* portal de madeira com a placa "Fazenda" */
+  var wd=new THREE.MeshLambertMaterial({color:0x8a5a2b}),dk=new THREE.MeshLambertMaterial({color:0x5e3a18}),Y0=PH-1.7;
+  [[21.7,1.9],[24.3,1.9]].forEach(function(p){var b=new THREE.Mesh(DNG.box,wd);b.scale.set(.2,p[1],.2);b.position.set(p[0],p[1]/2,Y0);g.add(b)});
+  var bm=new THREE.Mesh(DNG.box,dk);bm.scale.set(3.1,.18,.26);bm.position.set(23,1.85,Y0);g.add(bm);
+  var sc=document.createElement('canvas');sc.width=160;sc.height=48;var x2=sc.getContext('2d');x2.fillStyle='#c8925a';x2.fillRect(0,0,160,48);x2.fillStyle='#6a4424';x2.fillRect(0,0,160,4);x2.fillRect(0,44,160,4);
+  x2.fillStyle='#3b2a14';x2.font='bold 26px sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('🏡 Fazenda',80,25);
+  var st=new THREE.CanvasTexture(sc);var sg=new THREE.Mesh(new THREE.BoxGeometry(1.9,.56,.08),[wd,wd,wd,wd,new THREE.MeshLambertMaterial({map:st}),new THREE.MeshLambertMaterial({map:st})]);sg.position.set(23,1.45,Y0+.02);g.add(sg);
+  (PZ.an=PZ.an||[]).push(function(ts){m.material.opacity=.55+.45*Math.sin(ts/300)});
 }
 /* juncos, vitórias-régias, pedras, barquinho, peixes nadando e peixe pulando */
 function lgLife(g){
@@ -108,19 +171,19 @@ function lgLife(g){
   /* vitórias-régias */
   var W=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++)if(pzTile(x,y)===3&&lgDepth(x,y)<.75&&rs(x*31+y*17)<.16)W.push([x+.5,y+.5]);
   var lp=new THREE.InstancedMesh(new THREE.CylinderGeometry(.32,.32,.02,10),mat(0x3f9a3a),W.length),fl=new THREE.InstancedMesh(box,mat(0xf28cb8),W.length);
-  W.forEach(function(w,k){var s=.6+rs(k)*.6;DNO.position.set(w[0]+(rs(k+1)-.5)*.5,.085,w[1]+(rs(k+2)-.5)*.5);DNO.scale.set(s,1,s);DNO.updateMatrix();lp.setMatrixAt(k,DNO.matrix);
-    DNO.position.y=.13;DNO.scale.set(rs(k+3)<.5?.12:0.001,.08,.12);DNO.updateMatrix();fl.setMatrixAt(k,DNO.matrix)});
+  W.forEach(function(w,k){var s=.6+rs(k)*.6;DNO.position.set(w[0]+(rs(k+1)-.5)*.5,LGWS+.012,w[1]+(rs(k+2)-.5)*.5);DNO.scale.set(s,1,s);DNO.updateMatrix();lp.setMatrixAt(k,DNO.matrix);
+    DNO.position.y=LGWS+.06;DNO.scale.set(rs(k+3)<.5?.12:0.001,.08,.12);DNO.updateMatrix();fl.setMatrixAt(k,DNO.matrix)});
   lp.renderOrder=4;g.add(lp);g.add(fl);
   /* barquinho amarrado no píer */
   var boat=new THREE.Group(),bw=mat(0xa86a34),bd2=mat(0x7a4a22);
   [[0,0,0,1.5,.16,.62,bw],[0,.12,.27,1.5,.14,.08,bd2],[0,.12,-.27,1.5,.14,.08,bd2],[.72,.12,0,.08,.14,.62,bd2],[-.72,.12,0,.08,.14,.62,bd2],[0,.1,0,.14,.05,.6,bd2]].forEach(function(b){var m=new THREE.Mesh(box,b[6]);m.position.set(b[0],b[1],b[2]);m.scale.set(b[3],b[4],b[5]);boat.add(m)});
-  boat.position.set(24.8,.05,20.5);boat.rotation.y=Math.PI/2;g.add(boat);
+  boat.position.set(24.8,LGWS+.04,20.5);boat.rotation.y=Math.PI/2;g.add(boat);
   /* peixes nadando: as mesmas espécies e o mesmo modelo do Lago de pesca */
   var SPS=['tilapia','lambari','acara','bagre','carpa','traira','pacu','tucunare','dourado'],F=[],IM={},cnt={};
   for(i=0;i<24;i++){var sp=SPS[Math.floor(Math.pow(rs(i+200),1.6)*SPS.length)];if(!LGP.SP[sp])sp='tilapia';cnt[sp]=(cnt[sp]||0)+1;F.push({sp:sp})}
   Object.keys(cnt).forEach(function(sp){var im=new THREE.InstancedMesh(lgpFishGeo(sp),VMAT||(VMAT=new THREE.MeshLambertMaterial({vertexColors:true})),cnt[sp]);im.frustumCulled=false;im.userData.n=0;g.add(im);IM[sp]=im});
   F.forEach(function(f,i){var C=LGP.SP[f.sp];f.im=IM[f.sp];f.k=f.im.userData.n++;f.sc=C[4]*2.1*(.8+.4*rs(i+7));f.ph=rs(i)*6.28;f.v=.05+rs(i+3)*.06;f.dir=rs(i+17)>.5?1:-1;
-    f.rx=LGC.A*(.15+.55*rs(i+5));f.rz=LGC.B*(.15+.5*rs(i+9));f.cx=LGC.cx+(rs(i+11)-.5)*LGC.A*.5;f.cz=LGC.cy+(rs(i+13)-.5)*LGC.B*.5;f.y=-.16+rs(i+15)*.05});
+    f.rx=LGC.A*(.15+.55*rs(i+5));f.rz=LGC.B*(.15+.5*rs(i+9));f.cx=LGC.cx+(rs(i+11)-.5)*LGC.A*.5;f.cz=LGC.cy+(rs(i+13)-.5)*LGC.B*.5;f.y=-.5+rs(i+15)*.18});
   var jf=new THREE.Mesh(lgpFishGeo('lambari'),VMAT);jf.visible=false;g.add(jf);var jt={t0:-99,x:0,z:0};
   var spl=new THREE.InstancedMesh(box,mat(0xeefaff),8);spl.frustumCulled=false;g.add(spl);
   var last={};
@@ -136,7 +199,8 @@ function lgLife(g){
     if(u>=0&&u<=1){jf.visible=true;jf.position.set(jt.x+u*.6,.1+Math.sin(u*Math.PI)*.55,jt.z);jf.rotation.set(0,0,-(u-.5)*2.2);jf.scale.setScalar(.32)}else jf.visible=false;
     for(var s2=0;s2<8;s2++){var uu=(t-jt.t0-.85)/.6,an=s2/8*6.28;if(uu>0&&uu<1){DNO.position.set(jt.x+.6+Math.cos(an)*uu*.35,.1+Math.sin(uu*3.14)*.18,jt.z+Math.sin(an)*uu*.35);DNO.scale.setScalar(.05)}else DNO.scale.setScalar(.0001);DNO.updateMatrix();spl.setMatrixAt(s2,DNO.matrix)}
     spl.instanceMatrix.needsUpdate=true;
-    boat.position.y=.05+.02*Math.sin(t*1.3);boat.rotation.z=.03*Math.sin(t*1.1);
+    if(PZ.on&&PZ.area==='lagoa'){var inZ=S.py>PH-2.4&&S.px>21.5&&S.px<24.5;if(!inZ)LGX.arm=true;else if(LGX.arm){LGX.arm=false;try{pzMsg('🏡 Voltando para a fazenda…')}catch(e){}setTimeout(function(){try{pzLeave()}catch(e){}},0)}}
+    boat.position.y=LGWS+.04+.02*Math.sin(t*1.3);boat.rotation.z=.03*Math.sin(t*1.1);
   });
 }
 function lgPutF(id,x,y,r){var t=pzTile(x,y);if(t!==0)return null;return lgPut(id,x,y,r)}
@@ -182,6 +246,7 @@ function fshFrame(ts,dt){
     else if(F.st==='wait'){if(F.nr){var ph=Math.sin(now/170);by=.03-.022*Math.max(0,ph)+Math.sin(now/53)*.006;bx+=Math.sin(now/260)*.05;bz+=Math.cos(now/310)*.04;F.rip.visible=true;fshRipple(bx,bz,now,800,.85)}else{by=.03+Math.sin(now/600)*.015;F.rip.visible=true;fshRipple(bx,bz,now,1500,.5)}}
     else if(F.st==='bite'){by=.03-.07*Math.abs(Math.sin(now/70));F.rip.visible=true;fshRipple(bx,bz,now,500,1)}
     else if(F.st==='reel'){var k=(F.p||0)*.55;bx=F.tx+(S.px-F.tx)*k+Math.sin(now/140)*.12*(F.T||0);bz=F.ty+(S.py-F.ty)*k;by=.03;sag=.1*(1-(F.T||0));F.rip.visible=true;fshRipple(bx,bz,now,350,1.2)}
+    if(PZ.area==='lagoa'&&F.st!=='cast')by+=LGWS;
     F.bob.position.set(bx,by,bz);fshSetLine(F.line,tx,ty,tz,bx,by+.1,bz,sag);
     F.line.material.color.setHex(F.st==='reel'&&F.T>.7?0xff7766:0xffffff);
   }
@@ -191,12 +256,12 @@ function fshFrame(ts,dt){
     if(!f||f.s<1){if(a.fsO){a.fsO.line.visible=a.fsO.bob.visible=false}return}
     if(!a.fsO){a.fsO={line:fshLine(),bob:fshBob()};F.g.add(a.fsO.line);F.g.add(a.fsO.bob)}
     var o=a.fsO,by2=.03+(f.s===2?-.06*Math.abs(Math.sin(now/70)):Math.sin(now/600)*.015);
-    o.line.visible=o.bob.visible=true;o.bob.position.set(f.x,by2,f.y);
+    o.line.visible=o.bob.visible=true;o.bob.position.set(f.x,by2+(PZ.area==='lagoa'?LGWS:0),f.y);
     fshSetLine(o.line,a.x,1.15,a.y,f.x,by2+.1,f.y,.3);
   });
   fshBubble();
 }
-function fshRipple(x,z,now,per,sc){var u=(now%per)/per;FSH.rip.position.set(x,.035,z);FSH.rip.scale.setScalar((.6+u*1.6)*sc);FSH.rip.material.opacity=.6*(1-u)}
+function fshRipple(x,z,now,per,sc){var u=(now%per)/per;FSH.rip.position.set(x,PZ.area==='lagoa'?LGWS+.012:.035,z);FSH.rip.scale.setScalar((.6+u*1.6)*sc);FSH.rip.material.opacity=.6*(1-u)}
 function fshPeer(a,p){var f=p.fs;a.fs=(f&&typeof f==='object'&&+f.s>0)?{x:+f.x||0,y:+f.y||0,s:+f.s|0}:null}
 function fshPres(){
   var F=FSH,s=F.st==='cast'||F.st==='wait'?1:(F.st==='bite'||F.st==='reel'?2:0);
