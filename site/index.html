@@ -16966,15 +16966,9 @@ function skLockedSay(id){var c=crop(id);say('🌳 '+(c?c.n:'Esta planta')+' est�
 function skLoad(cb){if(!SV.on)return;SV.call('fm_sk_get',{},true).then(function(j){if(j&&j.ok&&j.sk){S.sk=j.sk;SKEK='';skBtn();skIntro();if(cb)cb()}})}
 /* ---------- botão no topo ---------- */
 function skFreeAll(){return skPts()+Math.max(0,skPtsT('m'))+Math.max(0,skPtsT('p'))}
-function skBtn(){
-  var tb=document.getElementById('topb');if(!tb)return;var b=document.getElementById('skbtn');
-  if(!skOn()){if(b)b.hidden=true;return}
-  if(!b){b=document.createElement('button');b.className='camb';b.id='skbtn';b.setAttribute('aria-label','Árvore de Habilidades');b.title='Árvore de Habilidades';
-    var p=BPRV.arvore;b.innerHTML=(p?'<img alt="" src="'+p[2]+'" style="width:30px;height:30px;object-fit:contain">':'🌳')+'<small class="v269l">Árvore</small><em id="skbadge" hidden></em>';
-    b.onclick=function(e){e.stopPropagation();skOpen()};tb.appendChild(b)}
-  b.hidden=false;var e=document.getElementById('skbadge'),n=skFreeAll();e.hidden=!n;e.textContent=n>99?'99+':n;
-}
-var SKLV=0;setInterval(function(){try{if(!skOn())return;var l=level().l;if(SKLV&&l>SKLV){var g=Math.floor(l/2)-Math.floor(SKLV/2);if(g>0){say('🌳 +'+g+' ponto'+(g>1?'s':'')+' de habilidade! Abra a Árvore para usar.');var b=document.getElementById('skbtn');if(b&&typeof kxClass==='function')kxClass(b,'kx-bump',450)}}SKLV=l;skBtn()}catch(e){}},1500);
+/* o acesso à árvore fica na aba "Árvore" do perfil do personagem; o botão do topo não é mais criado */
+function skBtn(){var b=document.getElementById('skbtn');if(b)b.remove()}
+var SKLV=0;setInterval(function(){try{if(!skOn())return;var l=level().l;if(SKLV&&l>SKLV){var g=Math.floor(l/2)-Math.floor(SKLV/2);if(g>0){say('🌳 +'+g+' ponto'+(g>1?'s':'')+' de habilidade! Abra a Árvore no seu perfil para usar.')}}SKLV=l;skBtn()}catch(e){}},1500);
 function skIntro(){
   try{if(!skOn()||localStorage.getItem('kht_skintro2'))return;localStorage.setItem('kht_skintro2','1')}catch(e){return}
   setTimeout(function(){var m=document.getElementById('modal');if(m&&!m.hidden)return;
