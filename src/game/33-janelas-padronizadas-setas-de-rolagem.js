@@ -170,7 +170,7 @@ function SUBLAB(k,l){var t=k==='all'||k==='todos'?'📋 ':k==='gen'?'⭐ ':k==='
 function openStats(tab){
   PTAB=tab==='c'?'c':(tab==='i'?'i':(tab==='e'?'e':(tab==='f'?'f':'p')));
   var lv=level(),st=S.st,pend=pendCount(),h='';
-  var tbs=(PTAB==='p'||PTAB==='f')?[['p','👤','Perfil',0],['f','🎣','Pesca',0]]:[['c','🏆','Conquistas',pend],['i','🏅','Insígnias',0],['e','📖','Coleção',encPend()]];
+  var tbs=(PTAB==='p'||PTAB==='f')?[['p','👤','Perfil',0],['f','🎣','Pesca',0]].concat(typeof skOn==='function'&&skOn()?[['a','🌳','Árvore',skFreeAll()]]:[]):[['c','🏆','Conquistas',pend],['i','🏅','Insígnias',0],['e','📖','Coleção',encPend()]];
   h+='<div class="tabs mt4">'+tbs.map(function(t){return '<button class="tab'+(PTAB===t[0]?' on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+(t[3]?'<em>'+t[3]+'</em>':'')+'</button>'}).join('')+'</div>';
   if(PTAB==='p'){
     var img='';try{img=S.g?'<img src="'+snapX(S.g,S.eq,2,0,pHR())+'" alt="" style="'+snapSt()+'">':''}catch(e){}
@@ -229,7 +229,7 @@ function openStats(tab){
   }
   achTipHide();showModal('',h,[]);if(ACHB){ic2Bar(ACHB[0],ACHB[1],ACHB[2]);ACHB=null}
   var m=document.getElementById('modal');m.classList.add('w');if(PTAB==='c'||PTAB==='i')m.classList.add('ww');m.classList.add('pn');m.setAttribute('data-gw','880x'+(PTAB==='p'?504:PTAB==='f'?540:PTAB==='e'?(EPG?encDetH():880):736))
-  document.querySelectorAll('#mb .tab[data-t]').forEach(function(b){b.onclick=function(){openStats(b.getAttribute('data-t'))}});
+  document.querySelectorAll('#mb .tab[data-t]').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-t');if(t==='a'){document.getElementById('modal').hidden=true;skOpen();return}openStats(t)}});
   document.querySelectorAll('#mb .tab[data-f]').forEach(function(b){b.onclick=function(){AF=b.getAttribute('data-f');openStats('c')}});
   document.querySelectorAll('#mb .tab[data-ac]').forEach(function(b){b.onclick=function(){AC=b.getAttribute('data-ac');openStats('c')}});
   document.querySelectorAll('#mb .tab[data-i]').forEach(function(b){b.onclick=function(){IF=b.getAttribute('data-i');openStats('i')}});

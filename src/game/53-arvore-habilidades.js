@@ -106,6 +106,7 @@ function skDraw(focus,tab){
   var el=document.getElementById('sk');if(el)el.remove();
   el=document.createElement('div');el.id='sk';el.className='t'+SKTAB;
   el.innerHTML='<div class="skhd"><div class="skt">🌳 Árvore</div><div class="sktabs">'+['h','m','p'].map(function(t){return '<button class="sktb'+(t===SKTAB?' on':'')+'" data-t="'+t+'">'+skEmo(SKTABS[t].ic,22)+'<span>'+SKTABS[t].n+'</span><b>'+Math.max(0,skPtsT(t))+'</b></button>'}).join('')+'</div>'+
+    '<div class="sksr"><input id="skq" type="search" placeholder="🔍 Buscar planta ou bônus" autocomplete="off" aria-label="Buscar na árvore"><div class="skres" id="skres" hidden></div></div>'+
     '<button class="skb" id="skrs"'+(SKTAB==='m'?' hidden':'')+'>↻ Reiniciar</button><div class="skp">Pontos: <b id="skpt">0</b><span>'+(SKTAB==='h'?'· Nível '+level().l:SKTAB==='p'?'· Pesca '+skFl():'· '+skMs().t+' no máximo')+'</span></div><button class="skx" id="skx" aria-label="Fechar">✕</button></div>'+
     '<div class="skv" id="skvp"><div class="skw" id="skw"><svg id="sksvg" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="sktip" id="sktip"></div>'+
     '<div class="skleg">'+(SKTAB==='m'?'<span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="m"></i>Bônus geral</span><span><i class="c"></i>Coroa</span>':'<span><i class="g"></i>Liberado</span><span><i class="y"></i>Disponível</span><span><i class="l"></i>Bloqueado</span><span><i class="d"></i>'+(SKTAB==='p'?'Ponte':'Bônus')+'</span><span><i class="m"></i>Mestre</span>')+'</div>'+
@@ -149,13 +150,47 @@ function skDraw(focus,tab){
   el.querySelector('#skzc').onclick=function(){home();apply()};
   el.querySelector('#skx').onclick=skClose;
   el.querySelector('#skrs').onclick=skResetAsk;
+  skSearchInit(el);
   document.removeEventListener('keydown',skKey);document.addEventListener('keydown',skKey);
   skPaint();
   if(f&&f.tr===SKTAB){SKV={x:f.x,y:f.y,z:innerWidth<700?.7:.8};apply(1);skShow(f.i)}
   else{home();apply(1);skShow(SKTABS[SKTAB].hub)}
   if(typeof kxShow==='function'&&!tab)kxShow(el);
 }
-function skKey(e){if(e.key==='Escape')skClose()}
+function skKey(e){if(e.key==='Escape'){var q=document.getElementById('skq');if(q&&q.value){q.value='';SKQ='';skSearchRun();return}skClose()}}
+/* ---------- busca: plantas, bônus e nós das 3 abas ---------- */
+var SKQ='';
+function skNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function skHits(q){
+  q=skNorm(q).trim();if(q.length<2)return [];var out=[];
+  SKT.forEach(function(o){if(skHub(o))return;
+    var pl=(o.p||[]).map(function(c){var C=crop(c);return C?C.n:''}),hitP=pl.filter(function(n){return skNorm(n).indexOf(q)>=0});
+    var hitN=skNorm(o.n).indexOf(q)>=0,hitD=skNorm(o.d).indexOf(q)>=0,hitC=skNorm(skCatName(o)).indexOf(q)>=0;
+    if(hitP.length||hitN||hitD||hitC)out.push({o:o,w:hitP.length?0:hitN?1:hitC?2:3,t:hitP.length?hitP.join(', '):o.n});
+  });
+  out.sort(function(a,b){return a.w-b.w||(skHas(a.o.i)-skHas(b.o.i))});return out;
+}
+function skSearchRun(){
+  var el=document.getElementById('sk');if(!el)return;var res=document.getElementById('skres'),H=skHits(SKQ),ids={};
+  H.forEach(function(h){ids[h.o.i]=1});
+  for(var id in el.EL){el.EL[id].classList.toggle('dim',!!SKQ&&SKQ.trim().length>=2&&!ids[id]);el.EL[id].classList.toggle('hit',!!ids[id])}
+  if(SKQ.trim().length<2){res.hidden=true;return}
+  res.hidden=false;
+  res.innerHTML=H.length?H.slice(0,10).map(function(h){var o=h.o,st=skHas(o.i)?'✓ Liberado':skCanBuy(o.i)?'Disponível':'🔒';
+    return '<button data-id="'+o.i+'"><span class="ri">'+skIcon(o,26)+'</span><span class="rt"><b>'+esc(h.t)+'</b><small>'+(h.w?esc(o.d)+'<br>':'')+SKTABS[o.tr].ic+' '+SKTABS[o.tr].n+(skCatName(o)?' · '+esc(skCatName(o)):'')+(o.l?' · '+(o.tr==='p'?'Pesca ':'Nv ')+o.l:'')+'</small></span><em class="'+(skHas(o.i)?'ok':skCanBuy(o.i)?'av':'')+'">'+st+'</em></button>'}).join('')+(H.length>10?'<div class="more">+'+(H.length-10)+' resultados: continue digitando</div>':''):'<div class="more">Nada encontrado</div>';
+  res.querySelectorAll('button[data-id]').forEach(function(b){b.onclick=function(){var id=b.dataset.id;res.hidden=true;skGo(id)}});
+}
+function skGo(id){var o=SKN[id];if(!o)return;
+  if(o.tr!==SKTAB)skDraw(id,o.tr);else{var el=document.getElementById('sk');SKV={x:o.x,y:o.y,z:innerWidth<700?.7:.8};el.apply();skShow(id)}
+  var el2=document.getElementById('sk'),d=el2&&el2.EL[id];if(d){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}}
+function skSearchInit(el){
+  var q=el.querySelector('#skq');q.value=SKQ;
+  q.addEventListener('input',function(){SKQ=q.value;skSearchRun()});
+  q.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){var H=skHits(SKQ);if(H.length){document.getElementById('skres').hidden=true;skGo(H[0].o.i)}}if(e.key==='Escape'){q.value='';SKQ='';skSearchRun();q.blur()}});
+  q.addEventListener('focus',function(){if(SKQ.trim().length>=2)skSearchRun()});
+  el.querySelector('#skvp').addEventListener('pointerdown',function(){document.getElementById('skres').hidden=true});
+  if(SKQ)skSearchRun();
+}
 function skClose(){var el=document.getElementById('sk');if(el)el.remove();document.removeEventListener('keydown',skKey);skBtn()}
 function skCanBuy(id){var o=SKN[id];return skAvail(id)&&skReqOk(id)&&!skPmBlock(id)&&skPtsT(o.tr)>=o.cost}
 function skPaint(){
