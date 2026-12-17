@@ -67,7 +67,7 @@ function lgBuild(){
   [['barril',19,28],['caixotes',14,29],['feno',13,27],['aboboras',19,30],['lenha',14,26]].forEach(function(p){lgPut(p[0],p[1],p[2],0)});
   /* lampiões ao longo da trilha */
   [[0.25],[0.75],[1.25],[1.75],[1.0],[0.5],[1.5],[0]].forEach(function(a,n){var ang=a[0]*Math.PI+.2,px=Math.round(LGC.cx-.5+Math.cos(ang)*LGC.A*1.26),py=Math.round(LGC.cy-.5+Math.sin(ang)*LGC.B*1.26);lgPutF('lampiao',px,py,0)});
-  lgPut('lampiao',21,25,0);lgPut('lampiao',24,25,0);
+  lgPutF('lampiao',20,26,0);lgPutF('lampiao',25,26,0);
   lgExitMark(g);
   /* bancos virados para a água, em volta do lago */
   [[.5,2],[.62,2],[.38,2],[1.5,0],[1.36,0],[1.64,0],[1.0,3],[0.0,1],[1.12,3],[1.88,1],[.86,2],[.14,2]].forEach(function(b){var ang=b[0]*Math.PI,px=Math.round(LGC.cx-.5+Math.cos(ang)*LGC.A*1.18),py=Math.round(LGC.cy-.5+Math.sin(ang)*LGC.B*1.2);var d=lgPutF('banco',px,py,b[1]);if(d)PZ.benches.push(d)});
@@ -94,6 +94,8 @@ function lgBasin(g){
     quad([x,LGBT,y],[x+1,LGBT,y],[x+1,LGBT,y+1],[x,LGBT,y+1],c,c);
     if(!lgWet(x,y-1))quad([x,0,y],[x+1,0,y],[x+1,LGBT,y],[x,LGBT,y],0x6b5a44,0x2e3a44);
     if(!lgWet(x-1,y))quad([x,0,y+1],[x,0,y],[x,LGBT,y],[x,LGBT,y+1],0x5f5040,0x2a343d);
+    if(!lgWet(x,y+1))quad([x+1,.2,y+.98],[x,.2,y+.98],[x,LGWS-.02,y+.98],[x+1,LGWS-.02,y+.98],0x7d858c,0x55606a);
+    if(!lgWet(x+1,y))quad([x+.98,.2,y],[x+.98,.2,y+1],[x+.98,LGWS-.02,y+1],[x+.98,LGWS-.02,y],0x7d858c,0x55606a);
 }
   var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setIndex(I);bg.computeVertexNormals();
   var bm=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));bm.renderOrder=-8;g.add(bm);
@@ -106,13 +108,20 @@ function lgBasin(g){
     for(var q=0;q<26;q++){var h=thash(q*7+seed,q*13+seed*3),px=h&63,py=(h>>6)&63,w=3+(h>>12)%6;c.fillRect(px,py,w,1);c.fillRect(px+1,py+1,Math.max(1,w-2),1)}
     var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
   FSH.sh=[0,1].map(function(i){var m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:rip(i*11+5),transparent:true,opacity:i?.22:.32,depthWrite:false}));m.position.y=.004+i*.002;m.renderOrder=4;g.add(m);return m});
-  /* pedras e musgo na borda */
-  var R=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(lgWet(x,y)||pzTile(x,y)===5)continue;
-    [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(d){if(lgWet(x+d[0],y+d[1])&&pzTile(x+d[0],y+d[1])!==5)for(var q=0;q<2;q++){var h=thash(x*5+q,y*9+d[0]*3+d[1]),u=.2+(h&7)/10,ox=d[0]?(d[0]>0?.82:.18):u,oz=d[1]?(d[1]>0?.82:.18):u;R.push([x+ox,y+oz,.14+((h>>4)&7)/40,.3+((h>>8)&7)/22,h])}})}
-  var stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x8f969c}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x5f9a3a}),R.length);
-  R.forEach(function(r,i){DNO.rotation.set(0,(r[4]&15)/10,0);DNO.position.set(r[0],r[2]/2,r[1]);DNO.scale.set(r[3],r[2],r[3]*.9);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
-    DNO.position.y=r[2]+.02;DNO.scale.set(r[3]*((r[4]>>3)%3?.8:.001),.05,r[3]*.7);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix)});
-  DNO.rotation.set(0,0,0);g.add(stn);g.add(mos);
+  /* contorno contínuo de pedra em volta do lago (mureta com musgo por cima) */
+  var R=[];
+  function wetNP(x,y){return lgWet(x,y)&&pzTile(x,y)!==5}
+  for(y=0;y<PH;y++)for(x=0;x<PW;x++){if(lgWet(x,y))continue;
+    var N=wetNP(x,y-1),S2=wetNP(x,y+1),Wt=wetNP(x-1,y),E=wetNP(x+1,y);
+    if(N)R.push([x+.5,y+.16,1.04,.32]);if(S2)R.push([x+.5,y+.84,1.04,.32]);
+    if(Wt)R.push([x+.16,y+.5,.32,1.04]);if(E)R.push([x+.84,y+.5,.32,1.04]);
+    if(!N&&!Wt&&wetNP(x-1,y-1))R.push([x+.16,y+.16,.32,.32]);if(!N&&!E&&wetNP(x+1,y-1))R.push([x+.84,y+.16,.32,.32]);
+    if(!S2&&!Wt&&wetNP(x-1,y+1))R.push([x+.16,y+.84,.32,.32]);if(!S2&&!E&&wetNP(x+1,y+1))R.push([x+.84,y+.84,.32,.32])}
+  var CH=.24,stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),cc=new THREE.Color();
+  R.forEach(function(q,i){var h=thash(Math.floor(q[0]*7),Math.floor(q[1]*11));DNO.position.set(q[0],CH/2-.02,q[1]);DNO.scale.set(q[2],CH,q[3]);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
+    cc.setHex([0x9aa1a7,0x8f979e,0xa6adb2,0x949a9f][h&3]);stn.setColorAt(i,cc);
+    DNO.position.y=CH-.01;DNO.scale.set(q[2]*.96,.05,q[3]*.96);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix);cc.setHex((h>>3)%3?0x6aa83f:0x8fbf5a);mos.setColorAt(i,cc)});
+  g.add(stn);g.add(mos);
   /* píeres de madeira por cima da água, com estacas */
   var PK=[];for(y=0;y<PH;y++)for(x=0;x<PW;x++)if(pzTile(x,y)===5)PK.push([x,y]);
   var plank=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xc8925a}),PK.length*2),post=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0x6a4424}),PK.length*2);
@@ -143,13 +152,6 @@ function lgExitMark(g){
   [[10,8],[34,8]].forEach(function(p){c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+20,p[1]);c.lineTo(p[0]+10,p[1]+16);c.closePath();c.fill()});
   var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;
   var m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(23,.02,PH-1.1);m.renderOrder=-5;g.add(m);
-  /* portal de madeira com a placa "Fazenda" */
-  var wd=new THREE.MeshLambertMaterial({color:0x8a5a2b}),dk=new THREE.MeshLambertMaterial({color:0x5e3a18}),Y0=PH-1.7;
-  [[21.3,3.6],[24.7,3.6]].forEach(function(p){var b=new THREE.Mesh(DNG.box,wd);b.scale.set(.34,p[1],.34);b.position.set(p[0],p[1]/2,Y0);g.add(b);var c=new THREE.Mesh(DNG.box,dk);c.scale.set(.46,.2,.46);c.position.set(p[0],p[1]+.1,Y0);g.add(c)});
-  var bm=new THREE.Mesh(DNG.box,dk);bm.scale.set(4.3,.32,.4);bm.position.set(23,3.35,Y0);g.add(bm);
-  var sc=document.createElement('canvas');sc.width=320;sc.height=96;var x2=sc.getContext('2d');x2.fillStyle='#c8925a';x2.fillRect(0,0,320,96);x2.fillStyle='#6a4424';x2.fillRect(0,0,320,8);x2.fillRect(0,88,320,8);
-  x2.fillStyle='#3b2a14';x2.font='bold 54px sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('🏡 Fazenda',160,50);
-  var st=new THREE.CanvasTexture(sc);var sg=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.05,.12),[wd,wd,wd,wd,new THREE.MeshLambertMaterial({map:st}),new THREE.MeshLambertMaterial({map:st})]);sg.position.set(23,2.62,Y0+.03);g.add(sg);
   (PZ.an=PZ.an||[]).push(function(ts){m.material.opacity=.55+.45*Math.sin(ts/300)});
 }
 /* juncos, vitórias-régias, pedras, barquinho, peixes nadando e peixe pulando */
