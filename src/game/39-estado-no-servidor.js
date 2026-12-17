@@ -64,7 +64,7 @@ function fshWater(fx,fy){
   if(F.st!=='idle')return;
   if(!F.d){fshLoad(function(j){if(j)fshWater(fx,fy)});return}
   if(!F.d.tut){pzMsg(FERR.norod);return}
-  if((F.d.bucket||[]).length>=F.cap){pzMsg(FERR.full);return}
+  if((F.d.bucket||[]).length>=fshCap()){pzMsg(FERR.full);return}
   if(!fbPick()){pzMsg(FERR.nobait);fbRender();return}
   if(SIT)pzStand();
   var d=Math.hypot(fx-S.px,fy-S.py);

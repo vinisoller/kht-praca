@@ -71,3 +71,37 @@
 #skbtn{position:relative}
 #skbtn em{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d62839;color:#fff;font:800 12px "Baloo 2",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 5px;z-index:2}
 #skbtn em[hidden]{display:none}
+/* ---------- abas: Habilidades, Maestria e Pesca ---------- */
+#sk .sktabs{display:flex;gap:6px}
+#sk .sktb{display:flex;align-items:center;gap:6px;background:#e9d6a6;border:3px solid #4a2d14;border-radius:14px;padding:3px 10px 3px 6px;font:800 15px "Baloo 2",sans-serif;color:#3b2a14;box-shadow:0 3px 0 #4a2d14;cursor:pointer}
+#sk .sktb.on{background:linear-gradient(#ffe27a,#f3b72e)}
+#sk .sktb b{min-width:22px;height:22px;border-radius:11px;background:#3f9a2a;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+#sk .sktb[data-t=m] b{background:#b8862a}#sk .sktb[data-t=p] b{background:#1f6fa8}
+#sk.tm .skv{background:radial-gradient(circle at 50% 50%,#5a4320 0,#3d2c14 30%,#2a1d0d 60%,#170f06 100%)}
+#sk.tp .skv{background:radial-gradient(circle at 50% 50%,#1f5f6e 0,#16465a 30%,#0e2f40 60%,#081c28 100%)}
+#sk .nd.mhub,#sk .nd.phub{width:150px;height:150px;border-width:8px;border-style:solid}
+#sk .nd.mhub{background:radial-gradient(#fff6d0,#f0c95a);border-color:#8a5a14;box-shadow:0 6px 0 #3a2410,0 0 50px rgba(255,210,90,.55)}
+#sk .nd.phub{background:radial-gradient(#eafaff,#9fd8ee);border-color:#1a5a80;box-shadow:0 6px 0 #0a2a3a,0 0 50px rgba(120,210,255,.45)}
+#sk .nd.mg{width:68px;height:68px;background:radial-gradient(#fff6d0,#e8c766);border:5px solid #b8862a;box-shadow:0 4px 0 #5a3a10}
+#sk .nd.mg2{width:80px;height:80px;border-width:6px}
+#sk .nd.mh2{border-color:#3f9a2a;background:radial-gradient(#f2ffe0,#bfe08a)}
+#sk .nd.mc{width:70px;height:70px;background:radial-gradient(#fffaea,#f0d78c);border:5px solid #a06a1c;box-shadow:0 4px 0 #4a2d14;border-radius:22px}
+#sk .nd.mc2{width:82px;height:82px;border-radius:26px;border-color:#d6a02a;background:radial-gradient(#fff6d0,#f2c34e)}
+#sk .nd.lend{width:96px;height:96px;border-color:#ffd84a;box-shadow:0 5px 0 #5a3a10,0 0 24px rgba(255,216,74,.6)}
+#sk .nd.cap{width:120px;height:120px;background:radial-gradient(#fffbe6,#ffd35a);border:8px solid #d6a02a;box-shadow:0 6px 0 #5a3a10,0 0 40px rgba(255,216,74,.7)}
+#sk .nd.pbonus{width:62px;height:62px;background:radial-gradient(#f2fbff,#bfe3f0);border:4px solid #2a6f90;box-shadow:0 4px 0 #0e3a50}
+#sk.tp .nd.notable{border-color:#2a8fc0;background:radial-gradient(#eafaff,#8fd0ea)}
+#sk.tp .nd.bridge{border-color:#2a8fc0;background:radial-gradient(#eafaff,#a8dcef)}
+#sk .nd .ct.cs{background:#b8862a;bottom:auto;top:-9px}
+#sk .skleg i.c{border-radius:5px;border-color:#a06a1c;background:#f0d78c}
+#sk .sktip .bt.gold{background:linear-gradient(#ffd84a,#d69a1c);border-color:#7a4f10;box-shadow:0 3px 0 #7a4f10;text-shadow:0 1px 0 #7a4f10}
+#sk .sktip .bt.blue{background:linear-gradient(#5ec3e8,#2a8fc0);border-color:#1a5a80;box-shadow:0 3px 0 #1a5a80;text-shadow:0 1px 0 #1a5a80}
+#sk .sktip .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#sk .sktip .chips span{font:700 12px "Baloo 2",sans-serif;background:#ead8ad;border-radius:8px;padding:1px 7px;opacity:.7}
+#sk .sktip .chips span.ok{background:#bfe08a;opacity:1}
+#sk .sktip,#sk .skv{scrollbar-width:none}#sk .sktip::-webkit-scrollbar{display:none}
+@media (max-width:700px){
+#sk .sktabs{order:5;width:100%;justify-content:space-between}
+#sk .sktb{flex:1;justify-content:center;padding:3px 6px;font-size:13px}
+#sk .sktb span{display:none}
+}

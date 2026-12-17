@@ -167,10 +167,12 @@ function fshDoSell(ids){
 /* balde (somente ver) */
 function fshBucket(){
   var d=FSH.d,go=function(){
-    var b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),h='<div class="pfh">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
+    var b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),h='<div class="pfh">🪣 Balde de peixes · '+b.length+'/'+fshCap()+'</div>';
     h+=b.length?'<div class="fbl">'+b.map(function(f){return fshFishRow(f,false,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'</div><div class="frempty">Venda ao Mestre Zeca (o preço depende do tamanho) ou guarde no galpão para usar nas receitas da Peixaria.</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>':'<div class="frempty">O balde está vazio. Toque na água para pescar!</div>';
     showModal('',h,[]);document.getElementById('modal').classList.add('q');fshStoreBind(function(){fshBucket()});
   };
   if(d)go();else fshLoad(go);
 }
-function fshBtn(){var b=document.getElementById('lgbar');if(!b)return;var n=((FSH.d||{}).bucket||[]).length;b.querySelector('em').textContent=n+'/'+FSH.cap}
+/* balde: capacidade do servidor + vagas da aba Pesca da árvore */
+function fshCap(){return (FSH.cap||50)+(typeof skV==='function'?skV('bk'):0)}
+function fshBtn(){var b=document.getElementById('lgbar');if(!b)return;var n=((FSH.d||{}).bucket||[]).length;b.querySelector('em').textContent=n+'/'+fshCap()}
