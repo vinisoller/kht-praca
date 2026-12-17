@@ -89,8 +89,10 @@ function lgBuild(){
   for(x=0;x<PW;x++)lgPut(T[thash(x,1)%5],x,0,0);
   for(y=1;y<PH-1;y++)lgPut(T[thash(3,y)%5],0,y,0);
   [[4,6],[1,4],[12,2],[33,4],[20,2],[26,1],[38,2],[2,12],[3,18]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
-  for(x=1;x<PW;x++)if(x<20||x>26)lgPut('cerca',x,PH-1,0);
+  for(x=1;x<PW-1;x++)if(x<20||x>26)lgPut('cerca',x,PH-1,0);
   for(y=1;y<PH-1;y++)lgPut('cerca',PW-1,y,1);
+  /* canto da cerca: dois meios-trechos que se encontram no meio do quadradinho */
+  [[0,-.25,0],[1,0,-.25]].forEach(function(c){if(pzPut('cerca',PW-1,PH-1,c[0],false)){var m=PZ.g.children[PZ.g.children.length-1];m.scale.x*=.5;m.position.x+=c[1];m.position.z+=c[2]}});
   /* cantinhos para preencher o mapa */
   [['feno',40,30],['carrinho',38,31],['aboboras',41,32],['espantalho',43,27],['bebedouro',36,33],['lenha',6,31],['barril',4,32],['caixotes',5,33],
    ['girassol',30,33],['girassol',31,33],['tulipas',32,33],['rosas',12,33],['lavanda',13,33],['margarida',14,33],['tulipas',43,18],['rosas',43,19],['lavanda',43,10],['margarida',42,11],['flores',39,19],['girassol',28,28]].forEach(function(p){lgPutF(p[0],p[1],p[2],0)});
