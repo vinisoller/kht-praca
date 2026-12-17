@@ -298,7 +298,7 @@ function pzClima(on){
   }catch(e){}
 }
 /* ===================== PESCA: Lagoa, peixes, minigame, balde, varas e missões ===================== */
-var LW=30,LH=24;
+var LW=46,LH=36;
 var FSH={st:'idle',d:null,sp:{},spl:[],rd:[],cat:[],prog:{},lvl:1,cap:50,now:0,skew:0,pend:null,fish:null,g:null,rod:null,line:null,bob:null,rip:null,sh:null,hold:0,busy:0,msgT:0,ld:0};
 var FERR={nobait:'Você precisa de iscas para pescar! Ache minhocas ao colher (nível 10 + galpão), produza iscas na composteira ou compre no mercado.',lv10:'A pesca é liberada no nível 10.',norod:'Converse com o Mestre Zeca para ganhar a sua vara!',full:'Seu balde está cheio! Venda peixes ao Mestre Zeca.',fast:'O peixe se soltou…',lvl:'Seu nível de pesca ainda não chega para isso.',coins:'Você não tem Koins suficientes.',have:'Você já tem esta vara.',empty:'Não há peixes para vender.',wait:'O Mestre Zeca está pensando… volte mais tarde.',notcur:'Esta missão ainda não está disponível.',already:'Esta missão já foi aceita.',incomplete:'A missão ainda não está completa.',nopend:'A pescaria já terminou.',nogal:'Você precisa de um galpão na fazenda para guardar peixes.'};
-var LGNPC={zeca:{nm:'Mestre Zeca',e:'🎣',role:'Pescador da lagoa',g:'m',hr:{},eq:{camisa:'camisa_manga_laranja',calca:'calca_cargo_verde',chapeu:'chapeu_pescador',calcado:'botina_marrom'},x:12.5,y:15.6,yaw:Math.PI*.82,hi:'A lagoa está cheia de peixe hoje!'}};
+var LGNPC={zeca:{nm:'Mestre Zeca',e:'🎣',role:'Pescador da lagoa',g:'m',hr:{},eq:{camisa:'camisa_manga_laranja',calca:'calca_cargo_verde',chapeu:'chapeu_pescador',calcado:'botina_marrom'},x:16.5,y:28.3,yaw:Math.PI*.82,hi:'A lagoa está cheia de peixe hoje!'}};
