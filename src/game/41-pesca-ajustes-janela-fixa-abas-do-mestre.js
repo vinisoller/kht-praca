@@ -104,7 +104,7 @@ function fshBucket(){
   if(FSH.d)go();else fshLoad(go);
 }
 function fzBucketDraw(){
-  var b=fzFish(),pg=fzPg('b',b.length,10),h='<div class="pfh fzt">🪣 Balde de peixes · '+b.length+'/'+FSH.cap+'</div>';
+  var b=fzFish(),pg=fzPg('b',b.length,10),h='<div class="pfh fzt">🪣 Balde de peixes · '+b.length+'/'+fshCap()+'</div>';
   if(b.length){
     h+='<div class="fzp">'+fzFlank('b',pg,'<div class="fzg">'+b.slice(pg.a,pg.b).map(function(f){return fzFishCard(f,SV.on?'<button data-sto="'+f.u+'">Guardar</button>':'')}).join('')+'</div>')+'</div>'
       +'<div class="fzn">Venda ao Mestre Zeca (o preço depende do tamanho) ou guarde no galpão para usar nas receitas da Peixaria.</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
@@ -134,7 +134,7 @@ function pondShow(d){
   var h='<div class="pdl lk2"><div class="lkh"><div class="lki">'+pvimg('lagop',DECO.lagop.e,40)+'</div><div class="lkt"><div class="lkn"><b>Lago de pesca</b><em>Nível '+lv+'</em></div><small>Cada peixe solta uma ova de tempos em tempos. As ovas vão para o galpão e viram caviar e outros pratos na Peixaria.</small></div></div>'
    +'<div class="lkp"><div class="lkph"><b>Peixes no lago</b><div class="lkbar"><i style="width:'+Math.min(100,fi.length/cap*100)+'%"></i></div><span>'+fi.length+'/'+cap+'</span><div class="lkr"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button>'+lkPager('ps',sp0)+'</div></div><div class="pdg">'+slots+'</div></div>';
   var pg=fzPg('pb',b.length,10);
-  h+='<div class="lkp"><div class="lkph"><b>Seu balde</b><div class="lkbar"><i style="width:'+Math.min(100,b.length/FSH.cap*100)+'%"></i></div><span>'+b.length+'/'+FSH.cap+'</span><div class="lkr">'+lkPager('pb',pg)+'</div></div>';
+  h+='<div class="lkp"><div class="lkph"><b>Seu balde</b><div class="lkbar"><i style="width:'+Math.min(100,b.length/FSH.cap*100)+'%"></i></div><span>'+b.length+'/'+fshCap()+'</span><div class="lkr">'+lkPager('pb',pg)+'</div></div>';
   if(b.length)h+='<div class="lkg">'+b.slice(pg.a,pg.b).map(function(f){var s2=FSH.sp[f.s]||{n:'Peixe'};return '<div class="lkrow"><div class="lkfi">'+fishSvg(f.s,40)+'</div><div class="lkin"><b>'+esc(s2.n)+'</b><small>'+fmtCm(f.l)+' · '+fmtKg(f.w)+'</small></div><span class="fzcp">🪙 '+NF(f.v)+'</span><div class="fzcb"><button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button></div></div>'}).join('')+'</div>';
   else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
   h+='</div>';
