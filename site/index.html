@@ -14239,9 +14239,16 @@ function lgBuild(){
   lgPutF('piquenique',33,29,0);lgPutF('piquenique',8,29,0);lgPutF('poco',38,27,0);lgPutF('fonte',5,25,0);
   [['lavanda',3,22],['lavanda',4,22],['margarida',41,20],['margarida',42,21],['tulipas',30,31],['rosas',35,31],['girassol',3,28],['flores',41,26],['lavanda',27,30],['margarida',11,31],['flores',24,31],['lavanda',9,4],['margarida',37,3],['tulipas',15,3],['rosas',31,2],['girassol',43,12],['flores',2,10]].forEach(function(p){lgPutF(p[0],p[1],p[2])});
   /* borda de árvores e bosques */
-  for(x=0;x<PW;x++){lgPut(T[thash(x,1)%5],x,0,0);if(x<19||x>27)lgPut(T[thash(x,2)%5],x,PH-1,0)}
-  for(y=1;y<PH-1;y++){lgPut(T[thash(3,y)%5],0,y,0);lgPut(T[thash(5,y)%5],PW-1,y,0)}
-  [[2,30],[3,33],[42,33],[43,29],[1,25],[4,6],[42,7],[44,15],[2,16],[39,32],[6,33],[10,27],[36,24],[44,24],[1,4],[44,3],[12,2],[33,4],[20,2],[26,1]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
+  /* árvores grandes só nas bordas do fundo (não tapam a visão); nas bordas da frente, cerca baixa, arbustos e canteiros */
+  for(x=0;x<PW;x++)lgPut(T[thash(x,1)%5],x,0,0);
+  for(y=1;y<PH-1;y++)lgPut(T[thash(3,y)%5],0,y,0);
+  [[4,6],[1,4],[12,2],[33,4],[20,2],[26,1],[38,2],[2,12],[3,18]].forEach(function(p,i){lgPutF(T[(i+1)%5],p[0],p[1],0)});
+  for(x=1;x<PW;x++)if(x<20||x>26)lgPut('cerca',x,PH-1,0);
+  for(y=1;y<PH-1;y++)lgPut('cerca',PW-1,y,1);
+  /* cantinhos para preencher o mapa */
+  [['feno',40,30],['carrinho',38,31],['aboboras',41,32],['espantalho',43,27],['bebedouro',36,33],['lenha',6,31],['barril',4,32],['caixotes',5,33],
+   ['girassol',30,33],['girassol',31,33],['tulipas',32,33],['rosas',12,33],['lavanda',13,33],['margarida',14,33],['tulipas',43,18],['rosas',43,19],['lavanda',43,10],['margarida',42,11],['flores',39,19],['girassol',28,28]].forEach(function(p){lgPutF(p[0],p[1],p[2],0)});
+  lgBushes(g);
   lgPut('cerejeira',30,11,0);
   /* vida no lago */
   lgLife(g);
@@ -14321,6 +14328,15 @@ function lgExitMark(g){
   var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;
   var m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(23,.02,PH-1.1);m.renderOrder=-5;g.add(m);
   (PZ.an=PZ.an||[]).push(function(ts){m.material.opacity=.55+.45*Math.sin(ts/300)});
+}
+/* arbustos baixos (moitas de voxel) espalhados pela grama, longe da trilha */
+function lgBushes(g){
+  var B=[],x,y;for(y=2;y<PH-1;y++)for(x=2;x<PW-1;x++){if(pzTile(x,y)!==0||PZ.solid[y*PW+x])continue;var h=thash(x*13+7,y*29+3);if(h%100<9&&lgE(x,y)>1.9)B.push([x+.5,y+.5,h])}
+  var C=[0x4f9a35,0x5fae3f,0x3f8a2e,0x6cb84a],FC=[0xff6b6b,0xffd84a,0xffffff],L=C.map(function(){return []}),FL=FC.map(function(){return []});
+  B.forEach(function(b){var s=.3+((b[2]>>4)&3)*.05;[[0,0,1,0],[-.22,.1,.8,1],[.22,-.08,.82,2],[.05,.2,.75,3],[-.05,-.2,.7,1],[0,0,.7,2]].forEach(function(o,q){var ss=s*o[2],top=q===5;L[top?3:((b[2]>>(q+2))&3)%3].push([b[0]+o[0]*s*2,top?s*1.05:ss*.45,b[1]+o[1]*s*2,ss])})
+    if((b[2]>>7)%3===0)FL[((b[2]>>9)&255)%3].push([b[0],s*.85,b[1]])});
+  L.forEach(function(arr,ci){if(!arr.length)return;var m=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:C[ci]}),arr.length);arr.forEach(function(a,k){DNO.position.set(a[0],a[1],a[2]);DNO.scale.set(a[3],a[3]*.8,a[3]);DNO.updateMatrix();m.setMatrixAt(k,DNO.matrix)});g.add(m)});
+  FL.forEach(function(arr,ci){if(!arr.length)return;var m=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:FC[ci]}),arr.length);arr.forEach(function(a,k){DNO.position.set(a[0],a[1],a[2]);DNO.scale.set(.1,.08,.1);DNO.updateMatrix();m.setMatrixAt(k,DNO.matrix)});g.add(m)});
 }
 /* juncos, vitórias-régias, pedras, barquinho, peixes nadando e peixe pulando */
 function lgLife(g){
