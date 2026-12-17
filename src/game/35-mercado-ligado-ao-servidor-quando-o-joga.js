@@ -448,7 +448,7 @@ function mpRebuild(){
 }
 /* servidor próprio (WebSocket): reconecta sozinho enquanto o jogador estiver na praça */
 function mpWsOpen(done){
-  var tries=0,finished=false,slowT=setTimeout(function(){if(!finished&&PZ.on)pzMsg('Acordando o servidor da praça… isso pode levar até 1 minuto.')},6000);
+  var tries=0,finished=false,slowT=0;
   var gen=MPT.gen=(MPT.gen||0)+1;MPT.state='conn';MPT.wp={};MPT.closing=0;
   function finish(m){if(finished)return;finished=true;clearTimeout(slowT);done(m)}
   function connect(){
