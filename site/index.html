@@ -14193,12 +14193,16 @@ function lgDraw(c2,x,y,t,X,Y,h,a){
     c2.fillStyle=dark?'#3f2e18':'#6a4a22';c2.fillRect(X+1,Y+3,1,1);c2.fillRect(X+14,Y+3,1,1);c2.fillRect(X+1,Y+11,1,1);c2.fillRect(X+14,Y+11,1,1);
   }
 }
+var LGTR=[];
 function lgPut(id,x,y,r){
+  var isT=id==='arvore'||id==='pinheiro'||id==='cerejeira';
+  /* árvores grandes precisam de espaço: nada de copa em cima de copa */
+  if(isT&&LGTR.some(function(p){return Math.hypot(p[0]-x,p[1]-y)<2.4}))return null;
   var o=fp({id:id,x:x,y:y,r:r||0});
   for(var i=0;i<o.w;i++)for(var j=0;j<o.h;j++){var tx=x+i,ty=y+j;if(tx<0||ty<0||tx>=PW||ty>=PH||PZ.solid[ty*PW+tx]||pzTile(tx,ty)===3||pzTile(tx,ty)===5)return null}
   var d=pzPut(id,x,y,r);
   /* na lagoa as árvores ficam bem maiores que o personagem */
-  if(d&&(id==='arvore'||id==='pinheiro'||id==='cerejeira')){var m=PZ.g.children[PZ.g.children.length-1];if(m)m.scale.multiplyScalar(1.75+((x*7+y*3)%5)*.08)}
+  if(d&&isT){LGTR.push([x,y]);var m=PZ.g.children[PZ.g.children.length-1];if(m)m.scale.multiplyScalar(1.75+((x*7+y*3)%5)*.08)}
   return d;
 }
 function lgShimmer(seed){
@@ -14211,7 +14215,7 @@ function lgShimmer(seed){
   var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;
 }
 function lgBuild(){
-  var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];
+  var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];LGTR=[];
   var tx=new THREE.CanvasTexture(pzGroundCanvas());tx.magFilter=THREE.NearestFilter;
   var gr=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshLambertMaterial({map:tx}));
   gr.rotation.x=-Math.PI/2;gr.position.set(PW/2,0,PH/2);gr.receiveShadow=true;gr.renderOrder=-10;
