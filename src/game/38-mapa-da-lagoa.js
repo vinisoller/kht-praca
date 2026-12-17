@@ -190,8 +190,8 @@ function lgLife(g){
   var SPS=['tilapia','lambari','acara','bagre','carpa','traira','pacu','tucunare','dourado'],F=[],IM={},cnt={};
   for(i=0;i<24;i++){var sp=SPS[Math.floor(Math.pow(rs(i+200),1.6)*SPS.length)];if(!LGP.SP[sp])sp='tilapia';cnt[sp]=(cnt[sp]||0)+1;F.push({sp:sp})}
   Object.keys(cnt).forEach(function(sp){var im=new THREE.InstancedMesh(lgpFishGeo(sp),VMAT||(VMAT=new THREE.MeshLambertMaterial({vertexColors:true})),cnt[sp]);im.frustumCulled=false;im.userData.n=0;g.add(im);IM[sp]=im});
-  F.forEach(function(f,i){var C=LGP.SP[f.sp];f.im=IM[f.sp];f.k=f.im.userData.n++;f.sc=C[4]*2.1*(.8+.4*rs(i+7));f.ph=rs(i)*6.28;f.v=.05+rs(i+3)*.06;f.dir=rs(i+17)>.5?1:-1;
-    f.rx=LGC.A*(.15+.55*rs(i+5));f.rz=LGC.B*(.15+.5*rs(i+9));f.cx=LGC.cx+(rs(i+11)-.5)*LGC.A*.5;f.cz=LGC.cy+(rs(i+13)-.5)*LGC.B*.5;f.y=-.5+rs(i+15)*.18});
+  F.forEach(function(f,i){var C=LGP.SP[f.sp];f.im=IM[f.sp];f.k=f.im.userData.n++;f.sc=C[4]*1.7*(.8+.4*rs(i+7));f.ph=rs(i)*6.28;f.v=.05+rs(i+3)*.06;f.dir=rs(i+17)>.5?1:-1;
+    f.rx=LGC.A*(.15+.55*rs(i+5));f.rz=LGC.B*(.15+.5*rs(i+9));f.cx=LGC.cx+(rs(i+11)-.5)*LGC.A*.5;f.cz=LGC.cy+(rs(i+13)-.5)*LGC.B*.5;f.y=-.4+rs(i+15)*.08});
   var jf=new THREE.Mesh(lgpFishGeo('lambari'),VMAT);jf.visible=false;g.add(jf);var jt={t0:-99,x:0,z:0};
   var spl=new THREE.InstancedMesh(box,mat(0xeefaff),8);spl.frustumCulled=false;g.add(spl);
   var last={};
@@ -199,7 +199,7 @@ function lgLife(g){
     F.forEach(function(f,i){var a=f.ph+t*f.v*f.dir,x=f.cx+Math.cos(a)*f.rx,z=f.cz+Math.sin(a*1.3)*f.rz;
       if(!lgWater(Math.floor(x),Math.floor(z))){var L=last[i];if(L){x=L[0];z=L[1]}}else last[i]=[x,z];
       var dx=-Math.sin(a)*f.rx*f.dir,dz=Math.cos(a*1.3)*1.3*f.rz*f.dir;
-      DNO.position.set(x,f.y+.01*Math.sin(t*2+i),z);DNO.rotation.set(0,Math.atan2(-dz,dx)+.18*Math.sin(t*8+i*2),0);DNO.scale.setScalar(f.sc);DNO.updateMatrix();f.im.setMatrixAt(f.k,DNO.matrix)});
+      DNO.position.set(x,f.y+.01*Math.sin(t*2+i)-f.sc,z);DNO.rotation.set(0,Math.atan2(-dz,dx)+.18*Math.sin(t*8+i*2),0);DNO.scale.setScalar(f.sc);DNO.updateMatrix();f.im.setMatrixAt(f.k,DNO.matrix)});
     DNO.rotation.set(0,0,0);Object.keys(IM).forEach(function(k){IM[k].instanceMatrix.needsUpdate=true});
     /* um peixe pula de vez em quando */
     if(t-jt.t0>5+rs(Math.floor(t))*4){for(var q=0;q<20;q++){var cx=LGC.cx+(rs(t+q)-.5)*LGC.A*1.4,cz=LGC.cy+(rs(t+q+9)-.5)*LGC.B*1.4;if(lgWater(Math.floor(cx),Math.floor(cz))&&lgDepth(Math.floor(cx),Math.floor(cz))>.4){jt={t0:t,x:cx,z:cz};break}}}
