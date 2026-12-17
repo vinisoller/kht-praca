@@ -14176,6 +14176,7 @@ function lgDepth(x,y){
 }
 function lgDraw(c2,x,y,t,X,Y,h,a){
   var k;
+  if(t===3||t===5){c2.clearRect(X,Y,16,16);return}
   if(t===3){
     var dp=lgDepth(x,y),r=Math.round(111+(42-111)*dp),g=Math.round(208+(120-208)*dp),b=Math.round(220+(176-220)*dp);
     if(dark){r=Math.round(r*.55);g=Math.round(g*.55);b=Math.round(b*.62)}
@@ -14210,7 +14211,9 @@ function lgBuild(){
   var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];
   var tx=new THREE.CanvasTexture(pzGroundCanvas());tx.magFilter=THREE.NearestFilter;
   var gr=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshLambertMaterial({map:tx}));
-  gr.rotation.x=-Math.PI/2;gr.position.set(PW/2,0,PH/2);gr.receiveShadow=true;gr.renderOrder=-10;gr.material.depthWrite=false;g.add(gr);
+  gr.rotation.x=-Math.PI/2;gr.position.set(PW/2,0,PH/2);gr.receiveShadow=true;gr.renderOrder=-10;
+  /* o chão tem um buraco onde é lago e grava profundidade: tudo que fica abaixo do chão (bacia, pedras) só aparece pelo buraco */
+  gr.material.alphaTest=.5;gr.material.depthWrite=true;g.add(gr);
   var bd=mesh(new THREE.BoxGeometry(PW+.4,.3,PH+.4),0x8a5a33,PW/2,-.16,PH/2);bd.renderOrder=-11;bd.material.depthWrite=false;g.add(bd);
   var x,y;
   for(y=0;y<PH;y++)for(x=0;x<PW;x++){var t=pzTile(x,y);if(t===3)PZ.solid[y*PW+x]=1}
@@ -14248,8 +14251,8 @@ function lgBasin(g){
     quad([x,LGBT,y],[x+1,LGBT,y],[x+1,LGBT,y+1],[x,LGBT,y+1],c,c);
     if(!lgWet(x,y-1))quad([x,0,y],[x+1,0,y],[x+1,LGBT,y],[x,LGBT,y],0x6b5a44,0x2e3a44);
     if(!lgWet(x-1,y))quad([x,0,y+1],[x,0,y],[x,LGBT,y],[x,LGBT,y+1],0x5f5040,0x2a343d);
-    if(!lgWet(x,y+1))quad([x+1,.2,y+.98],[x,.2,y+.98],[x,LGWS-.02,y+.98],[x+1,LGWS-.02,y+.98],0x5d666e,0x3a434b);
-    if(!lgWet(x+1,y))quad([x+.98,.2,y],[x+.98,.2,y+1],[x+.98,LGWS-.02,y+1],[x+.98,LGWS-.02,y],0x5d666e,0x3a434b);
+    if(!lgWet(x,y+1))quad([x+1,.04,y+.98],[x,.04,y+.98],[x,LGWS-.02,y+.98],[x+1,LGWS-.02,y+.98],0x5d666e,0x3a434b);
+    if(!lgWet(x+1,y))quad([x+.98,.04,y],[x+.98,.04,y+1],[x+.98,LGWS-.02,y+1],[x+.98,LGWS-.02,y],0x5d666e,0x3a434b);
 }
   var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setIndex(I);bg.computeVertexNormals();
   var bm=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));bm.renderOrder=-8;g.add(bm);
@@ -14273,8 +14276,8 @@ function lgBasin(g){
     if(!N&&!Wt&&wetNP(x-1,y-1))R.push([x+.18,y+.18,.38,.38]);if(!N&&!E&&wetNP(x+1,y-1))R.push([x+.82,y+.18,.38,.38]);
     if(!S2&&!Wt&&wetNP(x-1,y+1))R.push([x+.18,y+.82,.38,.38]);if(!S2&&!E&&wetNP(x+1,y+1))R.push([x+.82,y+.82,.38,.38])}
   var stn=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),mos=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:0xffffff}),R.length),cc=new THREE.Color();
-  R.forEach(function(q,i){var h=thash(Math.floor(q[0]*13+3),Math.floor(q[1]*17+5)),H=.26+((h>>2)%5)*.045;
-    DNO.position.set(q[0],H/2,q[1]);DNO.scale.set(q[2],H,q[3]);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
+  R.forEach(function(q,i){var h=thash(Math.floor(q[0]*13+3),Math.floor(q[1]*17+5)),H=.05+((h>>2)%4)*.025,B0=LGWS-.25;
+    DNO.position.set(q[0],(H+B0)/2,q[1]);DNO.scale.set(q[2],H-B0,q[3]);DNO.updateMatrix();stn.setMatrixAt(i,DNO.matrix);
     cc.setHex([0x7f878e,0x8c949a,0x737b82,0x979ea4,0x868e95][h%5]);stn.setColorAt(i,cc);
     var mz=(h>>5)%3!==0;DNO.position.y=H+.02;DNO.scale.set(mz?q[2]*.9:.001,.05,mz?q[3]*.9:.001);DNO.updateMatrix();mos.setMatrixAt(i,DNO.matrix);cc.setHex((h>>7)%2?0x5f9a3a:0x77b04a);mos.setColorAt(i,cc)});
   g.add(stn);g.add(mos);
