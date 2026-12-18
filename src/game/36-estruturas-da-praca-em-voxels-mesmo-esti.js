@@ -136,6 +136,17 @@ function pzPutK(id,x,y,r,k){
   for(var i=0;i<W;i++)for(var j=0;j<H;j++)PZ.solid[(y+j)*PW+x+i]=1;
   return d;
 }
+/* matinhos e moitas na grama (só onde é grama livre, longe dos caminhos) */
+function pzGrass(g){
+  dnInit();var x,y,T=[[],[],[]],B=[[],[],[]],TC=[0x5aa83a,0x6cbd45,0x4a9632],BC=[0x4f9a35,0x5fae3f,0x3f8a2e];
+  for(y=1;y<PH-1;y++)for(x=1;x<PW-1;x++){if(pzTile(x,y)!==0||PZ.solid[y*PW+x])continue;var h=thash(x*17+5,y*31+9)>>>0;
+    if(h%100<22)for(var q=0;q<5;q++){var hh=h>>>(q*3);T[(hh>>>1)%3].push([x+.2+((hh>>>2)&7)/10,y+.2+((hh>>>5)&7)/10,.14+((hh>>>8)&3)*.05])}
+    else if(h%100<27){var s=.28+((h>>>6)&3)*.05;[[0,0,1],[-.2,.1,.8],[.2,-.08,.82],[0,0,.7]].forEach(function(o,k){B[k%3].push([x+.5+o[0],y+.5+o[1],s*o[2],k===3])})}}
+  T.forEach(function(L,c){if(!L.length)return;var m=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:TC[c]}),L.length);
+    L.forEach(function(t,k){DNO.position.set(t[0],t[2]/2,t[1]);DNO.scale.set(.05,t[2],.05);DNO.rotation.set(((k*7)%5-2)*.12,0,((k*3)%5-2)*.12);DNO.updateMatrix();m.setMatrixAt(k,DNO.matrix)});DNO.rotation.set(0,0,0);g.add(m)});
+  B.forEach(function(L,c){if(!L.length)return;var m=new THREE.InstancedMesh(DNG.box,new THREE.MeshLambertMaterial({color:BC[c]}),L.length);
+    L.forEach(function(b,k){DNO.position.set(b[0],b[3]?b[2]*1.05:b[2]*.45,b[1]);DNO.scale.set(b[2],b[2]*.8,b[2]);DNO.updateMatrix();m.setMatrixAt(k,DNO.matrix)});g.add(m)});
+}
 function pzBuild(){
   if(PZ.g)return;
   var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];
@@ -148,15 +159,18 @@ function pzBuild(){
   pzStructK('igreja',23,2,0,1.8);
   pzStructK('coreto',45,22,3,1.6);
   /* feira: barracas maiores dos dois lados da rua da feira */
-  [[3,7,1,0],[3,12,1,1],[3,17,1,2],[3,29,1,3],[12,7,3,1],[12,12,3,2],[12,29,3,0],[12,37,3,3],[3,37,1,1]].forEach(function(b){pzStructK('barraca',b[0],b[1],b[2],1.45,b[3])});
+  [[3,7,3,0],[3,12,3,1],[3,17,3,2],[3,29,3,3],[12,7,1,1],[12,12,1,2],[12,29,1,0],[12,37,1,3],[3,37,3,1]].forEach(function(b){pzStructK('barraca',b[0],b[1],b[2],1.45,b[3])});
   /* construções que dão vida: moinho girando, padaria com forno e fumaça, queijaria */
   pzPutK('moinho',4,1,0,1.6);pzPutK('padaria',40,3,0,1.4);pzPutK('queijaria',47,31,0,1.3);pzPutK('padaria',16,38,0,1.2);
   /* chafariz grande no meio da praça */
   var fo=pzPutK('fonte',C.x-2,C.y-2,0,3);
   /* bancos em volta da praça, virados para o chafariz, e ao longo das avenidas */
-  for(var a=0;a<16;a++){var an=a/16*Math.PI*2+.2,bx=Math.round(C.x-.5+Math.cos(an)*7.2),by=Math.round(C.y-.5+Math.sin(an)*7.2),r=Math.abs(Math.cos(an))>Math.abs(Math.sin(an))?(Math.cos(an)>0?1:3):(Math.sin(an)>0?2:0);
-    if(pzTile(bx,by)===1&&!PZ.solid[by*PW+bx]&&!(bx>=27&&bx<=30)&&!(by>=C.y-2&&by<=C.y+1))PZ.benches.push(pzPut('banco',bx,by,r))}
-  [[26,18,1],[31,18,3],[26,31,1],[31,31,3],[19,22,2],[39,22,2],[19,27,0],[39,27,0],[45,29,0],[51,29,0]].forEach(function(b){if(!PZ.solid[b[1]*PW+b[0]])PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
+  /* bancos organizados: duplas nos quatro lados da praça, virados para o chafariz (sem bloquear as avenidas) */
+  var a,an,BN=[];
+  [-5,-4,3,4].forEach(function(d){BN.push([C.x+d,C.y-7,0],[C.x+d,C.y+6,2],[C.x-7,C.y+d-(d>0?1:0),3],[C.x+6,C.y+d-(d>0?1:0),1])});
+  [[-5,-5,0],[4,-5,0],[-5,4,2],[4,4,2]].forEach(function(q){BN.push([C.x+q[0],C.y+q[1],q[2]])});
+  BN.forEach(function(b){if(!PZ.solid[b[1]*PW+b[0]]&&pzTile(b[0],b[1])===1)PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
+  [[26,18,1],[31,18,3],[26,31,1],[31,31,3],[45,29,0],[51,29,0]].forEach(function(b){if(!PZ.solid[b[1]*PW+b[0]])PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
   /* lampiões nas avenidas e em volta da praça */
   for(y=17;y<PH-2;y+=4){pzPutF('lampiao',26,y,0);pzPutF('lampiao',31,y,0)}
   for(x=5;x<54;x+=5){pzPutF('lampiao',x,C.y-3,0);pzPutF('lampiao',x,C.y+2,0)}
@@ -173,6 +187,7 @@ function pzBuild(){
   for(x=1;x<PW-1;x++)if(x<26||x>31)pzPut('cerca',x,PH-1,0);
   for(y=1;y<PH-1;y++)pzPut('cerca',PW-1,y,1);
   [[0,-.25,0],[1,0,-.25]].forEach(function(c){pzPut('cerca',PW-1,PH-1,c[0],false);var m=PZ.g.children[PZ.g.children.length-1];m.scale.x*=.5;m.position.x+=c[1];m.position.z+=c[2]});
+  pzGrass(g);
   /* NPCs começam em lugares livres da praça */
   try{Object.keys(MQNPC).forEach(function(id,i){var N=MQNPC[id];for(var q=0;q<60;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){N.x=px+.5;N.y=py+.5;break}}})}catch(e){}
 }
