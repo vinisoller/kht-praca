@@ -81,16 +81,16 @@ var PZS={
     V.box(0,36,0,64,38,64,DR);
     V.box(28,66,28,36,72,36,WH);V.box(30,72,30,34,74,34,RF);V.box(31,74,31,33,78,33,GD);
   }},
-  barraca:{w:3,h:2,ny:42,pal:[0x7a4f2c,0xc99a62,0xf6f1e7,0xd8d0c0,0xd94b3d,0xe8a23a,0x7cb342,0xf4d03f,0x4a90d9,0x4a2f19],draw:function(V,vr){
+  barraca:{w:3,h:2,ny:42,pal:[0x7a4f2c,0xc99a62,0xf6f1e7,0xd8d0c0,0xd94b3d,0xe8a23a,0x7cb342,0xf4d03f,0x4a90d9,0x4a2f19,0xb88a55,0xd6ab74],draw:function(V,vr){
     var WD=1,WL=2,WH=3,AW=[5,9,7,6][vr%4],A2=3,x,z,y,k,h;
     var GO=[[5,8,7],[8,6,5],[7,5,6],[6,8,5]][vr%4];
     V.box(2,0,2,6,33,6,WD);V.box(42,0,2,46,33,6,WD);V.box(2,0,26,6,27,30,WD);V.box(42,0,26,46,27,30,WD);
     V.box(4,0,2,44,26,4,WL);                      /* fundo */
-    for(x=8;x<44;x+=6){V.box(x,0,2,x+1,26,3,10);V.box(x,0,3,x+1,26,4,10)}   /* frestas entre as tábuas */
-    V.box(4,12,2,44,13,3,10);V.box(4,24,2,44,26,3,WD);   /* travessa e acabamento */
-    for(x=6;x<42;x+=12){V.box(x+2,5,2,x+3,6,3,WD);V.box(x+4,18,2,x+5,19,3,WD)}   /* pregos/nós */
+    /* tábuas horizontais em três tons de madeira, dos dois lados do fundo */
+    for(y=0;y<26;y+=3){k=[WL,11,12,WL,12,11][(y/3)%6];V.box(4,y,2,44,Math.min(26,y+3),4,k);V.box(4,y,2,44,y+1>26?26:y+1,4,k)}
+    for(y=2;y<26;y+=3)V.box(4,y,2,44,y+1,4,11);
     V.box(6,0,20,42,11,28,WD);V.box(4,11,18,44,13,30,WL);   /* balcão */
-    for(x=10;x<42;x+=6)V.box(x,0,27,x+1,11,28,10);V.box(6,5,27,42,6,28,10);
+    for(y=0;y<11;y+=3){k=[12,WD,12,WD][(y/3)%4];V.box(6,y,27,42,Math.min(11,y+3),28,k)}
     V.box(8,13,3,40,15,8,WD);                      /* prateleira */
     for(k=0;k<4;k++)V.box(10+k*8,15,4,15+k*8,19,7,GO[k%3]);
     for(k=0;k<3;k++){x=8+k*12;V.box(x,13,20,x+10,17,26,WL);V.box(x+1,17,21,x+9,19,25,GO[k])}   /* caixas com frutas */
@@ -173,7 +173,10 @@ function pzBuild(){
   var a,an,BN=[];
   [-5,-4,-3,2,3,4].forEach(function(d){BN.push([C.x+d,C.y-9,0],[C.x+d,C.y+8,2])});
   [-6,-5,-4,3,4,5].forEach(function(d){BN.push([C.x-9,C.y+d,3],[C.x+8,C.y+d,1])});
-  BN.forEach(function(b){var t=pzTile(b[0],b[1]);if(!PZ.solid[b[1]*PW+b[0]]&&(t===1||t===0))PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
+  /* cada fileira entra junta (reta) até todos os bancos dela ficarem em cima dos ladrilhos */
+  [0,1,2,3].forEach(function(side){var R=BN.filter(function(b){return b[2]===side}),dx=side===3?1:side===1?-1:0,dy=side===0?1:side===2?-1:0;
+    for(var q=0;q<8&&R.some(function(b){return pzTile(b[0],b[1])!==1});q++)R.forEach(function(b){b[0]+=dx;b[1]+=dy});
+    R.forEach(function(b){if(pzTile(b[0],b[1])===1&&!PZ.solid[b[1]*PW+b[0]])PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))})});
   /* lampiões nas avenidas e em volta da praça */
   for(y=17;y<PH-2;y+=4){pzPutF('lampiao',26,y,0);pzPutF('lampiao',31,y,0)}
   for(x=5;x<54;x+=5){pzPutF('lampiao',x,C.y-3,0);pzPutF('lampiao',x,C.y+2,0)}
