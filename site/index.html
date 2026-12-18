@@ -13632,7 +13632,11 @@ var PZS={
     var GO=[[5,8,7],[8,6,5],[7,5,6],[6,8,5]][vr%4];
     V.box(2,0,2,6,33,6,WD);V.box(42,0,2,46,33,6,WD);V.box(2,0,26,6,27,30,WD);V.box(42,0,26,46,27,30,WD);
     V.box(4,0,2,44,26,4,WL);                      /* fundo */
+    for(x=8;x<44;x+=6){V.box(x,0,2,x+1,26,3,10);V.box(x,0,3,x+1,26,4,10)}   /* frestas entre as tábuas */
+    V.box(4,12,2,44,13,3,10);V.box(4,24,2,44,26,3,WD);   /* travessa e acabamento */
+    for(x=6;x<42;x+=12){V.box(x+2,5,2,x+3,6,3,WD);V.box(x+4,18,2,x+5,19,3,WD)}   /* pregos/nós */
     V.box(6,0,20,42,11,28,WD);V.box(4,11,18,44,13,30,WL);   /* balcão */
+    for(x=10;x<42;x+=6)V.box(x,0,27,x+1,11,28,10);V.box(6,5,27,42,6,28,10);
     V.box(8,13,3,40,15,8,WD);                      /* prateleira */
     for(k=0;k<4;k++)V.box(10+k*8,15,4,15+k*8,19,7,GO[k%3]);
     for(k=0;k<3;k++){x=8+k*12;V.box(x,13,20,x+10,17,26,WL);V.box(x+1,17,21,x+9,19,25,GO[k])}   /* caixas com frutas */
@@ -13711,12 +13715,11 @@ function pzBuild(){
   /* chafariz grande no meio da praça */
   var fo=pzPutK('fonte',C.x-2,C.y-2,0,3);
   /* bancos em volta da praça, virados para o chafariz, e ao longo das avenidas */
-  /* bancos organizados: duplas nos quatro lados da praça, virados para o chafariz (sem bloquear as avenidas) */
+  /* bancos só nas extremidades da praça: fileiras retas na borda de cada lado, viradas para o chafariz */
   var a,an,BN=[];
-  [-5,-4,3,4].forEach(function(d){BN.push([C.x+d,C.y-7,0],[C.x+d,C.y+6,2],[C.x-7,C.y+d-(d>0?1:0),3],[C.x+6,C.y+d-(d>0?1:0),1])});
-  [[-5,-5,0],[4,-5,0],[-5,4,2],[4,4,2]].forEach(function(q){BN.push([C.x+q[0],C.y+q[1],q[2]])});
-  BN.forEach(function(b){if(!PZ.solid[b[1]*PW+b[0]]&&pzTile(b[0],b[1])===1)PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
-  [[26,18,1],[31,18,3],[26,31,1],[31,31,3],[45,29,0],[51,29,0]].forEach(function(b){if(!PZ.solid[b[1]*PW+b[0]])PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
+  [-5,-4,-3,2,3,4].forEach(function(d){BN.push([C.x+d,C.y-9,0],[C.x+d,C.y+8,2])});
+  [-6,-5,-4,3,4,5].forEach(function(d){BN.push([C.x-9,C.y+d,3],[C.x+8,C.y+d,1])});
+  BN.forEach(function(b){var t=pzTile(b[0],b[1]);if(!PZ.solid[b[1]*PW+b[0]]&&(t===1||t===0))PZ.benches.push(pzPut('banco',b[0],b[1],b[2]))});
   /* lampiões nas avenidas e em volta da praça */
   for(y=17;y<PH-2;y+=4){pzPutF('lampiao',26,y,0);pzPutF('lampiao',31,y,0)}
   for(x=5;x<54;x+=5){pzPutF('lampiao',x,C.y-3,0);pzPutF('lampiao',x,C.y+2,0)}
