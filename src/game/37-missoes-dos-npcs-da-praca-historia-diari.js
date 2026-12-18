@@ -118,20 +118,43 @@ function mqRw(r){
 }
 function pzNpcBench(i,id){var f=false;Object.keys(PZ.npc||{}).forEach(function(k){var o=PZ.npc[k];if(k!==id&&o.ai&&o.ai.bi===i&&(o.ai.m==='walk'||o.ai.m==='sit'))f=true});return f}
 /* NPCs da praça são do servidor: o primeiro jogador da sala (anfitrião) move os NPCs e os outros só acompanham */
-function pzNpcFollow(){return PZ.area==='praca'&&MPT.mode==='ws'&&MPT.state==='ok'&&!MPT.host}
+function pzNpcFollow(){return PZ.area==='praca'&&PZ.nReady&&MPT.mode==='ws'&&MPT.state==='ok'&&MPT.room==='praca'&&!MPT.host}
+/* anda pelo caminho até a posição do servidor (2,2 casas/s) e depois volta a acompanhar */
+function pzNpcRoute(x,y,tx,ty){   /* caminho até o ponto; se o ponto for um banco, até a casa livre do lado */
+  var p=null,D=[[0,0],[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]];
+  for(var i=0;i<D.length&&!p;i++){try{p=pzPath(x,y,tx+D[i][0],ty+D[i][1])}catch(e){}}
+  return p&&p.length?p:null;
+}
+function pzNpcCatch(a,id,dt){
+  var wp=a.cp[0];
+  if(wp){var dx=wp.x-a.tx,dy=wp.y-a.ty,d=Math.hypot(dx,dy),sp=Math.min(4,2.2+a.cp.length*.08)*dt;
+    if(d>sp){a.tx+=dx/d*sp;a.ty+=dy/d*sp;return}
+    a.tx=wp.x;a.ty=wp.y;a.cp.shift();if(a.cp.length)return}
+  a.cp=null;var v=MPT.npcS&&MPT.npcS[id];
+  if(v){var p=Math.hypot(a.tx-v[0],a.ty-v[1])>1.5?pzNpcRoute(a.tx,a.ty,v[0],v[1]):null;
+    if(p&&p.length){a.cp=p;return}
+    a.tx=v[0];a.ty=v[1];a.sit=v[2]>=0&&PZ.benches[v[2]]?v[2]:-1}
+}
 function pzNpcSrv(snap){
-  if(PZ.area!=='praca'||!MPT.npcS||MPT.host)return;
+  if(PZ.area!=='praca')return;
+  if(snap)PZ.nReady=1;   /* a sala da praça respondeu: já dá para mostrar os NPCs */
+  if(!MPT.npcS||MPT.host)return;
   Object.keys(MPT.npcS).forEach(function(id){var a=PZ.npc[id],v=MPT.npcS[id];if(!a||!v)return;
+    if(a.cp)return;   /* ainda andando até onde o servidor diz: segue o caminho */
+    if(snap&&!a.hid&&Math.hypot(a.x-v[0],a.y-v[1])>3){   /* já estava aparecendo: anda até lá, nunca teleporta */
+      var p=pzNpcRoute(a.x,a.y,v[0],v[1]);
+      if(p&&p.length){a.sit=-1;a.ai=null;a.tx=a.x;a.ty=a.y;a.cp=p;return}
+    }
     a.tx=v[0];a.ty=v[1];a.sit=v[2]>=0&&PZ.benches[v[2]]?v[2]:-1;a.ai=null;if(snap){a.x=a.tx;a.y=a.ty}});
 }
 /* ao entrar na praça os NPCs só aparecem depois que o servidor diz onde eles estão (assim ninguém "teleporta") */
 function pzNpcShow(a,dt){
-  var ok=(MPT.mode==='ws'&&MPT.state==='ok')||PZ.mode==='none'||MPT.mode==='none'||MPT.state==='full'||(PZ.nWait=(PZ.nWait||0)+dt/Math.max(1,Object.keys(PZ.npc).length))>8;
+  var ok=PZ.nReady||(PZ.nWait=(PZ.nWait||0)+dt/Math.max(1,Object.keys(PZ.npc).length))>6;
   if(ok){a.hid=0;a.x=a.tx;a.y=a.ty;if(a.el)a.el.style.visibility='';return true}
   if(a.R)a.R.root.visible=false;if(a.el)a.el.style.visibility='hidden';return false;
 }
 function pzNpcTake(){   /* virou anfitrião: continua de onde os NPCs estão */
-  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];a.x=a.tx;a.y=a.ty;
+  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];a.cp=null;
     if(a.sit>=0&&PZ.benches[a.sit]){var b=PZ.benches[a.sit],yw=-(b.r||0)*Math.PI/2,ap=[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95];if(pzHit(ap[0],ap[1]))ap=[a.x,a.y];a.ai={m:'sit',t:2+Math.random()*8,bi:a.sit,ap:ap}}
     else a.ai=null});
   PZ.nSent={};
@@ -146,7 +169,7 @@ function pzNpcSync(dt){
 }
 function pzNpcAi(a,id,dt){
   if(PZ.area==='lagoa'){a.tx=a.x;a.ty=a.y;return}
-  if(pzNpcFollow())return;
+  if(pzNpcFollow()){if(a.cp)pzNpcCatch(a,id,dt);return}
   var ai=a.ai||(a.ai={m:'idle',t:1+Math.random()*3,path:null,bi:-1}),md=document.getElementById('modal');
   if(PZ.talk===id&&md&&!md.hidden){a.tx=a.x;a.ty=a.y;return}
   if(ai.m==='idle'){
@@ -188,7 +211,7 @@ function pzNpcInit(){
     PZ.npc[id]=a;
   });
   /* praça: cada vez que entra os NPCs estão em lugares diferentes (se a sala já tem gente, o servidor manda onde eles estão) */
-  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};PZ.nWait=0;Object.keys(PZ.npc).forEach(function(id){PZ.npc[id].hid=1});try{pzNpcSrv(true)}catch(e){}}
+  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};PZ.nWait=0;PZ.nReady=0;Object.keys(PZ.npc).forEach(function(id){PZ.npc[id].hid=1});try{pzNpcSrv(true)}catch(e){}}
   if(PZ.area==='lagoa'){fshLoad(function(){fshMarks()})}else{mqMarks();mqLoad()}
 }
 function pzNpcFree(){

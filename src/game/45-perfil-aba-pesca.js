@@ -46,7 +46,7 @@ function pzEnter(area){
   MPT.room=area==='lagoa'?'lagoa':'praca';
   mpPres(pzIdent());
   mpOpen(function(m){
-    PZ.mode=m;if(!PZ.on)return;
+    PZ.mode=m;if(!PZ.on)return;if(m!=='ws')PZ.nReady=1;
     PZ.sub=function(){PZ.dirty=true;pzCount()};MPT.subs.push(PZ.sub);
     if(m!=='ws')mpPres(pzIdent());PZ.sent={};PZ.tSend=0;pzCount();PZ.dirty=true;
     if(m==='none')pzMsg('Sem conexão com a praça: só você aparece aqui. Abra o jogo logado pelo link do Claude para encontrar amigos.');

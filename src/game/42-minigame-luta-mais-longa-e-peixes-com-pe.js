@@ -86,7 +86,7 @@ function lgCount(){
   var el=document.getElementById('lgpl');
   if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na área');document.body.appendChild(el)}
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length+1;
-  el.textContent='👥 '+n+'/'+(MPT.mx||40);
+  el.textContent='👥 '+n+'/'+(MPT.state==='ok'&&(MPT.room==='praca'||MPT.room==='lagoa')&&MPT.mx||40);
 }
 
 /* ---------- Lago de pesca em blocos (voxel), 3 níveis: 5×4 · 6×5 · 7×6 casas ----------
