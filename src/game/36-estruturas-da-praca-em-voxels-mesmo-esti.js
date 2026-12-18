@@ -134,7 +134,8 @@ function pzStructK(kind,x,y,r,k,vr){
 }
 /* construção da fazenda em tamanho maior (moinho, padaria, queijaria...), com as animações dela */
 function pzPutK(id,x,y,r,k){
-  var d={id:id,x:x,y:y,r:r||0},o=fp(d),W=Math.ceil(o.w*k),H=Math.ceil(o.h*k),g=offWrap(id,decoMesh(id,d));
+  var d={id:id,x:x,y:y,r:r||0},o=fp(d),W=Math.ceil(o.w*k),H=Math.ceil(o.h*k),m0=MILLBL.length,g=offWrap(id,decoMesh(id,d));
+  MILLBL.splice(m0).forEach(function(b,i){var z0=b.rotation.z;(PZ.an=PZ.an||[]).push(function(ts){b.rotation.z=z0+ts/1000*.6})});
   try{g.traverse(function(n){var u=n.userData;if(u&&u.an)(PZ.an=PZ.an||[]).push(u.an)})}catch(e){}
   g.rotation.y=-(d.r||0)*Math.PI/2;g.scale.setScalar(SCL(id)*k);g.position.set(x+W/2,0,y+H/2);PZ.g.add(g);
   for(var i=0;i<W;i++)for(var j=0;j<H;j++)PZ.solid[(y+j)*PW+x+i]=1;

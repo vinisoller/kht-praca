@@ -124,6 +124,12 @@ function pzNpcSrv(snap){
   Object.keys(MPT.npcS).forEach(function(id){var a=PZ.npc[id],v=MPT.npcS[id];if(!a||!v)return;
     a.tx=v[0];a.ty=v[1];a.sit=v[2]>=0&&PZ.benches[v[2]]?v[2]:-1;a.ai=null;if(snap){a.x=a.tx;a.y=a.ty}});
 }
+/* ao entrar na praça os NPCs só aparecem depois que o servidor diz onde eles estão (assim ninguém "teleporta") */
+function pzNpcShow(a,dt){
+  var ok=(MPT.mode==='ws'&&MPT.state==='ok')||PZ.mode==='none'||MPT.mode==='none'||MPT.state==='full'||(PZ.nWait=(PZ.nWait||0)+dt/Math.max(1,Object.keys(PZ.npc).length))>8;
+  if(ok){a.hid=0;a.x=a.tx;a.y=a.ty;if(a.el)a.el.style.visibility='';return true}
+  if(a.R)a.R.root.visible=false;if(a.el)a.el.style.visibility='hidden';return false;
+}
 function pzNpcTake(){   /* virou anfitrião: continua de onde os NPCs estão */
   Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];a.x=a.tx;a.y=a.ty;
     if(a.sit>=0&&PZ.benches[a.sit]){var b=PZ.benches[a.sit],yw=-(b.r||0)*Math.PI/2,ap=[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95];if(pzHit(ap[0],ap[1]))ap=[a.x,a.y];a.ai={m:'sit',t:2+Math.random()*8,bi:a.sit,ap:ap}}
@@ -182,7 +188,7 @@ function pzNpcInit(){
     PZ.npc[id]=a;
   });
   /* praça: cada vez que entra os NPCs estão em lugares diferentes (se a sala já tem gente, o servidor manda onde eles estão) */
-  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};try{pzNpcSrv(true)}catch(e){}}
+  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};PZ.nWait=0;Object.keys(PZ.npc).forEach(function(id){PZ.npc[id].hid=1});try{pzNpcSrv(true)}catch(e){}}
   if(PZ.area==='lagoa'){fshLoad(function(){fshMarks()})}else{mqMarks();mqLoad()}
 }
 function pzNpcFree(){
