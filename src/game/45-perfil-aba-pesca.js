@@ -21,7 +21,7 @@ var PZA_INIT=(PZ.A={});
 function pzArea(area){
   PZ.area=area;var A=PZ.A[area];
   if(!A){
-    PW=area==='lagoa'?LW:34;PH=area==='lagoa'?LH:26;PZ.g=null;PZ.solid=null;PZ.benches=[];PZ.lamps=[];PZ.an=[];
+    PW=area==='lagoa'?LW:58;PH=area==='lagoa'?LH:44;PZ.g=null;PZ.solid=null;PZ.benches=[];PZ.lamps=[];PZ.an=[];
     if(area==='lagoa')lgBuild();else pzBuild();
     PZ.A[area]={g:PZ.g,solid:PZ.solid,benches:PZ.benches,W:PW,H:PH,lamps:PZ.lamps,an:PZ.an};
   }else{PZ.g=A.g;PZ.solid=A.solid;PZ.benches=A.benches;PW=A.W;PH=A.H;PZ.lamps=A.lamps;PZ.an=A.an}
@@ -38,7 +38,7 @@ function pzEnter(area){
   PZ.old={W:W,H:H,cx:camF.x,cz:camF.z,Z:Z,Zt:Zt,ta:tgtAng,ph:panHold,sp:sun.position.clone(),st:sun.target.position.clone(),sc:[sc.left,sc.right,sc.top,sc.bottom]};
   pzArea(area);W=PW;H=PH;PZ.g.visible=true;
   sun.position.set(PW/2+6,14,PH/2+3);sun.target.position.set(PW/2,0,PH/2);sc.left=-21;sc.right=21;sc.top=21;sc.bottom=-21;sc.updateProjectionMatrix();
-  if(area==='lagoa'){S.px=22.5+Math.random();S.py=PH-4.4;LGX.arm=false}else{S.px=PW/2+(Math.random()-.5)*2;S.py=PH-2.4}PGY=0;VX.lx=null;PZ.path=null;PZ.wsit=null;PZ.sent={};
+  if(area==='lagoa'){S.px=22.5+Math.random();S.py=PH-4.4;LGX.arm=false}else{S.px=29+(Math.random()-.5)*2;S.py=PH-4.4}PGY=0;VX.lx=null;PZ.path=null;PZ.wsit=null;PZ.sent={};
   camF.x=S.px;camF.z=S.py;panHold=false;RECENTER=true;Zt=.55;
   PZ.on=true;document.body.classList.add('inplaza');document.body.classList.toggle('inlagoa',area==='lagoa');FSH.st='idle';FSH.pend=null;
   PZ.me={el:pzNewEl(true),bub:null,bubUntil:0,h2:0};PZ.me.el.firstChild.textContent=pzClean(S.fn||'Você',14)||'Você';

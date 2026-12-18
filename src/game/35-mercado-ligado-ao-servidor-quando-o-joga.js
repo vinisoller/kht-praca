@@ -530,17 +530,20 @@ function mpClose(){
 }
 
 /* ---- cenário ---- */
-var PW=34,PH=26,PZE=['👋','😀','❤️','👍','😂','🎉','😮','🌻'],PZB=[[15,8,0],[18,8,0],[15,17,2],[18,17,2],[12,11,3],[12,14,3],[21,11,1],[21,14,1],[1,12,3],[1,13,3],[3,10,0],[4,10,0],[3,15,2],[4,15,2],[6,12,1],[6,13,1]],pzMT;
+var PZC={x:29,y:25},PW=34,PH=26,PZE=['👋','😀','❤️','👍','😂','🎉','😮','🌻'],PZB=[[15,8,0],[18,8,0],[15,17,2],[18,17,2],[12,11,3],[12,14,3],[21,11,1],[21,14,1],[1,12,3],[1,13,3],[3,10,0],[4,10,0],[3,15,2],[4,15,2],[6,12,1],[6,13,1]],pzMT;
 Object.assign(PZ,{g:null,solid:null,benches:[],av:{},hid:[],path:null,wsit:null,sent:{},tSend:0,fr:0,dirty:false,mode:'none',moving:false,me:null,old:null,sub:null,lastTx:0});
 function pzMsg(t){var m=document.getElementById('msg');m.innerHTML=toastHtml(t);m.className='show';clearTimeout(pzMT);pzMT=setTimeout(function(){m.className=''},4200)}
 function pzTile(x,y){
   if(PZ.area==='lagoa')return lgTile(x,y);
-  var cx=x+.5,cy=y+.5;
-  if(Math.hypot(cx-PW/2,cy-PH/2)<=5.3)return 1;                         /* praça central */
-  if(Math.hypot(cx-4,cy-13)<=3.3||Math.hypot(cx-31,cy-13)<=3.3)return 1; /* chafariz e coreto */
-  if(y>=7&&y<=8&&x>=13&&x<=20)return 1;                                  /* adro da igreja */
-  if(x===16||x===17||y===12||y===13)return 2;                            /* ruas principais */
-  if((x===4||x===5||x===28||x===29)&&((y>=3&&y<=9)||(y>=16&&y<=22)))return 2; /* ruas da feira */
+  /* praça nova (58x44): praça redonda no meio, adro da igreja ao norte, feira a oeste, coreto a leste, avenidas largas */
+  var cx=x+.5,cy=y+.5,C=PZC;
+  if(Math.hypot(cx-C.x,cy-C.y)<=9.2)return 1;                                   /* praça central */
+  if(x>=21&&x<=36&&y>=13&&y<=15)return 1;                                       /* adro da igreja */
+  if(Math.hypot(cx-48.5,cy-C.y)<=5.6)return 1;                                  /* largo do coreto */
+  if(x>=27&&x<=30&&y>=15)return 2;                                              /* avenida norte-sul */
+  if(y>=C.y-2&&y<=C.y+1&&x>=3&&x<=54)return 2;                                  /* avenida leste-oeste */
+  if(x>=9&&x<=11&&y>=6&&y<=40)return 2;                                         /* rua da feira */
+  if(y>=34&&y<=35&&x>=9&&x<=48)return 2;                                        /* rua do sul */
   return 0;
 }
 function pzGroundCanvas(){
