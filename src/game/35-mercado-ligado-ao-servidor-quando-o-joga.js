@@ -459,7 +459,9 @@ function mpWsOpen(done){
     ws.onmessage=function(e){
       var m;try{m=JSON.parse(e.data)}catch(x){return}
       if(!m||typeof m!=='object')return;
-      if(m.t==='s'){MPT.id=m.id;MPT.mx=+m.mx||MPT.mx||0;MPT.wp={};if(m.peers&&typeof m.peers==='object')for(var k in m.peers)MPT.wp[k]=m.peers[k];MPT.state='ok';tries=0;MPT.mode='ws';mpRebuild();finish('ws')}
+      if(m.t==='s'){MPT.id=m.id;MPT.mx=+m.mx||MPT.mx||0;MPT.wp={};if(m.peers&&typeof m.peers==='object')for(var k in m.peers)MPT.wp[k]=m.peers[k];MPT.state='ok';tries=0;MPT.mode='ws';MPT.host=!!m.h;MPT.npcS={};if(m.npc&&typeof m.npc==='object')for(var q in m.npc)MPT.npcS[q]=m.npc[q];try{pzNpcSrv(true)}catch(x){}mpRebuild();finish('ws')}
+      else if(m.t==='n'&&m.n&&typeof m.n==='object'){MPT.npcS=MPT.npcS||{};for(var q2 in m.n)MPT.npcS[q2]=m.n[q2];try{pzNpcSrv(false)}catch(x){}}
+      else if(m.t==='h'){MPT.host=true;try{pzNpcTake()}catch(x){}}
       else if(m.t==='u'&&m.u&&typeof m.u==='object'){for(var id in m.u){var c=MPT.wp[id]||(MPT.wp[id]={}),u=m.u[id];if(u&&typeof u==='object')for(var f in u)c[f]=u[f]}mpRebuild()}
       else if(m.t==='l'){delete MPT.wp[m.id];mpRebuild()}
       else if(m.t==='full'){MPT.state='full';mpFire()}
@@ -467,7 +469,7 @@ function mpWsOpen(done){
     };
     ws.onclose=function(){
       if(MPT.ws!==ws||MPT.closing)return;
-      MPT.wp={};if(MPT.state!=='full')MPT.state='conn';mpRebuild();retry();
+      MPT.wp={};MPT.host=false;if(MPT.state!=='full')MPT.state='conn';mpRebuild();retry();
     };
     ws.onerror=function(){};
   }

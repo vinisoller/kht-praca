@@ -1259,7 +1259,8 @@ body.inplaza #pzout{display:block}
   .fzar{width:28px}
 }
 #lgpl{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;height:36px;padding:0 14px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 16px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px;pointer-events:none}
-body.inlagoa #lgpl{display:flex}
+body.inlagoa #lgpl,body.inplaza #lgpl{display:flex}
+body.inplaza #pztop{display:none!important}
 body.inlagoa #pztop{display:none!important}
 /* minigame: tamanho único, o texto não mexe na barra */
 #fsh{width:210px}

@@ -101,7 +101,7 @@ function trust(ws, o) {
 
 function room(name) {
   let r = rooms.get(name);
-  if (!r) { r = { clients: new Set(), dirty: new Map() }; rooms.set(name, r); }
+  if (!r) { r = { clients: new Set(), dirty: new Map(), host: null, npc: {}, ndirty: {} }; rooms.set(name, r); }
   return r;
 }
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -134,11 +134,11 @@ wss.on('connection', (ws, req) => {
         if (name.startsWith('f-') && !(me && me.allowed)) { send(ws, { t: 'denied' }); ws.close(4003, 'sem permissao'); return; }
         const r = room(name);
         if (r.clients.size >= (name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM)) { send(ws, { t: 'full' }); ws.close(1013, 'praca cheia'); return; }
-        ws.me = me; ws.room = name; r.clients.add(ws);
+        ws.me = me; ws.room = name; r.clients.add(ws); if (!r.host) r.host = ws;
         Object.assign(ws.pres, trust(ws, sanitize(m.p)));
         const snap = {};
         r.clients.forEach(c => { if (c !== ws) snap[c.id] = c.pres; });
-        send(ws, { t: 's', id: ws.id, peers: snap, mx: name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM });
+        send(ws, { t: 's', id: ws.id, peers: snap, mx: name === 'praca' || name === 'lagoa' ? MAX_ROOM : MAX_FARM, h: r.host === ws ? 1 : 0, npc: r.npc });
         r.dirty.set(ws.id, Object.assign({}, ws.pres));
       });
       return;
@@ -150,6 +150,21 @@ wss.on('connection', (ws, req) => {
       const r = rooms.get(ws.room), d = r.dirty.get(ws.id) || {};
       Object.assign(d, patch); r.dirty.set(ws.id, d);
     }
+    /* NPCs da sala: só o "anfitrião" (primeiro jogador da sala) move os NPCs; o servidor guarda e repassa para todos */
+    if (m.t === 'n' && ws.room) {
+      const r = rooms.get(ws.room);
+      if (!r || r.host !== ws || !m.n || typeof m.n !== 'object') return;
+      let k = 0;
+      for (const id in m.n) {
+        if (++k > 24) break;
+        const v = m.n[id];
+        if (!/^[a-z0-9_]{1,16}$/.test(id) || !Array.isArray(v)) continue;
+        const x = num(v[0], 0, 100), y = num(v[1], 0, 100), st = num(v[2], -1, 199);
+        if (x === null || y === null || st === null) continue;
+        if (!(id in r.npc) && Object.keys(r.npc).length >= 24) continue;
+        r.npc[id] = r.ndirty[id] = [Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(st)];
+      }
+    }
   });
 
   ws.on('close', () => {
@@ -157,6 +172,8 @@ wss.on('connection', (ws, req) => {
     const r = rooms.get(ws.room); if (!r) return;
     r.clients.delete(ws); r.dirty.delete(ws.id);
     r.clients.forEach(c => send(c, { t: 'l', id: ws.id }));
+    /* o anfitrião saiu: o próximo da sala passa a mover os NPCs de onde eles estão */
+    if (r.host === ws) { r.host = r.clients.values().next().value || null; if (r.host) send(r.host, { t: 'h' }); }
     if (!r.clients.size) rooms.delete(ws.room);
   });
   ws.on('error', () => {});
@@ -165,6 +182,8 @@ wss.on('connection', (ws, req) => {
 /* envio agrupado: cada jogador recebe só o que mudou nos outros */
 setInterval(() => {
   rooms.forEach(r => {
+    const nk = Object.keys(r.ndirty);
+    if (nk.length) { const n = r.ndirty; r.ndirty = {}; r.clients.forEach(c => { if (c !== r.host) send(c, { t: 'n', n }); }); }
     if (!r.dirty.size) return;
     const batch = {}; r.dirty.forEach((p, id) => { batch[id] = p; });
     r.dirty.clear();

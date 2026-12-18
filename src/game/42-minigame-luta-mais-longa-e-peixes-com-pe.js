@@ -80,11 +80,11 @@ function fshDraw(){
 function pzCount(){
   pzCount0();var el0=document.getElementById('pzcnt');
   if(el0&&PZ.area==='lagoa')el0.textContent='🎣 Lagoa';
-  if(PZ.area==='lagoa')lgCount();
+  lgCount();
 }
 function lgCount(){
   var el=document.getElementById('lgpl');
-  if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na lagoa');document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na área');document.body.appendChild(el)}
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length+1;
   el.textContent='👥 '+n+'/'+(MPT.mx||40);
 }

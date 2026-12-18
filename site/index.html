@@ -1266,7 +1266,8 @@ body.inplaza #pzout{display:block}
   .fzar{width:28px}
 }
 #lgpl{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;height:36px;padding:0 14px;border-radius:12px;border:3px solid #3b6e8f;background:linear-gradient(#7fd0e8,#3d8fbf);color:#fff;font:800 16px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);align-items:center;gap:6px;pointer-events:none}
-body.inlagoa #lgpl{display:flex}
+body.inlagoa #lgpl,body.inplaza #lgpl{display:flex}
+body.inplaza #pztop{display:none!important}
 body.inlagoa #pztop{display:none!important}
 /* minigame: tamanho único, o texto não mexe na barra */
 #fsh{width:210px}
@@ -13435,7 +13436,9 @@ function mpWsOpen(done){
     ws.onmessage=function(e){
       var m;try{m=JSON.parse(e.data)}catch(x){return}
       if(!m||typeof m!=='object')return;
-      if(m.t==='s'){MPT.id=m.id;MPT.mx=+m.mx||MPT.mx||0;MPT.wp={};if(m.peers&&typeof m.peers==='object')for(var k in m.peers)MPT.wp[k]=m.peers[k];MPT.state='ok';tries=0;MPT.mode='ws';mpRebuild();finish('ws')}
+      if(m.t==='s'){MPT.id=m.id;MPT.mx=+m.mx||MPT.mx||0;MPT.wp={};if(m.peers&&typeof m.peers==='object')for(var k in m.peers)MPT.wp[k]=m.peers[k];MPT.state='ok';tries=0;MPT.mode='ws';MPT.host=!!m.h;MPT.npcS={};if(m.npc&&typeof m.npc==='object')for(var q in m.npc)MPT.npcS[q]=m.npc[q];try{pzNpcSrv(true)}catch(x){}mpRebuild();finish('ws')}
+      else if(m.t==='n'&&m.n&&typeof m.n==='object'){MPT.npcS=MPT.npcS||{};for(var q2 in m.n)MPT.npcS[q2]=m.n[q2];try{pzNpcSrv(false)}catch(x){}}
+      else if(m.t==='h'){MPT.host=true;try{pzNpcTake()}catch(x){}}
       else if(m.t==='u'&&m.u&&typeof m.u==='object'){for(var id in m.u){var c=MPT.wp[id]||(MPT.wp[id]={}),u=m.u[id];if(u&&typeof u==='object')for(var f in u)c[f]=u[f]}mpRebuild()}
       else if(m.t==='l'){delete MPT.wp[m.id];mpRebuild()}
       else if(m.t==='full'){MPT.state='full';mpFire()}
@@ -13443,7 +13446,7 @@ function mpWsOpen(done){
     };
     ws.onclose=function(){
       if(MPT.ws!==ws||MPT.closing)return;
-      MPT.wp={};if(MPT.state!=='full')MPT.state='conn';mpRebuild();retry();
+      MPT.wp={};MPT.host=false;if(MPT.state!=='full')MPT.state='conn';mpRebuild();retry();
     };
     ws.onerror=function(){};
   }
@@ -14020,8 +14023,30 @@ function mqRw(r){
   return '<div class="mqrw"><small>RECOMPENSA</small>'+a.join('')+'</div>';
 }
 function pzNpcBench(i,id){var f=false;Object.keys(PZ.npc||{}).forEach(function(k){var o=PZ.npc[k];if(k!==id&&o.ai&&o.ai.bi===i&&(o.ai.m==='walk'||o.ai.m==='sit'))f=true});return f}
+/* NPCs da praça são do servidor: o primeiro jogador da sala (anfitrião) move os NPCs e os outros só acompanham */
+function pzNpcFollow(){return PZ.area==='praca'&&MPT.mode==='ws'&&MPT.state==='ok'&&!MPT.host}
+function pzNpcSrv(snap){
+  if(PZ.area!=='praca'||!MPT.npcS||MPT.host)return;
+  Object.keys(MPT.npcS).forEach(function(id){var a=PZ.npc[id],v=MPT.npcS[id];if(!a||!v)return;
+    a.tx=v[0];a.ty=v[1];a.sit=v[2]>=0&&PZ.benches[v[2]]?v[2]:-1;a.ai=null;if(snap){a.x=a.tx;a.y=a.ty}});
+}
+function pzNpcTake(){   /* virou anfitrião: continua de onde os NPCs estão */
+  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];a.x=a.tx;a.y=a.ty;
+    if(a.sit>=0&&PZ.benches[a.sit]){var b=PZ.benches[a.sit],yw=-(b.r||0)*Math.PI/2,ap=[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95];if(pzHit(ap[0],ap[1]))ap=[a.x,a.y];a.ai={m:'sit',t:2+Math.random()*8,bi:a.sit,ap:ap}}
+    else a.ai=null});
+  PZ.nSent={};
+}
+function pzNpcSync(dt){
+  if(PZ.area!=='praca'||MPT.mode!=='ws'||MPT.state!=='ok'||!MPT.host||!MPT.ws||MPT.ws.readyState!==1)return;
+  PZ.nT=(PZ.nT||0)+dt;if(PZ.nT<.25)return;PZ.nT=0;
+  var o={},n=0,S=PZ.nSent||(PZ.nSent={});
+  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id],v=[Math.round(a.tx*100)/100,Math.round(a.ty*100)/100,a.sit>=0?a.sit:-1],w=S[id];
+    if(!w||w[0]!==v[0]||w[1]!==v[1]||w[2]!==v[2]){o[id]=S[id]=v;n++}});
+  if(n)try{MPT.ws.send(JSON.stringify({t:'n',n:o}))}catch(e){}
+}
 function pzNpcAi(a,id,dt){
   if(PZ.area==='lagoa'){a.tx=a.x;a.ty=a.y;return}
+  if(pzNpcFollow())return;
   var ai=a.ai||(a.ai={m:'idle',t:1+Math.random()*3,path:null,bi:-1}),md=document.getElementById('modal');
   if(PZ.talk===id&&md&&!md.hidden){a.tx=a.x;a.ty=a.y;return}
   if(ai.m==='idle'){
@@ -14031,7 +14056,7 @@ function pzNpcAi(a,id,dt){
       var fr=[];PZ.benches.forEach(function(b,i){if(!pzBenchBusy(i)&&!pzNpcBench(i,id)&&!(SIT&&SIT.d===b))fr.push(i)});
       if(fr.length){bi=fr[Math.floor(Math.random()*fr.length)];var b=PZ.benches[bi],yw=-(b.r||0)*Math.PI/2,C=[[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95],[b.x+1.5,b.y+.5],[b.x-.5,b.y+.5],[b.x+.5,b.y+1.5],[b.x+.5,b.y-.5]];for(k=0;k<C.length&&!go;k++)if(!pzHit(C[k][0],C[k][1]))go=C[k]}
     }
-    if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=5+Math.random()*24,gy=4+Math.random()*19;if(!pzHit(gx,gy))go=[gx,gy]}}
+    if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=3+Math.random()*(PW-6),gy=3+Math.random()*(PH-6);if(!pzHit(gx,gy))go=[gx,gy]}}
     if(!go){ai.t=3;return}
     var p=pzPath(a.x,a.y,go[0],go[1]);if(!p){ai.t=2;return}
     ai.path=p;ai.bi=bi;ai.m='walk';ai.cx=a.x;ai.cy=a.y;return;
@@ -14062,6 +14087,8 @@ function pzNpcInit(){
     pzRig(a,{g:N.g,hr:N.hr,eq:N.eq});
     PZ.npc[id]=a;
   });
+  /* praça: cada vez que entra os NPCs estão em lugares diferentes (se a sala já tem gente, o servidor manda onde eles estão) */
+  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};try{pzNpcSrv(true)}catch(e){}}
   if(PZ.area==='lagoa'){fshLoad(function(){fshMarks()})}else{mqMarks();mqLoad()}
 }
 function pzNpcFree(){
@@ -15169,11 +15196,11 @@ function fshDraw(){
 function pzCount(){
   pzCount0();var el0=document.getElementById('pzcnt');
   if(el0&&PZ.area==='lagoa')el0.textContent='🎣 Lagoa';
-  if(PZ.area==='lagoa')lgCount();
+  lgCount();
 }
 function lgCount(){
   var el=document.getElementById('lgpl');
-  if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na lagoa');document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='lgpl';el.setAttribute('aria-label','Jogadores na área');document.body.appendChild(el)}
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length+1;
   el.textContent='👥 '+n+'/'+(MPT.mx||40);
 }
@@ -15753,7 +15780,7 @@ function plazaFrame(ts){
   pzLocal(ts,dt);
   if(PZ.dirty){PZ.dirty=false;pzSyncPeers()}
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];a.t+=dt;pzAvFrame(a,ts,dt)});
-  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});
+  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});try{pzNpcSync(dt)}catch(e){}
   if(PZ.area==='lagoa'){try{fshStep(ts,dt);fshFrame(ts,dt)}catch(e){reportErr(e)}}
   try{windStep(ts,dt)}catch(e){}
   try{pzFx(ts)}catch(e){}

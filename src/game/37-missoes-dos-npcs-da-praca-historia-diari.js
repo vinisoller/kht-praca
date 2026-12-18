@@ -117,8 +117,30 @@ function mqRw(r){
   return '<div class="mqrw"><small>RECOMPENSA</small>'+a.join('')+'</div>';
 }
 function pzNpcBench(i,id){var f=false;Object.keys(PZ.npc||{}).forEach(function(k){var o=PZ.npc[k];if(k!==id&&o.ai&&o.ai.bi===i&&(o.ai.m==='walk'||o.ai.m==='sit'))f=true});return f}
+/* NPCs da praça são do servidor: o primeiro jogador da sala (anfitrião) move os NPCs e os outros só acompanham */
+function pzNpcFollow(){return PZ.area==='praca'&&MPT.mode==='ws'&&MPT.state==='ok'&&!MPT.host}
+function pzNpcSrv(snap){
+  if(PZ.area!=='praca'||!MPT.npcS||MPT.host)return;
+  Object.keys(MPT.npcS).forEach(function(id){var a=PZ.npc[id],v=MPT.npcS[id];if(!a||!v)return;
+    a.tx=v[0];a.ty=v[1];a.sit=v[2]>=0&&PZ.benches[v[2]]?v[2]:-1;a.ai=null;if(snap){a.x=a.tx;a.y=a.ty}});
+}
+function pzNpcTake(){   /* virou anfitrião: continua de onde os NPCs estão */
+  Object.keys(PZ.npc||{}).forEach(function(id){var a=PZ.npc[id];a.x=a.tx;a.y=a.ty;
+    if(a.sit>=0&&PZ.benches[a.sit]){var b=PZ.benches[a.sit],yw=-(b.r||0)*Math.PI/2,ap=[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95];if(pzHit(ap[0],ap[1]))ap=[a.x,a.y];a.ai={m:'sit',t:2+Math.random()*8,bi:a.sit,ap:ap}}
+    else a.ai=null});
+  PZ.nSent={};
+}
+function pzNpcSync(dt){
+  if(PZ.area!=='praca'||MPT.mode!=='ws'||MPT.state!=='ok'||!MPT.host||!MPT.ws||MPT.ws.readyState!==1)return;
+  PZ.nT=(PZ.nT||0)+dt;if(PZ.nT<.25)return;PZ.nT=0;
+  var o={},n=0,S=PZ.nSent||(PZ.nSent={});
+  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id],v=[Math.round(a.tx*100)/100,Math.round(a.ty*100)/100,a.sit>=0?a.sit:-1],w=S[id];
+    if(!w||w[0]!==v[0]||w[1]!==v[1]||w[2]!==v[2]){o[id]=S[id]=v;n++}});
+  if(n)try{MPT.ws.send(JSON.stringify({t:'n',n:o}))}catch(e){}
+}
 function pzNpcAi(a,id,dt){
   if(PZ.area==='lagoa'){a.tx=a.x;a.ty=a.y;return}
+  if(pzNpcFollow())return;
   var ai=a.ai||(a.ai={m:'idle',t:1+Math.random()*3,path:null,bi:-1}),md=document.getElementById('modal');
   if(PZ.talk===id&&md&&!md.hidden){a.tx=a.x;a.ty=a.y;return}
   if(ai.m==='idle'){
@@ -128,7 +150,7 @@ function pzNpcAi(a,id,dt){
       var fr=[];PZ.benches.forEach(function(b,i){if(!pzBenchBusy(i)&&!pzNpcBench(i,id)&&!(SIT&&SIT.d===b))fr.push(i)});
       if(fr.length){bi=fr[Math.floor(Math.random()*fr.length)];var b=PZ.benches[bi],yw=-(b.r||0)*Math.PI/2,C=[[b.x+.5+Math.sin(yw)*.95,b.y+.5+Math.cos(yw)*.95],[b.x+1.5,b.y+.5],[b.x-.5,b.y+.5],[b.x+.5,b.y+1.5],[b.x+.5,b.y-.5]];for(k=0;k<C.length&&!go;k++)if(!pzHit(C[k][0],C[k][1]))go=C[k]}
     }
-    if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=5+Math.random()*24,gy=4+Math.random()*19;if(!pzHit(gx,gy))go=[gx,gy]}}
+    if(!go){bi=-1;for(t=0;t<14&&!go;t++){var gx=3+Math.random()*(PW-6),gy=3+Math.random()*(PH-6);if(!pzHit(gx,gy))go=[gx,gy]}}
     if(!go){ai.t=3;return}
     var p=pzPath(a.x,a.y,go[0],go[1]);if(!p){ai.t=2;return}
     ai.path=p;ai.bi=bi;ai.m='walk';ai.cx=a.x;ai.cy=a.y;return;
@@ -159,6 +181,8 @@ function pzNpcInit(){
     pzRig(a,{g:N.g,hr:N.hr,eq:N.eq});
     PZ.npc[id]=a;
   });
+  /* praça: cada vez que entra os NPCs estão em lugares diferentes (se a sala já tem gente, o servidor manda onde eles estão) */
+  if(PZ.area==='praca'){Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];for(var q=0;q<80;q++){var px=3+Math.floor(Math.random()*(PW-6)),py=3+Math.floor(Math.random()*(PH-6));if(!PZ.solid[py*PW+px]&&pzTile(px,py)){a.x=a.tx=px+.5;a.y=a.ty=py+.5;break}}a.sit=-1;a.ai={m:'idle',t:Math.random()*3}});PZ.nSent={};try{pzNpcSrv(true)}catch(e){}}
   if(PZ.area==='lagoa'){fshLoad(function(){fshMarks()})}else{mqMarks();mqLoad()}
 }
 function pzNpcFree(){

@@ -73,7 +73,7 @@ function plazaFrame(ts){
   pzLocal(ts,dt);
   if(PZ.dirty){PZ.dirty=false;pzSyncPeers()}
   Object.keys(PZ.av).forEach(function(id){var a=PZ.av[id];a.t+=dt;pzAvFrame(a,ts,dt)});
-  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});
+  Object.keys(PZ.npc).forEach(function(id){var a=PZ.npc[id];a.t+=dt;try{pzNpcAi(a,id,dt)}catch(e){}pzAvFrame(a,ts,dt)});try{pzNpcSync(dt)}catch(e){}
   if(PZ.area==='lagoa'){try{fshStep(ts,dt);fshFrame(ts,dt)}catch(e){reportErr(e)}}
   try{windStep(ts,dt)}catch(e){}
   try{pzFx(ts)}catch(e){}
