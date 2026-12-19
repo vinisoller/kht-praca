@@ -81,6 +81,7 @@ function dk2Glow(key,fn,mat){var m=new THREE.Mesh(dk2Geo('dk2g|'+key,fn),mat||ne
 function dk2Lamp(g,mat,pts,o){var L=g.userData.lamps||(g.userData.lamps=[]);o=o||{};pts.forEach(function(p){L.push({mat:mat,dx:p[0],dy:p[1],dz:p[2],pool:o.pool,fire:o.fire})})}
 var DKFR={t:-1,f:new THREE.Frustum(),m:new THREE.Matrix4(),s:new THREE.Sphere(),b:new THREE.Box3()};
 function dk2OnScreen(g){
+  if(window.DKALLAN)return true;
   try{var n=performance.now();if(n-DKFR.t>30){DKFR.t=n;cam.updateMatrixWorld();DKFR.m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);DKFR.f.setFromProjectionMatrix(DKFR.m)}
     if(!g.parent)return true;var r=g.userData.rad;if(r==null){DKFR.b.setFromObject(g);r=g.userData.rad=DKFR.b.isEmpty()?2:DKFR.b.getSize(new THREE.Vector3()).length()/2+.5}
     g.getWorldPosition(DKFR.s.center);DKFR.s.center.y+=r*.4;DKFR.s.radius=r;return DKFR.f.intersectsSphere(DKFR.s)}catch(e){return true}

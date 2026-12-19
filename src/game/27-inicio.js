@@ -326,7 +326,7 @@ function decoDialog(d){
   if(d.id==='galpao'){quickMenu(d,{rotate:true,open:true,up:true,sell:!S.stor.length&&!invTotal()});return}
   if(WS[d.id]){if(collectJobs(d))return;quickMenu(d,{open:true,oi:'🍳',ol:'Produzir',openFn:wsDialog,up:true,rotate:true,store:true,sell:!(d.jobs||[]).length});return}
   if(BLD[d.id]){bldTap(d);return}
-  if(d.id==='banco'){var sn=SIT&&SIT.d===d;quickMenu(d,{open:true,oi:sn?'🧍':'🪑',ol:sn?'Levantar':'Sentar',openFn:sn?standUp:sitOnBench,rotate:true,store:true,sell:true});return}
+  if(d.id==='banco'||(typeof DK3SEAT!=='undefined'&&DK3SEAT.hasOwnProperty(d.id))){var sn=SIT&&SIT.d===d;quickMenu(d,{open:true,oi:sn?'🧍':'🪑',ol:sn?'Levantar':'Sentar',openFn:sn?standUp:sitOnBench,rotate:true,store:true,sell:true});return}
   if(d.id==='lagop'){if(SV.on&&pondReady(d)){pondCollect(d);return}var ef=!(d.fi||[]).length;quickMenu(d,{open:SV.on,oi:'🐟',ol:'Peixes',openFn:pondDialog,rotate:true,up:true,store:ef,sell:ef});return}
   if(d.id==='centro'){centroTap(d);return}
   if(d.id==='lago'){quickMenu(d,{});return}
