@@ -30,7 +30,7 @@ async def main():
         print('spot',sp,await pg.evaluate('(s)=>[lgTile(Math.floor(s.x+s.dx*1.2),Math.floor(s.y+s.dy*1.2)),lgTile(Math.floor(s.x+s.dx*3),Math.floor(s.y+s.dy*3))]',sp))
         cfg=json.loads(os.environ.get('CFG','{}'))
         await pg.evaluate("""(a)=>{var s=a[0],c=a[1];S.px=s.x;S.py=s.y;VX.lx=null;var yw=Math.atan2(s.dx,s.dy);VX.yaw=VX.yt=yw;VX.face=yw;
-          PV.on=true;PV.rod=c.rod||'bambu';PV.phase='hold';PV.t=0;Zt=Z=c.z||.42;RECENTER=true;
+          PV.on=true;PV.rod=c.rod||'bambu';PV.fish=c.fish||'tilapia';PV.phase='hold';PV.t=0;Zt=Z=c.z||.42;RECENTER=true;
           document.querySelectorAll('#pzc,#pzl,#lgpl,.pzn,#pzme').forEach(function(e){e.style.display='none'});
           document.body.classList.add('pvhide');var st=document.createElement('style');st.textContent='body.pvhide #ui,body.pvhide .pzn,body.pvhide #pzchat,body.pvhide #lgpl,body.pvhide #pzexit,body.pvhide button,body.pvhide .pzlab,body.pvhide #pzlayer{display:none!important}';document.head.appendChild(st)}""",[sp,cfg])
         await pg.wait_for_timeout(2500)
@@ -52,6 +52,15 @@ async def main():
                 await shot('/home/claude/proto/fr/%s/f%03d.png'%(rod,n),'reel',i/12);n+=1
             for i in range(19):
                 await shot('/home/claude/proto/fr/%s/f%03d.png'%(rod,n),'catch',i/12);n+=1
+        elif MODE=='fish':
+            for sp in cfg.get('fishes',['tilapia']):
+                os.makedirs('/home/claude/proto/fr/P_'+sp,exist_ok=True);await pg.evaluate("(s)=>{PV.fish=s}",sp)
+                for i in range(19):
+                    await shot('/home/claude/proto/fr/P_%s/f%03d.png'%(sp,i),'catch',i/12)
+        elif MODE=='castonly':
+            os.makedirs('/home/claude/proto/fr/C',exist_ok=True)
+            for i in range(14):
+                await shot('/home/claude/proto/fr/C/f%03d.png'%i,'cast',i/13)
         elif MODE=='test':
             for ph,t in [('hold',0),('cast',.3),('cast',.6),('bite',.7),('reel',1),('catch',1)]:
                 await shot('/home/claude/proto/fr/t_%s_%s.png'%(ph,t),ph,t)
