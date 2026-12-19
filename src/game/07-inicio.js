@@ -7,8 +7,29 @@ var VXART=1;
 function vxh(a,b,c){var v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)}
 function vxmix(a,b,t){var r=(a>>16&255)*(1-t)+(b>>16&255)*t,g=(a>>8&255)*(1-t)+(b>>8&255)*t,bl=(a&255)*(1-t)+(b&255)*t;return (Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(bl)}
 function vxss(u){u=u<0?0:u>1?1:u;return u*u*(3-2*u)}
+/* oclusão de ambiente nos vértices (estilo voxel): cantos e encontros de blocos ficam um pouco mais escuros.
+   Calculada uma vez ao montar o modelo, sem custo por quadro. window.VXAO=false desliga. */
+var VXAOL=[1,.8,.66,.54];
+function vxAoIdx(a){
+  var CS=.25,H={},big=[],i;
+  for(i=0;i<a.length;i+=10){
+    if(a[i]>=a[i+1]||a[i+2]>=a[i+3]||a[i+4]>=a[i+5])continue;
+    var b=[a[i]/1000,a[i+2]/1000,a[i+4]/1000,a[i+1]/1000,a[i+3]/1000,a[i+5]/1000];
+    var x0=Math.floor(b[0]/CS),x1=Math.floor(b[3]/CS),y0=Math.floor(b[1]/CS),y1=Math.floor(b[4]/CS),z0=Math.floor(b[2]/CS),z1=Math.floor(b[5]/CS);
+    if((x1-x0+1)*(y1-y0+1)*(z1-z0+1)>300){big.push(b);continue}
+    for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++)for(var z=z0;z<=z1;z++){var k=x+'|'+y+'|'+z;(H[k]||(H[k]=[])).push(b)}
+  }
+  function inb(b,x,y,z){return x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]}
+  return function(x,y,z){
+    if(y<=0)return 1;   /* abaixo do chão conta como cheio (encontro com o chão escurece) */
+    var L=H[Math.floor(x/CS)+'|'+Math.floor(y/CS)+'|'+Math.floor(z/CS)],j;
+    if(L)for(j=0;j<L.length;j++)if(inb(L[j],x,y,z))return 1;
+    for(j=0;j<big.length;j++)if(inb(big[j],x,y,z))return 1;
+    return 0;
+  };
+}
 function voxArr(a){
-  var P=[],N=[],C=[],I=[],nv=0;
+  var P=[],N=[],C=[],I=[],nv=0,occ=window.VXAO===false?null:vxAoIdx(a),AE=.09;
   for(var i=0;i<a.length;i+=10){
     if(a[i]>=a[i+1]||a[i+2]>=a[i+3]||a[i+4]>=a[i+5])continue;
     var lo=[a[i]/1000,a[i+2]/1000,a[i+4]/1000],hi=[a[i+1]/1000,a[i+3]/1000,a[i+5]/1000],pt=a[i+7],per=a[i+9]/2000,c1=a[i+6],c2=a[i+8],raw=pt===4,rock=pt===5;if(raw||rock)pt=3;
@@ -41,6 +62,9 @@ function voxArr(a){
         var us=[r[0],r[1],r[1],r[0]],vs=[r[2],r[2],r[3],r[3]],ord=flip?[3,2,1,0]:[0,1,2,3];
         for(var k=0;k<4;k++){var p=[0,0,0],j=ord[k];p[ax]=fz;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);var n=[0,0,0];n[ax]=sg;N.push(n[0],n[1],n[2]);
           var m=r[5];if(VXART){if(ax!==1)m*=.66+.34*vxss(p[1]/.5);else if(sg>0)m*=1.05}
+          if(occ&&r[7]!==-1){var du=us[j]>(r[0]+r[1])/2?1:-1,dv=vs[j]>(r[2]+r[3])/2?1:-1,b0=p.slice();b0[ax]+=sg*AE;
+            var q1=b0.slice(),q2=b0.slice(),q3=b0.slice();q1[ua]+=du*AE;q2[va]+=dv*AE;q3[ua]+=du*AE;q3[va]+=dv*AE;
+            var s1=occ(q1[0],q1[1],q1[2]),s2=occ(q2[0],q2[1],q2[2]),lv=(s1&&s2)?3:s1+s2+occ(q3[0],q3[1],q3[2]);m*=VXAOL[lv]}
           C.push(Math.min(1,cr*m),Math.min(1,cg*m),Math.min(1,cb*m))}
         I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
       }
