@@ -77,6 +77,7 @@ function dvxMesh(id){
   return g;
 }
 function decoMesh(id,dd){
+  if(typeof DK2!=='undefined'&&DK2&&DK2[id])return dk2Mesh(id,dd);
   if(isPath(id))return dkPathMesh(id,dd);
   if(isFence(id)&&id!=='cerca')return fenceMeshV(id,-99,-99,(dd&&dd.r)||0,null);
   if(isGate(id)&&id!=='porteira')return gateBuildV(id,new THREE.Group(),0,0);
