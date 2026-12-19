@@ -151,7 +151,7 @@ function dk2Varal(cor){return function(dd){
   g.add(dk2M('varal_postes2',function(){var a=[];[-.85,.85].forEach(function(x){dkB(a,x-.13,x+.13,0,.06,-.13,.13,0x8f8e86);dkB(a,x-.06,x+.06,0,2.75,-.06,.06,W);dkB(a,x-.075,x+.075,2.75,2.8,-.075,.075,0x5e3d22);dkB(a,x-.02,x+.02,2.62,2.68,-.08,.08,0x3a3a3a);dkB(a,x-.07,x+.07,.9,.95,-.07,.07,0x5e3d22)});return a}));
   var s=dk2Grp(0,2.65,0),key='vr'+(cor?'c':'');
   s.add(dk2M('varal_fio',function(){var a=[];for(var u=-.82;u<.82;u+=.05){var y=-.26*(1-Math.pow(u/.85,2));dkB(a,u,u+.055,y-.012,y+.012,-.012,.012,0x2d2a26)}return a}));
-  s.add(dk2Glow(key,function(){var a=[];for(var i=0;i<9;i++){var u=-.68+i*.17,y=-.26*(1-Math.pow(u/.85,2)),c=cor?P[i%5]:(i%2?0xffe08a:0xffd06a);dkB(a,u-.008,u+.008,y-.05,y,-.008,.008,0x2d2a26);dkB(a,u-.032,u+.032,y-.12,y-.05,-.032,.032,c);dkB(a,u-.014,u+.014,y-.105,y-.07,-.034,.034,0xfff6d6)}return a},mat));
+  s.add(dk2Glow(key+'2',function(){var a=[];for(var i=0;i<9;i++){var u=-.68+i*.17,y=-.26*(1-Math.pow(u/.85,2)),c=cor?P[i%5]:(i%2?0xffe08a:0xffd06a);dkB(a,u-.008,u+.008,y-.05,y,-.008,.008,0x2d2a26);dkB(a,u-.045,u+.045,y-.15,y-.05,-.045,.045,c);dkB(a,u-.02,u+.02,y-.13,y-.07,-.047,.047,0xfff6d6)}return a},mat));
   g.add(s);var ph=dk2Ph(dd);dk2An(g,function(t){s.rotation.x=Math.sin(t*1.25+ph)*.07});
   dk2Lamp(g,mat,[[-.45,2.44,0],[0,2.37,0],[.45,2.44,0]],{pool:.35});return g;
 }}
@@ -492,4 +492,26 @@ function dkFixOld(){
 }
 (function(){var rb=rebuildDeco;rebuildDeco=function(){try{dkFixOld()}catch(e){}return rb.apply(this,arguments)}})();
 /* a primeira montagem da fazenda acontece antes destes arquivos: monta de novo com todas as peças registradas */
-try{dkFixOld();rebuildDeco();COLR=null}catch(e){try{reportErr(e)}catch(_){}}
+try{dkFixOld()}catch(e){}
+
+/* ---------- noite dentro da cena: o escurecimento é aplicado na cena 3D antes do vidro das lâmpadas e das chamas,
+   então elas ficam acesas no escuro (sem bolinhas por cima da tela, sem atraso ao andar e respeitando o que está na frente) ---------- */
+var NTQ=null;
+function ntQuad(){
+  if(NTQ!==null)return NTQ;
+  try{
+    var m=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(1,1,1)}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}',
+      depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.DstColorFactor,blendDst:THREE.ZeroFactor});
+    var q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;q.renderOrder=9990;q.visible=false;scene.add(q);NTQ={q:q,m:m};
+  }catch(e){NTQ=false}
+  return NTQ;
+}
+function tintSet(c){
+  var el=document.getElementById('tint'),Q=ntQuad(),on=c&&!(typeof PZ!=='undefined'&&PZ.on);
+  if(!Q){el.style.background=c?'rgb('+c[0]+','+c[1]+','+c[2]+')':'#fff';return}
+  el.style.background='#fff';Q.q.visible=!!on&&(c[0]+c[1]+c[2]<762);if(on)Q.m.uniforms.uC.value.setRGB(c[0]/255,c[1]/255,c[2]/255);
+}
+/* vidros e chamas acesos: desenhados depois do escurecimento */
+(function(){var lr=lampReg;lampReg=function(g,d,o){lr(g,d,o);try{var M=new Set();if(g.userData.lamp&&g.userData.lamp.mat)M.add(g.userData.lamp.mat);(g.userData.lamps||[]).forEach(function(l){if(l.mat)M.add(l.mat)});
+  if(M.size)g.traverse(function(x){if(x.isMesh&&M.has(x.material)){x.renderOrder=9999;x.material.transparent=true}})}catch(e){}}})();
+try{rebuildDeco();COLR=null}catch(e){try{reportErr(e)}catch(_){}}

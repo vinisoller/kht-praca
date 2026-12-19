@@ -319,7 +319,8 @@ function pzFx(ts){
   var L=PZ.lamps||[],on=cfg('lamp')&&L.length;
   for(i=0;i<L.length;i++)L[i].mat.color.setScalar(on?1-(1-Math.min(1,.55+.45*lampFl(t,L[i].ph)))*.6:1);
   var cv=GL.cv;if(!cv||!GL.cx)return;
-  if(!on){if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return}
+  /* sem bolinhas de luz desenhadas por cima da tela (atrasavam com a câmera e pesavam): o brilho fica nas próprias lâmpadas */
+  if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return;
   var cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
   GL.shown=true;GL.cx.clearRect(0,0,cv.width,cv.height);

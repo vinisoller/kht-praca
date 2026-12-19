@@ -179,7 +179,7 @@ function lifeStep(ts,dt){
     if(ts>GL.t){GL.t=ts+400;var sg=glSig();if(sg!==GL.sg){GL.sg=sg;glRefresh()}}
     GL.uT.value=ts/1000;if(GL.uP.value)GL.uP.value.set(S.px,0,S.py);
   }
-  var rn=1-Math.min(1,RAIN.int*2),night=ff?Math.max(0,Math.min(1,(.8-LUM)/.14))*rn:0,day=lf?Math.max(0,Math.min(1,(LUM-.9)/.1))*rn:0,ln=(cfg('lamp')&&LAMPL.length)?lampNight():0,wn=(typeof WINB!=="undefined"&&WINB.length)?lampNight():0;
+  var rn=1-Math.min(1,RAIN.int*2),night=ff?Math.max(0,Math.min(1,(.8-LUM)/.14))*rn:0,day=lf?Math.max(0,Math.min(1,(LUM-.9)/.1))*rn:0,ln=0,wn=(typeof WINB!=="undefined"&&WINB.length)?lampNight():0;
   if(night<.02&&day<.02&&ln<.02&&wn<.02){if(GL.shown){GL.cx.clearRect(0,0,cv.width,cv.height);GL.shown=false}return}
   var cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
@@ -187,7 +187,6 @@ function lifeStep(ts,dt){
   var r=renderer.domElement.getBoundingClientRect(),cr=cv.getBoundingClientRect(),sc=Math.max(1,ch/700),t=ts/1000;
   var proj=function(x,y,z){_v.set(x,y,z).project(cam);return[r.left-cr.left+(_v.x+1)/2*r.width,r.top-cr.top+(1-_v.y)/2*r.height]};
   leafDraw(GL.cx,t,day,cv.width,cv.height,sc,proj);
-  lampDraw(GL.cx,t,LAMPL,ln,proj,sc);
   if(typeof winDraw==='function')winDraw(GL.cx,t,wn,proj);
 }
 /* relógio do jogo: a hora acompanha as cores do céu (ver TINTK): manhã e tarde com luz cheia, entardecer laranja, noite azul */
@@ -207,9 +206,9 @@ function clockUpd(){
 function ambient(ts,dt){
   if(ts>CKT){CKT=ts+400;clockUpd()}
   if(ts>tintT){
-    tintT=ts+200;if(!cfg('dn')){LUM=1;document.getElementById('tint').style.background='#fff';tintT=ts+1000;}else{var p=((Date.now()/1000)%CYC)/CYC,i=1;while(TINTK[i][0]<p)i++;
+    tintT=ts+200;if(!cfg('dn')){LUM=1;tintSet(null);tintT=ts+1000;}else{var p=((Date.now()/1000)%CYC)/CYC,i=1;while(TINTK[i][0]<p)i++;
     var a=TINTK[i-1],b=TINTK[i],f=(p-a[0])/(b[0]-a[0]),k=1-RAIN.int*.2,c=[1,2,3].map(function(j){return Math.round((a[j]+(b[j]-a[j])*f)*k)});
-    LUM=(c[0]+c[1]+c[2])/765;document.getElementById('tint').style.background='rgb('+c[0]+','+c[1]+','+c[2]+')';
+    LUM=(c[0]+c[1]+c[2])/765;tintSet(c);
   }}
   if(!RAIN.next)RAIN.next=ts+150000+Math.random()*240000;
   if(!RAIN.on&&ts>RAIN.next&&cfg('rain')){RAIN.on=true;RAIN.end=ts+35000+Math.random()*30000;say('🌧️ Começou a chover...')}
