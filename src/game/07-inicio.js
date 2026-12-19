@@ -255,7 +255,8 @@ var BFX=(function(){
 
 /* janelas acesas à noite: desenhadas na camada de brilho (acima do escurecimento), só as que olham para a câmera */
 var WINB=[],_wv=new THREE.Vector3(),_wn=new THREE.Vector3(),_wd=new THREE.Vector3();
-function winInScene(o){while(o){if(o===scene)return true;o=o.parent}return false}
+function winAlive(o){while(o){if(o===scene)return true;o=o.parent}return false}
+function winInScene(o){while(o){if(!o.visible)return false;if(o===scene)return true;o=o.parent}return false}   /* só janelas visíveis (a praça fica escondida na cena quando você está na fazenda) */
 /* visibilidade por pedaços: cada janela é dividida em células; um raio da câmera confere se a primeira coisa vista é o vidro
    (colunas, telhados, árvores e pás na frente tapam a luz). Recalcula aos poucos quando a câmera ou a fazenda mudam. */
 var WINR=new THREE.Raycaster(),WINQ={key:'',q:[],t:0,dirty:1},_wo=new THREE.Vector3();
@@ -276,11 +277,11 @@ function winUpdate(){
 }
 function winDraw(cx,t,night,proj){
   if(night<.02||!WINB.length)return;
-  WINB=WINB.filter(function(e){return winInScene(e.g)});
+  WINB=WINB.filter(function(e){return winAlive(e.g)});
   try{winUpdate()}catch(er){WINQ.q=[]}
   cam.getWorldDirection(_wd);cx.globalCompositeOperation='lighter';
   var gl=typeof lampGlow==='function'?lampGlow():null;
-  WINB.forEach(function(e){if(!e.vis)return;
+  WINB.forEach(function(e){if(!e.vis||!winInScene(e.g))return;
     e.w.forEach(function(w,i){var V=e.vis[i];if(!V)return;
       var c=winCells(w),tot=0,fl=.88+.12*Math.sin(t*2.1+i*1.7)*Math.sin(t*1.3+i),du=1/c.nu,dv=1/c.nv;
       cx.globalAlpha=Math.min(1,(w[6]?.48:.62)*night*fl);cx.fillStyle=w[6]||'#ffc865';
