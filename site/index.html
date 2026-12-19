@@ -5204,14 +5204,26 @@ function buildTrees(){
     var ok=t[0]+','+t[1],k=(t[0]+S.tox)+','+(t[1]+S.toy);
     if(S.rem.indexOf(ok)>-1)return;
     BLOCK[k]=1;TBK.push(k);TGO[k]=ok;
-    var g=new THREE.Group();
-    g.add(mesh(new THREE.CylinderGeometry(.1,.14,.6,8),0x6e4524,0,.3,0));
-    g.add(mesh(new THREE.ConeGeometry(.5,.9,8),0x2f8f3a,0,.9,0));
-    g.add(mesh(new THREE.ConeGeometry(.38,.7,8),0x3aa648,0,1.35,0));
+    var g=new THREE.Group(),pm=new THREE.Mesh(pineVox((t[0]*7+t[1]*13)%4),VMAT||(VMAT=new THREE.MeshLambertMaterial({vertexColors:true})));pm.castShadow=true;pm.receiveShadow=true;g.add(pm);
     g.scale.setScalar(SCLT);g.position.set(t[0]+S.tox+.5,0,t[1]+S.toy+.5);scene.add(g);TG[k]=g;
   });
 }
 buildTrees();
+/* pinheiro em blocos (voxel), 4 variações de tom e altura; usa a mesma montagem das construções (com sombra nos cantos) */
+function pineVox(v){
+  var key='pinev'+v;if(GEOC[key])return GEOC[key];
+  var G=[[0x34973f,0x45b04f],[0x2f8f3a,0x3fa848],[0x3a9c43,0x4cb655],[0x2d8838,0x41aa4b]][v],a=[],q=1000;
+  function B(x0,x1,y0,y1,z0,z1,c){a.push(Math.round(x0*q),Math.round(x1*q),Math.round(y0*q),Math.round(y1*q),Math.round(z0*q),Math.round(z1*q),c,0,0,0)}
+  var hs=1+(v%2)*.08;
+  B(-.1,.1,0,.5,-.1,.1,0x6e4524);B(-.12,.12,0,.08,-.12,.12,0x5a381c);
+  var T=[[.42,.5,.22],[.68,.42,.2],[.92,.33,.18],[1.14,.24,.16],[1.33,.15,.14]];
+  T.forEach(function(t,i){var y=t[0]*hs,w=t[1],h=t[2]*hs,c=G[i%2];
+    B(-w,w,y,y+h*.55,-w,w,c);B(-w*.72,w*.72,y+h*.55,y+h,-w*.72,w*.72,G[(i+1)%2]);
+    /* pontas das galhadas saindo nos lados */
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d,k){if((i+k+v)%2)return;var e=w+.05;B(d[0]?d[0]*w:-.08,d[0]?d[0]*e:.08,y,y+.07,d[1]?d[1]*w:-.08,d[1]?d[1]*e:.08,c)})});
+  B(-.05,.05,1.47*hs,1.6*hs,-.05,.05,G[1]);
+  return voxGeo(a,key);
+}
 
 /* plantas */
 var CAMDIR=new THREE.Vector3(12,11,12).normalize();
@@ -7904,7 +7916,12 @@ VxP.prototype.geo=function(){
       if(self.v.has(vxK(x+d[0],y+d[1],z+d[2])))continue;
       var sg=a===0?-s:s,m=[-x-1,y,z],ua=(a+1)%3,va=(a+2)%3,fv=m[a]+(sg>0?1:0),n=[0,0,0];n[a]=sg;
       var us=[m[ua],m[ua]+1,m[ua]+1,m[ua]],vs=[m[va],m[va],m[va]+1,m[va]+1],ord=sg<0?[3,2,1,0]:[0,1,2,3];
-      for(var q=0;q<4;q++){var j=ord[q],p=[0,0,0];p[a]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);C.push(r,g,b)}
+      for(var q=0;q<4;q++){var j=ord[q],p=[0,0,0],k2=1;p[a]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);
+        if(window.VXAO!==false){   /* oclusão nos cantos: vizinhos na frente da face (x espelhado no modelo) */
+          var ou=(j===1||j===2)?1:0,ov=(j>=2)?1:0,du=ua===0?(ou?-1:1):(ou?1:-1),dv=va===0?(ov?-1:1):(ov?1:-1),b0=[x+d[0],y+d[1],z+d[2]],e1=[0,0,0],e2=[0,0,0];e1[ua]=du;e2[va]=dv;
+          var s1=self.v.has(vxK(b0[0]+e1[0],b0[1]+e1[1],b0[2]+e1[2]))?1:0,s2=self.v.has(vxK(b0[0]+e2[0],b0[1]+e2[1],b0[2]+e2[2]))?1:0,
+            cn=self.v.has(vxK(b0[0]+e1[0]+e2[0],b0[1]+e1[1]+e2[1],b0[2]+e1[2]+e2[2]))?1:0;k2=VXAOL[(s1&&s2)?3:s1+s2+cn]}
+        C.push(r*k2,g*k2,b*k2)}
       I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
     }
   });
@@ -13588,11 +13605,15 @@ function pzVoxGeo(V,pal,S){
     var ua=(ax+1)%3,va=(ax+2)%3,nu=n[ua],nw=n[va];
     for(var sg=-1;sg<=1;sg+=2){
       for(var pl=0;pl<n[ax];pl++){
-        var mask=new Uint8Array(nu*nw),any=0,u,v,k,j;
+        var mask=new Int32Array(nu*nw),any=0,u,v,k,j,AOK=window.VXAO!==false;
         for(v=0;v<nw;v++)for(u=0;u<nu;u++){
           var p=[0,0,0];p[ax]=pl;p[ua]=u;p[va]=v;
           var c=get(p[0],p[1],p[2]);
-          if(c){p[ax]+=sg;if(!get(p[0],p[1],p[2])){mask[v*nu+u]=c;any=1}}
+          if(c){p[ax]+=sg;if(!get(p[0],p[1],p[2])){
+            var ao=0;   /* sombra nos 4 cantos desta face (vizinhos na frente dela); faces só se juntam com cantos iguais */
+            if(AOK)for(var cc=0;cc<4;cc++){var du=(cc===1||cc===2)?1:-1,dv=cc>=2?1:-1,q1=p.slice(),q2=p.slice(),q3=p.slice();q1[ua]+=du;q2[va]+=dv;q3[ua]+=du;q3[va]+=dv;
+              var s1=get(q1[0],q1[1],q1[2])?1:0,s2=get(q2[0],q2[1],q2[2])?1:0,lv=(s1&&s2)?3:s1+s2+(get(q3[0],q3[1],q3[2])?1:0);ao|=lv<<(cc*2)}
+            mask[v*nu+u]=c|(ao<<8);any=1}}
         }
         if(!any)continue;
         for(v=0;v<nw;v++)for(u=0;u<nu;u++){
@@ -13601,11 +13622,11 @@ function pzVoxGeo(V,pal,S){
           while(u+w<nu&&mask[v*nu+u+w]===c0)w++;
           while(v+h<nw&&ok){for(k=0;k<w;k++)if(mask[(v+h)*nu+u+k]!==c0){ok=false;break}if(ok)h++}
           for(j=0;j<h;j++)for(k=0;k<w;k++)mask[(v+j)*nu+u+k]=0;
-          var plane=pl+(sg>0?1:0),us=[u,u+w,u+w,u],vs=[v,v,v+h,v+h],ord=sg>0?[0,1,2,3]:[3,2,1,0],cl=col[c0-1];
+          var plane=pl+(sg>0?1:0),us=[u,u+w,u+w,u],vs=[v,v,v+h,v+h],ord=sg>0?[0,1,2,3]:[3,2,1,0],cl=col[(c0&255)-1],aoc=c0>>8;
           for(k=0;k<4;k++){
             var jj=ord[k],q=[0,0,0];q[ax]=plane;q[ua]=us[jj];q[va]=vs[jj];
             P.push((q[0]-n[0]/2)*S,q[1]*S,(q[2]-n[2]/2)*S);
-            var nn=[0,0,0];nn[ax]=sg;N.push(nn[0],nn[1],nn[2]);C.push(cl[0],cl[1],cl[2]);
+            var nn=[0,0,0];nn[ax]=sg;N.push(nn[0],nn[1],nn[2]);var km=VXAOL[(aoc>>(jj*2))&3];C.push(cl[0]*km,cl[1]*km,cl[2]*km);
           }
           I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
         }

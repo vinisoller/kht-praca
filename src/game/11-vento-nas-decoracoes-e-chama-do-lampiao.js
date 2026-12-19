@@ -240,14 +240,26 @@ function buildTrees(){
     var ok=t[0]+','+t[1],k=(t[0]+S.tox)+','+(t[1]+S.toy);
     if(S.rem.indexOf(ok)>-1)return;
     BLOCK[k]=1;TBK.push(k);TGO[k]=ok;
-    var g=new THREE.Group();
-    g.add(mesh(new THREE.CylinderGeometry(.1,.14,.6,8),0x6e4524,0,.3,0));
-    g.add(mesh(new THREE.ConeGeometry(.5,.9,8),0x2f8f3a,0,.9,0));
-    g.add(mesh(new THREE.ConeGeometry(.38,.7,8),0x3aa648,0,1.35,0));
+    var g=new THREE.Group(),pm=new THREE.Mesh(pineVox((t[0]*7+t[1]*13)%4),VMAT||(VMAT=new THREE.MeshLambertMaterial({vertexColors:true})));pm.castShadow=true;pm.receiveShadow=true;g.add(pm);
     g.scale.setScalar(SCLT);g.position.set(t[0]+S.tox+.5,0,t[1]+S.toy+.5);scene.add(g);TG[k]=g;
   });
 }
 buildTrees();
+/* pinheiro em blocos (voxel), 4 variações de tom e altura; usa a mesma montagem das construções (com sombra nos cantos) */
+function pineVox(v){
+  var key='pinev'+v;if(GEOC[key])return GEOC[key];
+  var G=[[0x34973f,0x45b04f],[0x2f8f3a,0x3fa848],[0x3a9c43,0x4cb655],[0x2d8838,0x41aa4b]][v],a=[],q=1000;
+  function B(x0,x1,y0,y1,z0,z1,c){a.push(Math.round(x0*q),Math.round(x1*q),Math.round(y0*q),Math.round(y1*q),Math.round(z0*q),Math.round(z1*q),c,0,0,0)}
+  var hs=1+(v%2)*.08;
+  B(-.1,.1,0,.5,-.1,.1,0x6e4524);B(-.12,.12,0,.08,-.12,.12,0x5a381c);
+  var T=[[.42,.5,.22],[.68,.42,.2],[.92,.33,.18],[1.14,.24,.16],[1.33,.15,.14]];
+  T.forEach(function(t,i){var y=t[0]*hs,w=t[1],h=t[2]*hs,c=G[i%2];
+    B(-w,w,y,y+h*.55,-w,w,c);B(-w*.72,w*.72,y+h*.55,y+h,-w*.72,w*.72,G[(i+1)%2]);
+    /* pontas das galhadas saindo nos lados */
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d,k){if((i+k+v)%2)return;var e=w+.05;B(d[0]?d[0]*w:-.08,d[0]?d[0]*e:.08,y,y+.07,d[1]?d[1]*w:-.08,d[1]?d[1]*e:.08,c)})});
+  B(-.05,.05,1.47*hs,1.6*hs,-.05,.05,G[1]);
+  return voxGeo(a,key);
+}
 
 /* plantas */
 var CAMDIR=new THREE.Vector3(12,11,12).normalize();

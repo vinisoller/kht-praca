@@ -41,7 +41,12 @@ VxP.prototype.geo=function(){
       if(self.v.has(vxK(x+d[0],y+d[1],z+d[2])))continue;
       var sg=a===0?-s:s,m=[-x-1,y,z],ua=(a+1)%3,va=(a+2)%3,fv=m[a]+(sg>0?1:0),n=[0,0,0];n[a]=sg;
       var us=[m[ua],m[ua]+1,m[ua]+1,m[ua]],vs=[m[va],m[va],m[va]+1,m[va]+1],ord=sg<0?[3,2,1,0]:[0,1,2,3];
-      for(var q=0;q<4;q++){var j=ord[q],p=[0,0,0];p[a]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);C.push(r,g,b)}
+      for(var q=0;q<4;q++){var j=ord[q],p=[0,0,0],k2=1;p[a]=fv;p[ua]=us[j];p[va]=vs[j];P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);
+        if(window.VXAO!==false){   /* oclusão nos cantos: vizinhos na frente da face (x espelhado no modelo) */
+          var ou=(j===1||j===2)?1:0,ov=(j>=2)?1:0,du=ua===0?(ou?-1:1):(ou?1:-1),dv=va===0?(ov?-1:1):(ov?1:-1),b0=[x+d[0],y+d[1],z+d[2]],e1=[0,0,0],e2=[0,0,0];e1[ua]=du;e2[va]=dv;
+          var s1=self.v.has(vxK(b0[0]+e1[0],b0[1]+e1[1],b0[2]+e1[2]))?1:0,s2=self.v.has(vxK(b0[0]+e2[0],b0[1]+e2[1],b0[2]+e2[2]))?1:0,
+            cn=self.v.has(vxK(b0[0]+e1[0]+e2[0],b0[1]+e1[1]+e2[1],b0[2]+e1[2]+e2[2]))?1:0;k2=VXAOL[(s1&&s2)?3:s1+s2+cn]}
+        C.push(r*k2,g*k2,b*k2)}
       I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
     }
   });

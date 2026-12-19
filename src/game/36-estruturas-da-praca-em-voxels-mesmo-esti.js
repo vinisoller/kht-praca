@@ -13,11 +13,15 @@ function pzVoxGeo(V,pal,S){
     var ua=(ax+1)%3,va=(ax+2)%3,nu=n[ua],nw=n[va];
     for(var sg=-1;sg<=1;sg+=2){
       for(var pl=0;pl<n[ax];pl++){
-        var mask=new Uint8Array(nu*nw),any=0,u,v,k,j;
+        var mask=new Int32Array(nu*nw),any=0,u,v,k,j,AOK=window.VXAO!==false;
         for(v=0;v<nw;v++)for(u=0;u<nu;u++){
           var p=[0,0,0];p[ax]=pl;p[ua]=u;p[va]=v;
           var c=get(p[0],p[1],p[2]);
-          if(c){p[ax]+=sg;if(!get(p[0],p[1],p[2])){mask[v*nu+u]=c;any=1}}
+          if(c){p[ax]+=sg;if(!get(p[0],p[1],p[2])){
+            var ao=0;   /* sombra nos 4 cantos desta face (vizinhos na frente dela); faces só se juntam com cantos iguais */
+            if(AOK)for(var cc=0;cc<4;cc++){var du=(cc===1||cc===2)?1:-1,dv=cc>=2?1:-1,q1=p.slice(),q2=p.slice(),q3=p.slice();q1[ua]+=du;q2[va]+=dv;q3[ua]+=du;q3[va]+=dv;
+              var s1=get(q1[0],q1[1],q1[2])?1:0,s2=get(q2[0],q2[1],q2[2])?1:0,lv=(s1&&s2)?3:s1+s2+(get(q3[0],q3[1],q3[2])?1:0);ao|=lv<<(cc*2)}
+            mask[v*nu+u]=c|(ao<<8);any=1}}
         }
         if(!any)continue;
         for(v=0;v<nw;v++)for(u=0;u<nu;u++){
@@ -26,11 +30,11 @@ function pzVoxGeo(V,pal,S){
           while(u+w<nu&&mask[v*nu+u+w]===c0)w++;
           while(v+h<nw&&ok){for(k=0;k<w;k++)if(mask[(v+h)*nu+u+k]!==c0){ok=false;break}if(ok)h++}
           for(j=0;j<h;j++)for(k=0;k<w;k++)mask[(v+j)*nu+u+k]=0;
-          var plane=pl+(sg>0?1:0),us=[u,u+w,u+w,u],vs=[v,v,v+h,v+h],ord=sg>0?[0,1,2,3]:[3,2,1,0],cl=col[c0-1];
+          var plane=pl+(sg>0?1:0),us=[u,u+w,u+w,u],vs=[v,v,v+h,v+h],ord=sg>0?[0,1,2,3]:[3,2,1,0],cl=col[(c0&255)-1],aoc=c0>>8;
           for(k=0;k<4;k++){
             var jj=ord[k],q=[0,0,0];q[ax]=plane;q[ua]=us[jj];q[va]=vs[jj];
             P.push((q[0]-n[0]/2)*S,q[1]*S,(q[2]-n[2]/2)*S);
-            var nn=[0,0,0];nn[ax]=sg;N.push(nn[0],nn[1],nn[2]);C.push(cl[0],cl[1],cl[2]);
+            var nn=[0,0,0];nn[ax]=sg;N.push(nn[0],nn[1],nn[2]);var km=VXAOL[(aoc>>(jj*2))&3];C.push(cl[0]*km,cl[1]*km,cl[2]*km);
           }
           I.push(nv,nv+1,nv+2,nv,nv+2,nv+3);nv+=4;
         }
