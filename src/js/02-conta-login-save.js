@@ -18,7 +18,9 @@ function startGame(){
   var el=$('gamejs');if(!el)return;
   var bt=$('boot');if(bt)bt.style.display='';   /* mostra a barra de carregamento do jogo */
   var done=false,run=function(){
-    if(done)return;done=true;
+    if(done)return;
+    if(!window.__THREE_OK){window.addEventListener('three-ready',run,{once:true});return}   /* three.js carrega como módulo: espera ele ficar pronto */
+    done=true;
     var s=document.createElement('script');s.text=el.textContent;document.body.appendChild(s);
     var o=$('kauth');if(o)o.remove();
   };
