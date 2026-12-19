@@ -484,11 +484,12 @@ function dkTabIcon(id){
 function dkFixOld(){
   if(!S||!S.deco)return;var bad=false;
   S.deco=S.deco.filter(function(d){
-    if(d&&DECO[d.id])return true;bad=true;
-    if(d&&/^cam_/.test(d.id||'')){var t=d.id==='cam_terra'?'terra':(d.id==='cam_tabuas'?'madeira':d.id.slice(4));if(TILET[t]){S.tiles=S.tiles||{};var k=d.x+','+d.y;if(!S.tiles[k])S.tiles[k]=t}}
+    var old=d&&(/^cam_/.test(d.id||'')||d.id==='roda_agua');if(!old)return true;bad=true;
+    if(/^cam_/.test(d.id)){var t=d.id==='cam_terra'?'terra':(d.id==='cam_tabuas'?'madeira':d.id.slice(4));if(TILET[t]){S.tiles=S.tiles||{};var k=d.x+','+d.y;if(!S.tiles[k])S.tiles[k]=t}}
     return false});
   if(bad)try{rebuildTiles()}catch(e){}
   return bad;
 }
 (function(){var rb=rebuildDeco;rebuildDeco=function(){try{dkFixOld()}catch(e){}return rb.apply(this,arguments)}})();
-try{if(dkFixOld())rebuildDeco()}catch(e){}
+/* a primeira montagem da fazenda acontece antes destes arquivos: monta de novo com todas as peças registradas */
+try{dkFixOld();rebuildDeco();COLR=null}catch(e){try{reportErr(e)}catch(_){}}
