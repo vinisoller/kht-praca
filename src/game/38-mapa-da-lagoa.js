@@ -292,13 +292,14 @@ function fshFrame(ts,dt){
     o.line.visible=o.bob.visible=true;o.bob.position.set(f.x,by2+(PZ.area==='lagoa'?LGWS:0),f.y);
     fshSetLine(o.line,a.x,1.15,a.y,f.x,by2+.1,f.y,.3);
   });
+  try{fshRodPost(ts)}catch(e){reportErr(e)}
   fshBubble();
 }
 function fshRipple(x,z,now,per,sc){var u=(now%per)/per;FSH.rip.position.set(x,PZ.area==='lagoa'?LGWS+.012:.035,z);FSH.rip.scale.setScalar((.6+u*1.6)*sc);FSH.rip.material.opacity=.6*(1-u)}
-function fshPeer(a,p){var f=p.fs;a.fs=(f&&typeof f==='object'&&+f.s>0)?{x:+f.x||0,y:+f.y||0,s:+f.s|0}:null}
+function fshPeer(a,p){var f=p.fs;a.fs=(f&&typeof f==='object'&&+f.s>0)?{x:+f.x||0,y:+f.y||0,s:+f.s|0,r:typeof f.r==='string'?f.r:'bambu',f:typeof f.f==='string'?f.f:''}:null}
 function fshPres(){
-  var F=FSH,s=F.st==='cast'||F.st==='wait'?1:(F.st==='bite'||F.st==='reel'?2:0);
-  mpPres({fs:{x:Math.round(F.tx*10)/10,y:Math.round(F.ty*10)/10,s:s}});
+  var F=FSH,s=F.cat?3:(F.st==='cast'||F.st==='wait'?1:(F.st==='bite'||F.st==='reel'?2:0)),o={x:Math.round(F.tx*10)/10,y:Math.round(F.ty*10)/10,s:s,r:(F.d&&F.d.rod)||'bambu'};
+  if(F.cat)o.f=F.cat.sp;mpPres({fs:o});
 }
 /* ---------- peixes: ícones, textos e medidas ---------- */
 function fmtCm(l){return (Math.round(l*10)/10).toFixed(1).replace('.',',')+' cm'}

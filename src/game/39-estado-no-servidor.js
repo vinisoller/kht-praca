@@ -113,7 +113,7 @@ function fshTap(){
 var fshTimer=0;
 function fshStep(ts,dt){
   var F=FSH,now=performance.now();
-  if(F.st==='cast'&&now-F.t0>=550){F.st='wait';F.t1=now}
+  if(F.st==='cast'&&now-F.t0>=900){F.st='wait';F.t1=now}   /* lançamento animado: a boia cai na água perto dos 900 ms */
   else if(F.st==='wait'&&now-F.t1>=F.wait&&F.fish){F.st='bite';F.tb=now;fshBiteMark(1);try{sfx('claim')}catch(e){}fshPres()}
   else if(F.st==='wait'&&!F.nr&&F.fish&&now-F.t1>=F.wait-(F.nd||0)){F.nr=now}
   else if(F.st==='bite'&&now-F.tb>1150){fshEnd();pzMsg('O peixe escapou… seja mais rápido!')}
@@ -176,6 +176,7 @@ function fshFinish(ok,msg){
     pzMsg(msg||'O peixe escapou!');try{sfx('err')}catch(e){}
     F.st='idle';F.fish=null;fshPres();return;
   }
+  try{if(f&&f.s)fshCatchStart(f.s)}catch(e){}   /* tira o peixe da água pendurado na linha */
   SV.call('fm_fish_land',{p_ok:true,p_perf:perf}).then(function(j){
     F.st='idle';F.fish=null;fshPres();
     if(!j||!j.ok){pzMsg(FERR[j&&j.err]||'O peixe se soltou…');return}

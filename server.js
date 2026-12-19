@@ -45,7 +45,11 @@ function sanitize(p) {
   if ('ar' in p) o.ar = p.ar === 'lagoa' ? 'lagoa' : 'praca';   /* em que área o jogador está */
   if (p.fs && typeof p.fs === 'object') {   /* linha de pesca: onde está a boia (s: 0 nada, 1 esperando, 2 fisgado) */
     const fx = num(p.fs.x, 0, 100), fy = num(p.fs.y, 0, 100), fsv = num(p.fs.s, 0, 3);
-    if (fx !== null && fy !== null && fsv !== null) o.fs = { x: Math.round(fx * 10) / 10, y: Math.round(fy * 10) / 10, s: Math.round(fsv) };
+    if (fx !== null && fy !== null && fsv !== null) {
+      o.fs = { x: Math.round(fx * 10) / 10, y: Math.round(fy * 10) / 10, s: Math.round(fsv) };
+      if (['bambu', 'fibra', 'carbono', 'mestre'].includes(p.fs.r)) o.fs.r = p.fs.r;     /* skin da vara */
+      if (typeof p.fs.f === 'string' && /^[a-z]{2,12}$/.test(p.fs.f)) o.fs.f = p.fs.f;  /* peixe que acabou de pescar */
+    }
   }
   if ('n' in p) o.n = clean(p.n, 14).replace(BAD_RE, '***') || 'Visitante';
   if ('g' in p) o.g = p.g === 'm' ? 'm' : 'f';

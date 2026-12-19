@@ -300,6 +300,7 @@ function pzAvFrame(a,ts,dt){
   if(a.sw>0)pz=vxLerp(pz,vxSitPose(a.t),vxSm(a.sw));
   var off=vxApply(R,pz);
   R.root.position.set(a.x,off*VXU,a.y);R.root.rotation.y=a.yaw;R.root.visible=true;
+  if(a.fs||a.fsR){try{fshPosePeer(a,ts)}catch(e){}}   /* pescando: segura a vara */
 }
 function pzPlace(a,x,y,h,ts){
   var s=w2s(x,h,y),el=a.el;

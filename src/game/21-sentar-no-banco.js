@@ -86,6 +86,7 @@ function vxFrame(ts,dt,moving,fx,fz){
   var u=(ts-actT)/380,hop=(au<0&&u>=0&&u<1)?Math.sin(u*Math.PI)*4:0,off=vxApply(R,p);
   R.root.position.set(S.px,(off+hop)*VXU+PGY,S.py);R.root.rotation.y=VX.yaw;R.root.visible=true;
   vxHold(R,au>=0&&!pl?pid:null,au,ptr,ts);
+  if(typeof fshPoseLocal==='function'){try{fshPoseLocal(R,ts)}catch(e){reportErr(e)}}   /* pescando: segura a vara */
 }
 /* item colhido na mão: o emoji da planta vira um bloquinho em voxel (cada pixel um cubo) que aparece na frente do peito */
 var VXIT={};
