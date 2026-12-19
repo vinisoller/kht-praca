@@ -116,7 +116,6 @@ function tileFx(tx,ty,t,out){
   }
   return true;
 }
-function fxPlantInit(){}
 function ensurePlot(p){
   var k=p.x+','+p.y;
   if(!PM[k]){

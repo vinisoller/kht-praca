@@ -259,11 +259,6 @@ function expRect(side,add){
   if(side==='s')return{x:0,y:H,w:W,h:add};
   return{x:0,y:-add,w:W,h:add};
 }
-function expScreen(side){
-  var d={e:[1,0],w:[-1,0],s:[0,1],n:[0,-1]}[side],rx=Math.sin(camAng),rz=-Math.cos(camAng),fx=-Math.cos(camAng),fz=-Math.sin(camAng);
-  var sr=d[0]*rx+d[1]*rz,su=d[0]*fx+d[1]*fz;
-  return {col:sr>0?1:0,row:su>0?0:1};
-}
 function expandPreview(side){
   if(!EXPM){EXPM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x44dd55,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));EXPM.rotation.x=-Math.PI/2;EXPM.renderOrder=-3;scene.add(EXPM)}
   if(!side){EXPM.visible=false;return}

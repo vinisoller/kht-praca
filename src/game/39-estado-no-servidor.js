@@ -123,52 +123,6 @@ function fshStep(ts,dt){
     if(now-F.t0>450&&(PZ.moving||(PZ.path&&PZ.path.length)))fshEnd()
   }
 }
-function fshReelInit(){
-  var F=FSH,f=F.fish,df=f.df||.3,bar=f.bar||0;
-  F.bs=Math.max(.16,Math.min(.55,.26*(1+bar)*(1.12-.35*df)));F.pos=.3;F.vel=0;F.fp=.6;F.ft=.6;F.tn=0;F.p=.3;F.T=0;F.maxT=0;F.pull={m:'idle',t:performance.now()+1800+Math.random()*1600};
-  F.t0r=performance.now();F.hold=0;
-  var el=document.getElementById('fsh');el.hidden=false;document.body.classList.add('fishing');
-  document.getElementById('fshfish').innerHTML=fishSvg(f.s,52,1);
-  document.getElementById('fshname').textContent='Algo grande mordeu a isca!';
-  fshDraw();
-}
-function fshReel(dt,now){
-  var F=FSH,f=F.fish,df=f.df||.3,bt=f.bt||'c',ten=f.ten||0;
-  F.vel+=(F.hold?2.7:-2.3)*dt;F.vel=Math.max(-1.6,Math.min(1.6,F.vel));F.pos+=F.vel*dt;
-  var lo=F.bs/2,hi=1-F.bs/2;
-  if(F.pos<lo){F.pos=lo;F.vel=F.vel<-.5?-F.vel*.3:0}else if(F.pos>hi){F.pos=hi;F.vel=0}
-  /* peixe */
-  if(now>=F.tn){
-    var jump=(bt==='a'&&Math.random()<.35)?1:(.22+.5*df),span=bt==='n'?.55:1;
-    F.ft=Math.max(.06,Math.min(.94,F.fp+(Math.random()*2-1)*jump*span));
-    F.tn=now+(bt==='c'?900+Math.random()*1100:(bt==='n'?420+Math.random()*600:650+Math.random()*750))*(1-.4*df);
-  }
-  var k=1.5+3*df+(bt==='n'?1.4:0);F.fp+=(F.ft-F.fp)*(1-Math.exp(-dt*k));
-  var ov=Math.abs(F.fp-F.pos)<F.bs/2+.02;F.ov=ov;
-  F.p+=(ov?.27*(1.1-.4*df):-(.10+.14*df))*dt;F.p=Math.min(1,F.p);
-  /* puxões do peixe e tensão da linha */
-  var P=F.pull;
-  if(P.m==='idle'&&now>=P.t){P.m='warn';P.t=now+650}
-  else if(P.m==='warn'&&now>=P.t){P.m='pull';P.t=now+900+Math.random()*700}
-  else if(P.m==='pull'&&now>=P.t){P.m='idle';P.t=now+(3000+Math.random()*2400)*(1-.35*df)*(bt==='a'?.72:1)}
-  if(P.m==='pull'){F.T+=F.hold?(.75+.85*df)*(1-ten)*dt:-.25*dt}else F.T-=.35*dt;
-  F.T=Math.max(0,F.T);F.maxT=Math.max(F.maxT,F.T);
-  fshDraw();
-  if(F.p>=1)fshFinish(true);
-  else if(F.p<=0)fshFinish(false,'O peixe escapou!');
-  else if(F.T>=1)fshFinish(false,'A linha arrebentou!');
-}
-function fshDraw(){
-  var F=FSH,$=function(i){return document.getElementById(i)};
-  $('fshbar').style.bottom=((F.pos-F.bs/2)*100)+'%';$('fshbar').style.height=(F.bs*100)+'%';
-  $('fshfish').style.bottom=(F.fp*100-6)+'%';
-  $('fshp').style.height=(Math.max(0,F.p)*100)+'%';
-  $('fsht').style.height=(Math.min(1,F.T)*100)+'%';
-  $('fsht').className=F.T>.7?'hot':(F.T>.4?'warm':'');
-  $('fshbar').className=F.ov?'on':'';
-  var w=$('fshwarn');w.className=F.pull.m==='warn'?'warn':(F.pull.m==='pull'?'pull':'');
-  w.textContent=F.pull.m==='warn'?'⚠ O peixe vai puxar!':(F.pull.m==='pull'?'🛑 SOLTE!':(F.hold?'Segurando…':'Segure para subir a barra'));
-}
 function fshFinish(ok,msg){
   var F=FSH,perf=F.maxT<.6,f=F.fish;F.cd=performance.now()+3000;
   F.st='res';document.getElementById('fsh').hidden=true;document.body.classList.remove('fishing');fshPres();

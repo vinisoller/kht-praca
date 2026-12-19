@@ -7,7 +7,7 @@
   function on(){return !!window.PPX&&!E.fail&&cfg('pp')}
   function init(){
     var PP=window.PPX;
-    E.c=new PP.EffectComposer(renderer,{multisampling:Math.min(4,(renderer.capabilities&&renderer.capabilities.maxSamples)||0)});
+    E.c=new PP.EffectComposer(renderer,{multisampling:Math.min(cfg('hq')?4:2,(renderer.capabilities&&renderer.capabilities.maxSamples)||0)});
     E.c.addPass(new PP.RenderPass(scene,cam));
     E.bloom=new PP.SelectiveBloomEffect(scene,cam,{intensity:1.6,luminanceThreshold:0,luminanceSmoothing:.1,mipmapBlur:true,radius:.62});
     E.bloom.ignoreBackground=true;

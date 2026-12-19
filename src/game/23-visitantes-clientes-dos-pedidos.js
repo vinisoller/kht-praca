@@ -6,7 +6,6 @@ ICO['\ud83e\ude99']=KOIN_URI;
 var PKOIN_URI='@@IMG:pkoin-uri.svg@@';ICO['\ud83d\udcb5']=PKOIN_URI;
 /* DSL de ícones em voxel: 1 célula = 0.1 do mundo. Caixas [x0,y0,z0,x1,y1,z1,cor] */
 var VIC={};
-function VB(arr){return function(){}}
 (function(){
   var C={wood:0x8a5a2b,wood2:0xb98a55,wood3:0x5c3a1c,tan:0xd9a85a,tan2:0xb9833f,red:0xd9443a,red2:0xa8322a,green:0x5cb85c,green2:0x3f8f3a,green3:0x8fd16a,gold:0xf2c230,gold2:0xc99a12,gold3:0xffe07a,steel:0xd3dae0,steel2:0x8f9ba7,steel3:0x5f6b78,stone:0xa4aab0,stone2:0x7a8087,blue:0x3b82c4,blue2:0x2a5f94,blue3:0x7fb6ea,par:0xf3e2b5,par2:0xd9c28a,white:0xffffff,black:0x2b2b2b,brown:0x6b4a2f,orange:0xf08a24,pink:0xf2a0b8,sky:0x8fd0f0,soil:0x5a3a22,soil2:0x432916,purple:0x8e5bbf,yellow:0xf7d94c};
   VIC.C=C;

@@ -79,7 +79,13 @@ function dk2Geo(key,fn){return GEOC[key]||voxGeo(fn(),key)}
 function dk2M(key,fn){return dkMesh(dk2Geo('dk2|'+key,fn))}
 function dk2Glow(key,fn,mat){var m=new THREE.Mesh(dk2Geo('dk2g|'+key,fn),mat||new THREE.MeshBasicMaterial({vertexColors:true}));return m}
 function dk2Lamp(g,mat,pts,o){var L=g.userData.lamps||(g.userData.lamps=[]);o=o||{};pts.forEach(function(p){L.push({mat:mat,dx:p[0],dy:p[1],dz:p[2],pool:o.pool,fire:o.fire})})}
-function dk2An(g,fn){var L=g.userData.anl||(g.userData.anl=[]);L.push(fn);if(!g.userData.an)g.userData.an=function(ts){var t=ts/1000;for(var i=0;i<L.length;i++)L[i](t)}}
+var DKFR={t:-1,f:new THREE.Frustum(),m:new THREE.Matrix4(),s:new THREE.Sphere(),b:new THREE.Box3()};
+function dk2OnScreen(g){
+  try{var n=performance.now();if(n-DKFR.t>30){DKFR.t=n;cam.updateMatrixWorld();DKFR.m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);DKFR.f.setFromProjectionMatrix(DKFR.m)}
+    if(!g.parent)return true;var r=g.userData.rad;if(r==null){DKFR.b.setFromObject(g);r=g.userData.rad=DKFR.b.isEmpty()?2:DKFR.b.getSize(new THREE.Vector3()).length()/2+.5}
+    g.getWorldPosition(DKFR.s.center);DKFR.s.center.y+=r*.4;DKFR.s.radius=r;return DKFR.f.intersectsSphere(DKFR.s)}catch(e){return true}
+}
+function dk2An(g,fn){var L=g.userData.anl||(g.userData.anl=[]);L.push(fn);if(!g.userData.an)g.userData.an=function(ts){if(!dk2OnScreen(g))return;var t=ts/1000;for(var i=0;i<L.length;i++)L[i](t)}}
 function dk2Grp(x,y,z){var g=new THREE.Group();g.position.set(x||0,y||0,z||0);return g}
 function dk2Box(w,h,d,c,op){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),op!=null?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false}):new THREE.MeshLambertMaterial({color:c}))}
 function dk2Ph(dd){return dd?((dd.x|0)*1.37+(dd.y|0)*2.11)%6.283:0}
@@ -99,7 +105,6 @@ function dk2Bird(col,bel){
   g.userData.flap=function(t,on){var r=on?Math.sin(t*38)*.9:-.15;p1.rotation.x=-r;p2.rotation.x=-r};
   g.userData.head=b;return g;
 }
-function dk2Ring(g,y,col){var m=dk2Box(.3,.004,.3,col||0xffffff,.0);m.position.y=y;g.add(m);return m}
 
 /* ---------- ILUMINAÇÃO ---------- */
 var DK2B={};
@@ -203,13 +208,28 @@ DK2B.vela_pote=function(dd){
 /* ---------- ÁGUA ---------- */
 function dk2Water(a,x0,x1,y,z0,z1){dkB(a,x0,x1,y-.012,y,z0,z1,DK2W.a)}
 /* gotas que caem em arco e anéis na água */
-function dk2Drops(g,n,src,dst,dur,ph){
-  var D=[];for(var i=0;i<n;i++){var m=dk2Box(.03,.045,.03,0xcdeefa,.9);g.add(m);D.push(m)}
-  return function(t){D.forEach(function(m,i){var u=(t/dur+i/n+ph)%1,s=src(i),d=dst(i);m.position.set(s[0]+(d[0]-s[0])*u,s[1]+(d[1]-s[1])*u+(s[3]||0)*u*(1-u)*4,s[2]+(d[2]-s[2])*u);m.material.opacity=.85*(1-Math.max(0,u-.85)*6)})};
+var DK2IM={};
+function dk2IM(kind){
+  if(DK2IM[kind])return DK2IM[kind];
+  var o=kind==='drop'?{g:new THREE.BoxGeometry(.03,.045,.03),m:new THREE.MeshBasicMaterial({color:0xcdeefa,transparent:true,opacity:.85,depthWrite:false})}
+   :kind==='ring'?{g:new THREE.BoxGeometry(1,.004,1),m:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false})}
+   :{g:new THREE.BoxGeometry(1,.004,1),m:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false})};
+  return DK2IM[kind]=o;
 }
+var _dkM=new THREE.Matrix4(),_dkQ=new THREE.Quaternion(),_dkP=new THREE.Vector3(),_dkS=new THREE.Vector3(),_dkC=new THREE.Color(),_dkW=new THREE.Color(0x4fa8d8),_dkWh=new THREE.Color(0xffffff);
+function dk2Inst(g,kind,n){var R=dk2IM(kind),m=new THREE.InstancedMesh(R.g,R.m,n);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(var i=0;i<n;i++){_dkP.set(0,-50,0);_dkS.set(0,0,0);_dkM.compose(_dkP,_dkQ,_dkS);m.setMatrixAt(i,_dkM)}g.add(m);return m}
+function dk2Set(m,i,x,y,z,sx,sy,sz){_dkP.set(x,y,z);_dkS.set(sx,sy,sz);_dkM.compose(_dkP,_dkQ,_dkS);m.setMatrixAt(i,_dkM)}
+/* gotas que caem em arco (somem encolhendo no fim) */
+function dk2Drops(g,n,src,dst,dur,ph){
+  var m=dk2Inst(g,'drop',n),S0=[],D0=[];for(var i=0;i<n;i++){S0.push(src(i));D0.push(dst(i))}
+  return function(t){for(var i=0;i<n;i++){var u=(t/dur+i/n+ph)%1,s=S0[i],d=D0[i],k=u>.85?Math.max(0,1-(u-.85)*6):1;
+    dk2Set(m,i,s[0]+(d[0]-s[0])*u,s[1]+(d[1]-s[1])*u+(s[3]||0)*u*(1-u)*4,s[2]+(d[2]-s[2])*u,k,k,k)}m.instanceMatrix.needsUpdate=true};
+}
+/* anéis na água: crescem e somem na cor da água */
 function dk2Ripples(g,pts,y,ph,sz){
-  var R=pts.map(function(){var m=dk2Box(sz||.2,.004,sz||.2,0xffffff,0);m.position.y=y;g.add(m);return m});
-  return function(t){R.forEach(function(m,i){var u=(t*.7+i/R.length+ph)%1,p=pts[i];m.position.x=p[0];m.position.z=p[1];m.scale.setScalar(.3+u*1.4);m.material.opacity=.45*(1-u)})};
+  var n=pts.length,m=dk2Inst(g,'ring',n);sz=sz||.2;for(var i=0;i<n;i++)m.setColorAt(i,_dkWh);
+  return function(t){for(var i=0;i<n;i++){var u=(t*.7+i/n+ph)%1,p=pts[i],k=(.3+u*1.4)*sz;dk2Set(m,i,p[0],y,p[1],k,1,k);_dkC.copy(_dkWh).lerp(_dkW,u);m.setColorAt(i,_dkC)}
+    m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true};
 }
 DK2B.chafariz_tijolo=function(dd){
   var g=new THREE.Group(),B=[0xb5523b,0xa8472f,0xc25e45,0x9e4430],ph=dk2Ph(dd);
@@ -278,9 +298,8 @@ DK2B.riacho=function(dd){
     for(i=0;i<3;i++){var fx=(R()-.5)*.8,fz=(R()-.5)*.8;if(Math.abs(fx)>.36||Math.abs(fz)>.36)dkB(a,fx-.015,fx+.015,.012,.12,fz-.015,fz+.015,0x5c9a3c)}
     return a}));
   /* listras de correnteza andando no sentido do riacho */
-  var ax=(m[1]==='1'||m[3]==='1')&&!(m[0]==='1'&&m[2]==='1')?'x':'z',L=[];
-  for(i=0;i<4;i++){var s=dk2Box(ax==='x'?.16:.03,.004,ax==='x'?.03:.16,0xffffff,.5);s.position.y=.047;inner.add(s);L.push(s)}
-  var ph=dk2Ph(dd);dk2An(g,function(t){L.forEach(function(s,i){var u=((t*.45+i/4+ph)%1)-.5,o=((i*37)%10/10-.5)*.4;if(ax==='x')s.position.set(u,.047,o);else s.position.set(o,.047,u);s.material.opacity=.45*(1-Math.abs(u)*2)})});
+  var ax=(m[1]==='1'||m[3]==='1')&&!(m[0]==='1'&&m[2]==='1')?'x':'z',L=dk2Inst(inner,'streak',4);
+  var ph=dk2Ph(dd);dk2An(g,function(t){for(var i=0;i<4;i++){var u=((t*.45+i/4+ph)%1)-.5,o=((i*37)%10/10-.5)*.4,k=1-Math.abs(u)*2;if(ax==='x')dk2Set(L,i,u,.047,o,.16*k,1,.03);else dk2Set(L,i,o,.047,u,.03,1,.16*k)}L.instanceMatrix.needsUpdate=true});
   return g;
 };
 function dk2Ponte(pedra){return function(){
@@ -515,3 +534,36 @@ function tintSet(c){
 (function(){var lr=lampReg;lampReg=function(g,d,o){lr(g,d,o);try{var M=new Set();if(g.userData.lamp&&g.userData.lamp.mat)M.add(g.userData.lamp.mat);(g.userData.lamps||[]).forEach(function(l){if(l.mat)M.add(l.mat)});
   if(M.size)g.traverse(function(x){if(x.isMesh&&M.has(x.material)){x.renderOrder=9999;x.material.transparent=true}})}catch(e){}}})();
 try{rebuildDeco();COLR=null}catch(e){try{reportErr(e)}catch(_){}}
+
+/* ---------- desempenho: sombras ----------
+   1) peças rentes ao chão ou finas não fazem sombra (cercas, portões, pedrinhas do lago, riachos, pontes, laguinho)
+   2) a sombra é redesenhada no máximo ~25 vezes por segundo (antes: a cada quadro) */
+var NOSH={lago:1,riacho:1,ponte_madeira:1,ponte_pedra:1,laguinho_patos:1,lagop:0};
+function shadowTrim(){try{DG.forEach(function(g){var d=g.userData&&g.userData.dd;if(!d)return;if(NOSH[d.id]||isFence(d.id)||isGate(d.id))g.traverse(function(o){if(o.isMesh)o.castShadow=false})})}catch(e){}}
+(function(){var rb=rebuildDeco;rebuildDeco=function(){var r=rb.apply(this,arguments);shadowTrim();SHW.t=0;return r}})();
+var SHW={t:0};
+(function(){
+  try{renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true}catch(e){return}
+  var r0=renderer.render;
+  renderer.render=function(s,c){var n=performance.now();if(n-SHW.t>=40){SHW.t=n;renderer.shadowMap.needsUpdate=true}return r0.apply(this,arguments)};
+})();
+shadowTrim();
+
+/* ---------- desempenho: qualidade gráfica (Configurações › Gráficos)
+   Alta resolução ligada = como antes (até 2× e bordas 4×); desligada = até 1,5× e bordas 2× (padrão no celular).
+   Sombras desligadas = modo leve. ---------- */
+(function(){
+  var mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')||(('ontouchstart' in window)&&Math.min(screen.width,screen.height)<820);
+  S.cfg=S.cfg||{};if(S.cfg.hq===undefined&&mob)S.cfg.hq=0;
+  try{var g=SETV.filter(function(x){return x[0]==='Gráficos'})[0];if(!g){g=['Gráficos',[]];SETV.push(g)}
+    if(!g[1].some(function(c){return c[0]==='hq'}))g[1].push(['hq','🔍 Alta resolução','Imagem mais nítida, mas pesa mais. No celular já vem desligada; ligue só se o aparelho aguentar.'],['sh','🌗 Sombras','Sombras das construções, árvores, bichos e do personagem. Desligar deixa o jogo bem mais leve.'])}catch(e){}
+  var Q={hq:null,sh:null};
+  function mats(){scene.traverse(function(o){var m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(function(x){x.needsUpdate=true})})}
+  function apply(){
+    var hq=cfg('hq'),sh=cfg('sh');
+    if(hq!==Q.hq){var pr=Math.min(devicePixelRatio||1,hq?2:1.5);if(Math.abs(renderer.getPixelRatio()-pr)>.01){renderer.setPixelRatio(pr);try{resize()}catch(e){}}
+      try{var E=window.EFX;if(E&&E.c){E.c.multisampling=Math.min(hq?4:2,(renderer.capabilities&&renderer.capabilities.maxSamples)||0);E.w=0}}catch(e){}Q.hq=hq}
+    if(sh!==Q.sh){if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;mats();SHW.t=0}Q.sh=sh}
+  }
+  apply();setInterval(apply,800);
+})();

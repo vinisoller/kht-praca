@@ -51,15 +51,6 @@ function lgPut(id,x,y,r){
   if(d&&isT){LGTR.push([x,y]);var m=PZ.g.children[PZ.g.children.length-1];if(m)m.scale.multiplyScalar(1.75+((x*7+y*3)%5)*.08)}
   return d;
 }
-function lgShimmer(seed){
-  var cv=document.createElement('canvas');cv.width=LW*16;cv.height=LH*16;var c=cv.getContext('2d'),x,y,k;
-  for(y=0;y<LH;y++)for(x=0;x<LW;x++){
-    if(pzTile(x,y)!==3)continue;var h=thash(x*5+seed,y*11+seed*3);
-    c.fillStyle='rgba(255,255,255,.55)';
-    for(k=0;k<2;k++){var px=(h>>(k*5))&7,py=(h>>(k*4+3))&11;c.fillRect(x*16+px+2,y*16+py+1,5+(k*2),1);c.fillRect(x*16+px+5,y*16+py+2,3,1)}
-  }
-  var t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;
-}
 function lgBuild(){
   var g=PZ.g=new THREE.Group();scene.add(g);PZ.solid=new Uint8Array(PW*PH);PZ.benches=[];LGTR=[];
   var tx=new THREE.CanvasTexture(pzGroundCanvas());tx.magFilter=THREE.NearestFilter;

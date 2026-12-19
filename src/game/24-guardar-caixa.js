@@ -68,7 +68,6 @@ function ring(u,v,cx,cy,r1,r2){var d=Math.hypot(u+.5-cx,v+.5-cy);return d>=r1&&d
 function ang(u,v,cx,cy){return Math.atan2(v+.5-cy,u+.5-cx)*180/Math.PI}
 
 function pip(x,y,P){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
-function inA(a,a0,a1){return a>=a0&&a<=a1}
 function lineD(u,v,x0,y0,x1,y1,w){var dx=x1-x0,dy=y1-y0,t=((u+.5-x0)*dx+(v+.5-y0)*dy)/(dx*dx+dy*dy);if(t<0||t>1)return false;var px=x0+t*dx,py=y0+t*dy;return Math.hypot(u+.5-px,v+.5-py)<=w}
 /* colher tudo: cesta com foice */
 D.colher=function(){var m=VIC.mk();

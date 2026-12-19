@@ -108,13 +108,6 @@ function fertPopOpen(){
 
 /* ===== amigos e visitas ===== */
 var VFR=null;
-function visitFriendFrame(ts){
-  var a=VFR;if(!a||!a.R)return;
-  a.t=ts/1000;var yt=Math.atan2(S.px-a.x,S.py-a.y),dd=yt-a.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));a.yaw+=dd*.08;
-  var off=vxApply(a.R,vxIdlePose(a.t));
-  a.R.root.position.set(a.x,off*VXU,a.y);a.R.root.rotation.y=a.yaw;a.R.root.visible=true;
-  var sp=w2s(a.x,2.15,a.y);a.el.style.display='block';a.el.style.left=sp.x+'px';a.el.style.top=sp.y+'px';
-}
 function visitTap(e){
   pzCardClose();
   var oa=null,od=44;Object.keys(FM.av||{}).forEach(function(id){var a=FM.av[id];if(!a||!a.ow||!a.R)return;var s2=w2s(a.x,Math.max(.9,(a.h||1.9)*.5),a.y),d2=Math.hypot(e.clientX-s2.x,e.clientY-s2.y);if(d2<od){od=d2;oa=a}});

@@ -343,12 +343,6 @@ function psHTML(n){
   return m?'<div class="pst"><b>'+m[1]+'</b>'+(m[2]?'<span>'+m[2]+'</span>':'')+'</div>':'<div class="pst">'+n+'</div>';
 }
 function fmtEff(s){return s<60?(Math.round(s*10)/10)+'s':fmtDur(s)}
-function prLine(c){
-  var l=prestige(c.id),n=(S.pr&&S.pr[c.id])||0,st='';
-  for(var i=0;i<l;i++)st+='⭐';
-  if(l>=4)return st+' Prestígio máximo<br>+'+goldBonus(c,4)+' Koins · −5% tempo';
-  return (st||'☆')+' Prestígio '+l+' · '+n+'/'+PTH[l]+'<br>Próximo: +'+goldBonus(c,l+1)+' Koins · −'+((l+1)*1.25)+'% tempo';
-}
 function today(){var d=nowD();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function r5(n){return Math.max(5,Math.round(n/5)*5)}
 function genQuests(){
@@ -427,9 +421,6 @@ function openSettings(tab){
   });
 }
 function qSplit(t){var m=String(t).match(/^(\S+)\s+([\s\S]*)$/);return m?[m[1],m[2]]:['',t]}
-function qCard(ic,nm,pct,txt,rw,st,wide){
-  return '<div class="quest qc'+(st.cls||'')+(wide?' qw':'')+'"'+(wide?' style="grid-column:span '+wide+'"':'')+'><div class="qi">'+ic+'</div><div class="qm"><div class="qn">'+esc(nm)+'</div><div class="qr">'+rw+'</div></div><div class="apb"><i style="width:'+pct+'%"></i><span>'+txt+'</span></div>'+(st.done?'<div class="ap">'+st.done+'</div>':st.btn||'')+'</div>';
-}
 /* aba Hoje: missões do dia, baú do dia e meta da semana */
 function openToday(){
   if(SV.on&&SV.qNeed()){SV.call('fm_quests',{}).then(function(j){if(j&&j.ok)openToday();else SV.err(j)});return}

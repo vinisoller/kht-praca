@@ -91,36 +91,8 @@ function flyGlow(){
   g.addColorStop(0,'rgba(255,252,210,1)');g.addColorStop(.16,'rgba(236,255,120,.9)');g.addColorStop(.45,'rgba(190,240,60,.28)');g.addColorStop(1,'rgba(160,220,40,0)');
   x.fillStyle=g;x.fillRect(0,0,48,48);FLYG=c;return c;
 }
-function flyDraw(cx,t,night,fx,fz,proj,sc){
-  if(night<.02)return;
-  var CS=8,i0=Math.floor((fx-13)/CS),i1=Math.floor((fx+13)/CS),j0=Math.floor((fz-13)/CS),j1=Math.floor((fz+13)/CS),gl=flyGlow(),W0=.5236;
-  cx.globalCompositeOperation='lighter';
-  for(var ci=i0;ci<=i1;ci++)for(var cj=j0;cj<=j1;cj++)for(var k=0;k<4;k++){
-    var s=k*7,r1=glH(ci,cj,300+s),r2=glH(ci,cj,301+s),r3=glH(ci,cj,302+s),r4=glH(ci,cj,303+s),r5=glH(ci,cj,304+s),r6=glH(ci,cj,305+s);
-    var wx=1+Math.floor(r4*3),wz=1+Math.floor(r5*3),wb=2+Math.floor(r6*4);
-    var x=ci*CS+r1*CS+Math.sin(t*W0*wx+r3*6.28)*1.5,z=cj*CS+r2*CS+Math.cos(t*W0*wz+r1*6.28)*1.5,y=.35+.5*r3+.18*Math.sin(t*W0*wb+r2*6.28);
-    var b=Math.sin(t*W0*wb+r5*6.28);b=b>0?b*b:0;var al=night*(.12+.88*b);if(al<.03)continue;
-    var p=proj(x,y,z),rad=(12+10*r3)*sc;
-    cx.globalAlpha=Math.min(1,al);cx.drawImage(gl,p[0]-rad,p[1]-rad,rad*2,rad*2);
-  }
-  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
-}
 /* ---- folhas ao vento: 6 folhas cruzando a tela devagar, cada uma com seu ciclo (divisor de 12 s) ---- */
 var LEAFC=[0x6dbd3a,0x4f9a2f,0x8fcf4a,0xe3b13a,0xd9792b,0x5aa83a];
-function leafDraw(cx,t,day,w,h,sc){
-  if(day<.02)return;
-  var Ts=[12,6,12,8,12,6];
-  for(var i=0;i<6;i++){
-    var T=Ts[i],q=t/T+i*.19,cyc=Math.floor(q),p=q-cyc,r1=glH(i,cyc,400),r2=glH(i,cyc,401),r3=glH(i,cyc,402);
-    var x=(r1*1.1-.2)*w+p*(h*.55)+Math.sin(p*6.2832*(2+Math.floor(r2*2))+r3*6.28)*26*sc,y=-16*sc+p*(h+32*sc),rot=p*6.2832*(1+Math.floor(r3*2))+r1*6.28;
-    var al=day*Math.min(1,p*10,(1-p)*10);if(al<.03)continue;
-    var col=LEAFC[Math.floor(r2*LEAFC.length)%LEAFC.length],s=Math.max(2,sc*3),flip=Math.cos(p*6.2832*5+r1*6)*.8+.2;
-    cx.save();cx.globalAlpha=al;cx.translate(x,y);cx.rotate(rot);cx.scale(1,flip);
-    cx.fillStyle='#'+('000000'+col.toString(16)).slice(-6);cx.fillRect(-s*2,-s,s*4,s*2);
-    cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(-s*2,-s*.3,s*3,s*.6);
-    cx.restore();
-  }
-}
 /* adaptador three da vida no chão: geometria em blocos de 8×8 tiles (só refaz o bloco que mudou) + canvas 2D por cima do escurecimento */
 var GL={ch:{},sg:'',t:0,uT:{value:0},uP:{value:null},mat:null,cv:null,cx:null,shown:false,CS:8};
 function glOcc(){

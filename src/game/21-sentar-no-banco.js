@@ -674,7 +674,6 @@ function produce(d,rid,quiet){
   d.jobs.push({r:rid,t:Date.now()});d.last=rid;save();sfx('plant');buzz(12);
   if(quiet)say(PROD[rid].e+' '+PROD[rid].n+' em produção.');else wsDialog(d,true);
 }
-function redoJob(d){if(d.last&&recOf(d.last))produce(d,d.last,true)}
 /* tempo curto para as casas da fila (cabe em 52px): 45s · 12m 30s · 1h 23m · 23h 59m */
 function fmtDurC(s){s=Math.ceil(s);if(s<60)return s+'s';if(s<3600){var m=Math.floor(s/60),c=s%60;return m+'m'+(c&&m<10?' '+c+'s':'')}var h=Math.floor(s/3600),mm=Math.floor(s%3600/60);return h+'h'+(mm?' '+mm+'m':'')}
 function wsSlotsHTML(d){

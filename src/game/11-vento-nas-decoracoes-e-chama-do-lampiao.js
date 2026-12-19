@@ -270,25 +270,11 @@ function pineVox(v){
 /* plantas */
 var CAMDIR=new THREE.Vector3(12,11,12).normalize();
 var PM={},PTXC={},PK=Math.SQRT2/48;
-function ptx(src){if(!PTXC[src]){var t=new THREE.TextureLoader().load(src);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;PTXC[src]=t}return PTXC[src]}
 /* Prévias da loja: renderizadas dos modelos 3D reais (construções e animais) */
 var BPRV={"porteira":[115,112,"@@IMG:img-24.webp@@"],"peixaria":[128,112,"@@IMG:img-25.webp@@"],"galinha": [87, 112, "@@IMG:img-26.webp@@"], "vaca": [112, 112, "@@IMG:img-27.webp@@"], "porco": [113, 112, "@@IMG:img-28.webp@@"], "ovelha": [110, 112, "@@IMG:img-29.webp@@"], "colmeia": [79, 112, "@@IMG:img-30.webp@@"], "galinheiro":[158,112,"@@IMG:img-31.webp@@"], "chiqueiro":[149,112,"@@IMG:img-32.webp@@"], "celeiro":[142,112,"@@IMG:img-33.webp@@"], "galpao":[119,112,"@@IMG:img-34.webp@@"], "moinho":[86,112,"@@IMG:img-35.webp@@"], "padaria":[126,112,"@@IMG:img-36.webp@@"], "queijaria":[104,112,"@@IMG:img-37.webp@@"], "composteira":[138,112,"@@IMG:img-38.webp@@"], "casa":[102,112,"@@IMG:img-39.webp@@"], "casacampo":[119,112,"@@IMG:img-40.webp@@"], "casagrande":[103,112,"@@IMG:img-41.webp@@"], "arvore": [72, 112, "@@IMG:img-42.webp@@"], "flores": [120, 112, "@@IMG:img-43.webp@@"], "cerca": [122, 112, "@@IMG:img-44.webp@@"], "banco": [91, 112, "@@IMG:img-45.webp@@"], "poco": [90, 112, "@@IMG:img-46.webp@@"], "espantalho": [61, 112, "@@IMG:img-47.webp@@"], "girassol": [67, 112, "@@IMG:img-48.webp@@"], "margarida": [126, 112, "@@IMG:img-49.webp@@"], "tulipas": [150, 109, "@@IMG:img-50.webp@@"], "lavanda": [128, 112, "@@IMG:img-51.webp@@"], "rosas": [125, 112, "@@IMG:img-52.webp@@"], "pinheiro": [48, 112, "@@IMG:img-53.webp@@"], "cerejeira": [66, 112, "@@IMG:img-54.webp@@"], "espantalho2": [68, 112, "@@IMG:img-55.webp@@"], "espantalho3": [63, 112, "@@IMG:img-56.webp@@"], "feno": [142, 112, "@@IMG:img-57.webp@@"], "carrinho": [140, 112, "@@IMG:img-58.webp@@"], "barril": [76, 112, "@@IMG:img-59.webp@@"], "caixotes": [97, 112, "@@IMG:img-60.webp@@"], "lenha": [123, 112, "@@IMG:img-61.webp@@"], "aboboras": [141, 112, "@@IMG:img-62.webp@@"], "correio": [61, 112, "@@IMG:img-63.webp@@"], "placa": [69, 112, "@@IMG:img-64.webp@@"], "bebedouro": [128, 112, "@@IMG:img-65.webp@@"], "piquenique": [142, 112, "@@IMG:img-66.webp@@"], "fonte": [103, 112, "@@IMG:img-67.webp@@"], "lampiao": [33, 112, "@@IMG:img-68.webp@@"]};
 function pvimg(id,fb,hh){var p=BPRV[id];if(typeof ANIMALS!=='undefined'&&ANIMALS[id]&&ANIMALS[id].sp)p=null;if(!p){if(typeof ANIMALS!=='undefined'&&ANIMALS[id]&&ANIMALS[id].sp)return animalImg(id,hh||60);if(DECO[id]&&DECO[id].trophy)return trophyImg(DECO[id].trophy,hh||36);return fb}var h=hh||p[1]/2,w=hh?Math.round(p[0]*hh/p[1]):p[0]/2;return '<img class="pvi" src="'+p[2]+'" alt="" style="width:'+w+'px;height:'+h+'px">'}
 function cicon(id,hh){var vu=null,st='height:'+hh+'px;width:'+hh+'px;vertical-align:middle';if(id in VXIC||!vxTree(id))vu=vxIconURL(id);if(vu)return '<img src="'+vu+'" alt="" style="'+st+'">';vxLater(id);return '<img data-vxi="'+id+'" src="@@IMG:img-23.gif@@" alt="" style="'+st+'">'}
 var PSCALE=.7;
-function tileGeo(){
-  var g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute([-.5,0,-.5, .5,0,-.5, .5,0,.5, -.5,0,.5],3));
-  function uv(x,y){return [x/50,1-y/96]}
-  g.setAttribute('uv',new THREE.Float32BufferAttribute([].concat(uv(25,61),uv(49,78.5),uv(25,96),uv(1,78.5)),2));
-  g.setIndex([0,2,1,0,3,2]);return g;
-}
-function tileUV(geo,r){
-  function uv(x,y){return [x/50,1-y/96]}
-  var U=[uv(25,61),uv(49,78.5),uv(25,96),uv(1,78.5)],a=[];
-  for(var i=0;i<4;i++)a=a.concat(U[(i-r+4)%4]);
-  geo.setAttribute('uv',new THREE.Float32BufferAttribute(a,2));
-}
 var FZT=null;
 function fzTex(){
   if(FZT)return FZT;

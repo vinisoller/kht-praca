@@ -440,15 +440,6 @@ var ORDMAX=5,ORDLV=10;
 function ordOn(){return false}
 var RRMAX=3;
 function ordDay(){if(SV.on){if(!S.od)S.od={day:today(),n:0,rr:0};if(!S.od.rr)S.od.rr=0;return S.od}var t=today();if(!S.od||S.od.day!==t)S.od={day:t,n:0,rr:0};if(!S.od.rr)S.od.rr=0;return S.od}
-function rerollOrder(i){
-  if(SV.on)return SV.reroll(i);
-  var o=S.ord[i],od=ordDay();
-  if(!o||!o.items||o.rr)return;
-  if(od.rr>=RRMAX){say('Você já trocou '+RRMAX+' pedidos hoje.');return}
-  var n=null,old=o.items.map(function(it){return it.k}).sort().join();
-  for(var t=0;t<8;t++){n=genOrder();if(n.items.map(function(it){return it.k}).sort().join()!==old)break}
-  n.rr=1;S.ord[i]=n;od.rr++;save();sfx('plant');say('🎲 Novo pedido: '+n.av+' '+n.nm+'. Trocas hoje: '+od.rr+'/'+RRMAX+'.');openOrders();
-}
 function ensureOrders(){
   if(SV.on){S.ord=S.ord||[null,null,null];return}
   S.ord=S.ord||[null,null,null];
@@ -473,16 +464,9 @@ function genWeeklyOrder(){
   return{av:cu[0],nm:cu[1],items:items,gold:r5(gold*(hg?1.5:.7)+400*L),xp:Math.round(xp*.9+40*L),rw:rw};
 }
 function ensureWO(){if(SV.on)return;var k=weekKey(),L=level().l;if(!S.wo||S.wo.wk!==k||!S.wo.o||(!S.wo.done&&S.wo.lv!==L&&!S.wo.o.items.some(function(i){return i.got>0})))S.wo={wk:k,lv:L,o:genWeeklyOrder(),done:S.wo&&S.wo.wk===k?!!S.wo.done:false}}
-function deliverWeekly(){
-  if(SV.on)return SV.weekly();
-  ensureWO();var w=S.wo,o=w.o;if(w.done||!ordDone(o))return;
-  if(hasGalpao())o.items.forEach(function(it){S.inv[it.k]=Math.max(0,(S.inv[it.k]||0)-it.n)});
-  w.done=true;S.st.ordn=(S.st.ordn||0)+1;qAdd('order',1);var r={c:o.gold,xp:o.xp,items:o.rw};grantRew(r);showRew('Pedido da semana entregue!',r,openOrders);
-}
 function ordHave(it){return hasGalpao()?Math.min(it.n,(S.inv&&S.inv[it.k])||0):(it.got||0)}
 function ordDone(o){return !!(o&&o.items&&o.items.every(function(i){return ordHave(i)>=i.n}))}
 function ordReady(){return 0}
-function ordReadyOld(){if(!ordOn())return 0;var n=0;(S.ord||[]).forEach(function(o){if(ordDone(o))n++});if(S.wo&&!S.wo.done&&ordDone(S.wo.o))n++;return n}
 function ordAdd(id){
   if(!ordOn()||hasGalpao())return;
   if(S.wo&&!S.wo.done&&S.wo.o&&S.wo.o.items)S.wo.o.items.some(function(i){if(i.k==='c:'+id&&i.got<i.n){i.got++;return true}return false});
@@ -492,31 +476,7 @@ function ordAdd(id){
   });
 }
 function bindQT(){document.querySelectorAll('#mb .tab[data-qt]').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-qt');if(t==='q')openQuests();else if(t==='h')openToday();else if(t==='o')openOrders();else if(t==='p')openProg();else openDaily()}})}
-function ordChip(it,full){var hv=ordHave(it);return '<span class="oc'+(hv>=it.n?' ok':'')+'" title="'+esc(stockName(it.k))+'">'+stockIcon(it.k,full?22:18)+(full?'<span>'+esc(stockName(it.k))+'</span>':'')+'<b>'+hv+'/'+it.n+'</b></span>'}
 var HEADAV={};
-function fillOrdAv(){
-  document.querySelectorAll('#mb .oav[data-nm]').forEach(function(el){
-    var nm=el.getAttribute('data-nm');
-    function put(u){if(el.isConnected&&u)el.innerHTML='<img src="'+u+'" alt="" style="width:100%;height:100%;border-radius:50%;display:block;image-rendering:auto">'}
-    var ck=nm+(vx3()?'|3':'|2');
-    if(HEADAV[ck]){put(HEADAV[ck]);return}
-    try{
-      var lk=visLook(nm);
-      if(vx3()){try{var u3=vxShot(lk.g,lk.eq,lk.hr,'face',45);HEADAV[ck]=u3;put(u3);return}catch(e3){VXB=null}}
-    }catch(e){}
-  });
-}
-function deliverOrder(i){
-  if(SV.on)return SV.deliver(i);
-  var o=S.ord[i];if(!ordDone(o))return;
-  var od=ordDay();if(od.n>=ORDMAX){say('Você já atendeu '+ORDMAX+' pedidos hoje.');return}
-  var before=level().l;
-  if(hasGalpao())o.items.forEach(function(it){S.inv[it.k]=Math.max(0,(S.inv[it.k]||0)-it.n)});
-  S.coins+=o.gold;S.xp+=o.xp;S.st.earned+=o.gold;S.st.ordn=(S.st.ordn||0)+1;od.n++;S.ord[i]={wait:Date.now()+45000};qAdd('order',1);ensureOrders();save();hud();
-  sfx('gold');buzz([15,30,15]);rewardFx({c:o.gold},1);say(o.av+' '+o.nm+' agradece: +'+o.gold+' Koins, +'+o.xp+' XP!'+(level().l>before?' Subiu para o nível '+level().l+'!':''));
-  if(level().l>before)levelFx(level().l);
-  openOrders();
-}
 /* resumo de quando você estava fora */
 function offlineSummary(){
   var now=Date.now(),away=OFF0?(now-OFF0)/1000:0;if(away<180)return;

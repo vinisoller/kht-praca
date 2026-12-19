@@ -24,24 +24,6 @@ function fly2Pos(ci,cj,k,t,CS){
           .28+.55*r3+.16*Math.sin(t*(.5+r4)+r2*6.28),
           cj*CS+r2*CS+Math.cos(t*w2*6.283+r1*6.28)*1.3+Math.cos(t*2.3+r1*7)*.12];
 }
-function flyDraw(cx,t,night,fx,fz,proj,sc){
-  if(night<.02)return;
-  var CS=8,i0=Math.floor((fx-13)/CS),i1=Math.floor((fx+13)/CS),j0=Math.floor((fz-13)/CS),j1=Math.floor((fz+13)/CS),gl=fly2Glow();
-  var ppu=amPPU(proj,fx,fz),u=Math.max(.6,Math.min(2.2,ppu/46));
-  cx.globalCompositeOperation='lighter';
-  for(var ci=i0;ci<=i1;ci++)for(var cj=j0;cj<=j1;cj++)for(var k=0;k<4;k++){
-    var r4=glH(ci,cj,303+k*7),r5=glH(ci,cj,304+k*7),r6=glH(ci,cj,305+k*7);
-    /* piscada: acende rápido (8% do ciclo), apaga devagar; entre piscadas fica uma brasinha fraca */
-    var P=2+2*r6,ph=((t+r5*P)%P)/P,f=ph<.1?ph/.1:(ph<.6?1-(ph-.1)/.5:0);f=f*f*(3-2*f);
-    var al=night*(.2+.8*f);if(al<.04)continue;
-    var p=fly2Pos(ci,cj,k,t,CS),q=proj(p[0],p[1],p[2]);
-    /* rastro curto */
-    if(f>.15)for(var m=1;m<=3;m++){var pp=fly2Pos(ci,cj,k,t-m*.09,CS),qq=proj(pp[0],pp[1],pp[2]);cx.globalAlpha=al*.28/m;cx.fillStyle='#eaff8a';cx.beginPath();cx.arc(qq[0],qq[1],(1.3-.25*m)*u,0,6.283);cx.fill()}
-    var rad=(7+10*f+3*r4)*u;cx.globalAlpha=Math.min(1,al);cx.drawImage(gl,q[0]-rad,q[1]-rad,rad*2,rad*2);
-    cx.fillStyle='#fffde8';cx.beginPath();cx.arc(q[0],q[1],(1.1+1*f)*u,0,6.283);cx.fill();
-  }
-  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
-}
 
 /* ---------- folhas ao vento ---------- */
 var LF2={src:null,t:0};

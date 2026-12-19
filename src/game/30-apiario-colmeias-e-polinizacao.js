@@ -82,20 +82,6 @@ function applyFert(p,id){
   var sc=w2s(p.x+.5,.9,p.y+.5);floatText(PROD[id].e+' '+(id==='adubo_dourado'?'+50%':id==='adubo_magico'?'Pronta!':'Cresce mais rápido'),sc.x,sc.y,'#cfff9a');
   burst(sc.x,sc.y+10,['#a6e22e','#ffe27a','#ffffff'],10,40);sfx('plant');save();hud();
 }
-function fertPicker(){
-  var tn=0;FERT.forEach(function(f){tn+=fertHave(f)});
-  var h=ic2({ic:'<span>🌱</span>',name:'Sacos de adubo',tags:[tn+(tn===1?' saco':' sacos')],extra:'<div class="ic2s">Escolha um saco e toque ou arraste sobre as plantas que estão crescendo. Cada planta aceita um adubo por ciclo.</div>'});
-  h+='<div class="ic2" style="margin-top:8px">';
-  FERT.forEach(function(id){
-    var P=PROD[id],n=fertHave(id),on=mode&&mode.type==='fert'&&mode.id===id;
-    h+='<div class="ic2a" style="padding:6px"><span class="ai">'+P.e+'</span><div style="flex:1;min-width:0;text-align:left"><b style="display:block">'+P.n+' <small style="font-weight:700;color:#8a6a45">×'+n+'</small></b><small style="font:700 11px/1.15 \'Baloo 2\',sans-serif;color:#8a6a45">'+FERTD[id]+'</small></div><button data-uf="'+id+'"'+(n>0?'':' disabled')+'>'+(on?'Em uso':'Usar')+'</button></div>';
-  });
-  h+='</div>';
-  if(!tn)h+='<div class="ic2s" style="margin-top:8px">Você não tem adubo. Produza ou compre na Composteira.</div>';
-  var bt=[];if(mode&&mode.type==='fert')bt.push({t:'Parar de adubar',f:function(){setMode(null)}});
-  showInfo(h,bt);
-  document.querySelectorAll('#mb button[data-uf]').forEach(function(b){b.onclick=function(){startFert(b.getAttribute('data-uf'))}});
-}
 function startFert(id){
   if(fertHave(id)<1){say('Você não tem '+PROD[id].n+'.');return}
   var m=document.getElementById('modal');if(m)m.hidden=true;

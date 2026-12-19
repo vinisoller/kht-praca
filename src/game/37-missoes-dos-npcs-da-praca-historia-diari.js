@@ -19,7 +19,6 @@ var MQS={
 };
 var MQOBJ={'st:harv':function(t){return 'Colher '+t+' plantas'},'plots':function(t){return 'Ter '+t+' canteiros'},'st:earned':function(t){return 'Ganhar '+NF(t)+' Koins'},'exp':function(t){return 'Expandir a fazenda '+t+(t>1?' vezes':' vez')},'has:galinheiro':function(){return 'Construir um galinheiro'},'has:casacampo':function(){return 'Construir uma casa de campo'},'has:galpao':function(){return 'Construir o galpão'}};
 function mqNow(){return Date.now()+MQ.skew}
-function mqDef(id){var c=MQ.cat||[],i;for(i=0;i<c.length;i++)if(c[i].id===id)return c[i];var dl=(MQ.d&&MQ.d.dl)||{},k;for(k in dl)if(dl[k]&&dl[k].id===id)return dl[k];return null}
 function mqHave(m){return (m.items||[]).every(function(it){return ((MQ.inv||{})[it[0]]||0)>=it[1]})}
 function mqReadyM(m){return m.k==='obj'?((MQ.prog||{})[m.id]||0)>=m.tg:mqHave(m)}
 function mqEntries(npc){
@@ -321,7 +320,6 @@ function pzSay(t){
   var now=performance.now();if(now<PZ.lastTx){pzLog('sys',null,'Calma! Espere um instante para falar de novo.');return false}PZ.lastTx=now+700;
   pzShowBubble(PZ.me||FM.me,t);mpPres({sy:{t:t,k:Date.now()}});pzLog('me','Você',t);return true;
 }
-function pzCount(){pzCount0();var el0=document.getElementById('pzcnt');if(el0&&PZ.area==='lagoa')el0.textContent=el0.textContent.replace('🏛️ Praça','🎣 Lagoa')}
 function pzCount0(){
   var el=document.getElementById('pzcnt');if(!el)return;
   var n=MPT.peers.filter(function(pe){return pe.p&&pe.p.pz===1&&!pe.me}).length;

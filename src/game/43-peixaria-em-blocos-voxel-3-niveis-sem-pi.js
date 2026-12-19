@@ -134,16 +134,6 @@ function peixData(lv){
     }
   }
   /* placa inclinada acompanhando o telhado: cada linha de pixels recua um pouco (degraus) */
-  function signStep(cx,y0,z0,w,rows,cell,dz){
-    var x0=cx-w/2,x1=cx+w/2,r,y,z,n=rows.length+2;
-    for(r=0;r<n;r++){y=y0+(n-1-r)*cell;z=z0+dz*(n-1-r)*cell;
-      bx(x0,x1,y,y+cell+.004,z,z+.1,WS[0]);
-      if(r===0||r===n-1)bx(x0-.05,x1+.05,y,y+cell+.004,z-.02,z+.12,BR);else{bx(x0-.05,x0+.03,y,y+cell+.004,z-.02,z+.12,BR);bx(x1-.03,x1+.05,y,y+cell+.004,z-.02,z+.12,BR)}
-    }
-    var fc=(w-.28)/rows[0].length;
-    rows.forEach(function(row,ry){for(var c=0;c<row.length;c++){var ch=row[c];if(ch==='.')continue;var rr=ry+1,yy=y0+(n-1-rr)*cell,zz=z0+dz*(n-1-rr)*cell;
-      bx(cx-rows[0].length*fc/2+c*fc,cx-rows[0].length*fc/2+(c+1)*fc,yy,yy+cell,zz+.1,zz+.125,ch==='E'?0xeaf2ff:0x16408a)}});
-  }
   /* roda em pixels no plano y-z (disco visto pelo lado +x): aro, cubo, raios e, opcionalmente, pás */
   function wheelYZ(x0,x1,cy,cz,R,cell,cRim,cSp,pad){
     var n=Math.ceil((R+cell*1.5)/cell),i,j;

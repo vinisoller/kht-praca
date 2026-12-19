@@ -51,17 +51,7 @@ function pgClaimed(m){return !!(S.pg&&S.pg.c&&S.pg.c[m.id])}
 function pgSt(m){var L=level().l,n=Math.min(m.tg,m.g()),lk=L<m.l;return{n:n,pct:Math.round(n/m.tg*100),lk:lk,ok:!lk&&n>=m.tg,cl:pgClaimed(m)}}
 function pgCur(){return PGM.filter(function(m){return !pgClaimed(m)})[0]||null}
 function pgDone(){return !pgCur()}
-function pgReady(){return 0}
-function pgReadyOld(){var m=pgCur();return m&&level().l>=m.l&&m.g()>=m.tg?1:0}
 function pgRw(r){var a=['🪙 '+NF(r.c)];if(r.xp)a.push('⭐ '+r.xp);(r.items||[]).forEach(function(it){a.push(PROD[it[0].slice(2)].e+'×'+it[1])});if(r.cloth)a.push('👕');if(r.pk)a.push('💵 '+r.pk);return a.join(' · ')}
-function pgCard(m,wide){
-  var st=pgSt(m),cls='quest qc pg'+(st.cl?' claimed':st.ok?' ok':st.lk?' lk':'')+(wide?' qw':'');
-  var bar='<div class="apb"><i style="width:'+st.pct+'%"></i><span>'+NF(st.n)+'/'+NF(m.tg)+'</span></div>';
-  var tail=st.cl?'<div class="ap">✅ Resgatada</div>':st.ok?'<button class="act" data-pg="'+m.id+'">Resgatar</button>':st.lk?'<div class="pgl">🔒 Nível '+m.l+'</div>':'';
-  var inner=wide?'<div class="qi">'+m.e+'</div><div class="qm"><div class="qn">'+esc(m.t)+'</div><div class="qd">'+esc(m.d)+'</div><div class="qr">'+pgRw(m.r)+'</div></div>'+bar+tail
-    :'<div class="qi">'+m.e+'</div><div class="qn">'+esc(m.t)+'</div><div class="qd">'+esc(m.d)+'</div>'+bar+'<div class="qr">'+pgRw(m.r)+'</div>'+tail;
-  return '<div class="'+cls+'"'+(wide?' style="grid-column:span 3"':'')+'>'+inner+'</div>';
-}
 function pgClaim(id){
   var m=pgCur();if(!m||m.id!==id)return;var st=pgSt(m);if(!st.ok||st.cl)return;
   if(SV.on)return SV.pgClaim(m);

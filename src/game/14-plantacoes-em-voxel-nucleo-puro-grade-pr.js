@@ -65,36 +65,10 @@ Grid.prototype.disc=function(cx,cy,cz,nx,ny,nz,R,o){
   }
 };
 /* malha: faces expostas (sem a de baixo no chão). Devolve {P,N,C} em unidades do mundo */
-function vMesh(g){
-  var P=[],N=[],C=[],sx=VNX,sz=VNZ,A=g.a,S=VU;
-  var F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-  var Q=[ // 4 cantos por face (offsets relativos ao centro do voxel; y de 0..1)
-    [[.5,0,-.5],[.5,1,-.5],[.5,1,.5],[.5,0,.5]],
-    [[-.5,0,.5],[-.5,1,.5],[-.5,1,-.5],[-.5,0,-.5]],
-    [[-.5,1,-.5],[-.5,1,.5],[.5,1,.5],[.5,1,-.5]],
-    [[-.5,0,.5],[-.5,0,-.5],[.5,0,-.5],[.5,0,.5]],
-    [[.5,0,.5],[.5,1,.5],[-.5,1,.5],[-.5,0,.5]],
-    [[-.5,0,-.5],[-.5,1,-.5],[.5,1,-.5],[.5,0,-.5]]];
-  for(var y=0;y<VNY;y++)for(var z=0;z<sz;z++)for(var x=0;x<sx;x++){
-    var v=A[(y*sz+z)*sx+x];if(!v)continue;var cr=(v>>16&255)/255*VK,cg=(v>>8&255)/255*VK,cb=(v&255)/255*VK;
-    for(var f=0;f<6;f++){
-      var nx=x+F[f][0],ny=y+F[f][1],nzz=z+F[f][2];
-      if(f===3&&y===0)continue;
-      if(nx>=0&&nx<sx&&ny>=0&&ny<VNY&&nzz>=0&&nzz<sz&&A[(ny*sz+nzz)*sx+nx])continue;
-      var q=Q[f],wx=(x-VOX)*S,wy=y*S,wz=(z-VOX)*S;
-      for(var k=0;k<4;k++){}
-      var idx=[0,1,2,0,2,3];
-      for(var m=0;m<6;m++){var c=q[idx[m]];P.push(wx+c[0]*S,wy+c[1]*S,wz+c[2]*S);N.push(F[f][0],F[f][1],F[f][2]);C.push(cr,cg,cb)}
-    }
-  }
-  return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(C)};
-}
 
 /* ===== Arquétipos de plantação em voxel ===== */
 var ARCH={};
-function vPol(a,r){return [Math.cos(a)*r,Math.sin(a)*r]}
 /* cone/disco empilhado (raiz): de y0 a y1, raio r0→r1 */
-function vCone(g,x,z,y0,y1,r0,r1,c,nz){for(var y=y0;y<=y1;y++){var t=(y-y0)/Math.max(1,y1-y0),r=r0+(r1-r0)*t;g.ell(x,y,z,r,.5,r,c,{lit:0,nz:nz==null?.12:nz})}}
 /* folha pinada (samambaia / rama de cenoura) */
 function vPinnate(g,ox,oy,oz,az,len,el0,bend,lw,cs){
   var n=Math.ceil(len/.5),x=ox,y=oy,z=oz,el=el0,dx=Math.cos(az),dz=Math.sin(az),px=-dz,pz=dx;

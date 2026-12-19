@@ -2,7 +2,6 @@
 var PD={busy:0};
 function pondT(sp){return 2*{lambari:300,acara:480,tilapia:720,bagre:1080,carpa:1500,traira:2100,pacu:2880,tucunare:3900,dourado:5400,pirarucu:7200}[sp]*(typeof skTF==='function'?skTF('ft'):1)||1800}
 function pondApply(d,fi){d.fi=(fi||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}})}
-function pondOf(){return S.deco.filter(function(d){return d.id==='lago'})[0]}
 function pondReadyN(d){var n=0,now=Date.now();(d.fi||[]).forEach(function(f){if((now-f.t)/1000>=pondT(f.s)-.5)n++});return n}
 function pondReady(d){return !!SV.on&&pondReadyN(d)>0}
 function fMsg(t){try{if(PZ.on){pzMsg(t);return}}catch(e){}say(t)}
@@ -35,41 +34,6 @@ function pondDialog(d){
   d=d||pondOf();if(!d)return;
   if(!SV.on){say('O lago de peixes precisa da sua conta online.');return}
   if(FSH.d)pondShow(d);else fshLoad(function(){pondShow(d)});
-}
-function pondShow(d,keep){
-  var fi=d.fi||[],now=Date.now(),b=((FSH.d||{}).bucket||[]).slice().sort(function(x,y){return y.v-x.v}),full=fi.length>=10,rd=pondReadyN(d);
-  var h='<div class="pdl"><div class="pfh">🐟 Lago da fazenda · '+fi.length+'/10 peixes</div>'
-   +'<div class="pdn">Cada peixe solta uma ova de tempos em tempos. As ovas vão para o galpão e viram caviar e outros pratos na Peixaria.</div><div class="pdg">';
-  for(var i=0;i<10;i++){
-    var f=fi[i];
-    if(!f){h+='<div class="pds free"><b>+</b><small>Livre</small></div>';continue}
-    var sp=FSH.sp[f.s]||{n:'Peixe'},T=pondT(f.s),left=(f.t+T*1000-now)/1000,pc=Math.max(0,Math.min(100,100-left/T*100));
-    h+='<div class="pds'+(left<=0?' ok':'')+'">'+fishSvg(f.s,52)+'<b>'+esc(sp.n)+'</b><small class="pdt" data-e="'+(f.t+T*1000)+'">'+(left<=0?'🥚 Pronta!':'⏱️ '+fmtDur(left))+'</small><i style="width:'+(left<=0?100:pc)+'%"></i><button data-take="'+i+'">Retirar</button></div>';
-  }
-  h+='</div><div class="fnav"><button class="act obt" data-pc="1"'+(rd?'':' disabled')+'>🥚 Coletar ovas'+(rd?' ('+rd+')':'')+'</button></div>';
-  h+='<div class="pfh pfc">🪣 Seu balde · '+b.length+'/'+FSH.cap+'</div>';
-  if(b.length)h+='<div class="fbl">'+b.map(function(f){return fshFishRow(f,false,'<button data-put="'+f.u+'"'+(full?' disabled':'')+'>Soltar</button><button data-sto="'+f.u+'">Guardar</button>')}).join('')+'</div><div class="fnav"><button class="act" data-stoall="1">📦 Guardar todos no galpão</button></div>';
-  else h+='<div class="frempty">O balde está vazio. Pesque na lagoa 🎣 e traga os peixes para cá!</div>';
-  h+='</div>';
-  var mb=document.getElementById('mb'),sc=keep&&mb?mb.scrollTop:0;
-  showModal('',h,[]);var m=document.getElementById('modal');m.classList.add('q');m.classList.add('w');mb=document.getElementById('mb');mb.scrollTop=sc;
-  var again=function(){pondShow(d,true)};
-  document.querySelectorAll('#mb button[data-put]').forEach(function(x){x.onclick=function(){
-    if(FSH.busy)return;FSH.busy=1;
-    SV.call('fm_pond_put',{p_x:d.x,p_y:d.y,p_u:+x.getAttribute('data-put')}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}pondApply(d,j.fi);fshApply({d:j.d});try{sfx('plant')}catch(e){}again()});
-  }});
-  document.querySelectorAll('#mb button[data-take]').forEach(function(x){x.onclick=function(){
-    if(FSH.busy)return;FSH.busy=1;
-    SV.call('fm_pond_take',{p_x:d.x,p_y:d.y,p_i:+x.getAttribute('data-take')}).then(function(j){FSH.busy=0;if(!j||!j.ok){SV.err(j);return}pondApply(d,j.fi);fshApply({d:j.d});again()});
-  }});
-  var pc=document.querySelector('#mb button[data-pc]');if(pc)pc.onclick=function(){pondCollect(d,again)};
-  fshStoreBind(again);
-  var my=MID;clearInterval(infoT);
-  infoT=setInterval(function(){
-    var m2=document.getElementById('modal');if(m2.hidden||my!==MID){clearInterval(infoT);return}
-    if(pondReadyN(d)!==rd){pondShow(d,true);return}
-    document.querySelectorAll('#mb .pdt').forEach(function(el){var left=(+el.getAttribute('data-e')-Date.now())/1000;if(left>0)el.textContent='⏱️ '+fmtDur(left)});
-  },1000);
 }
 /* ---------- catálogo: peixes, ovas e pratos da Peixaria ---------- */
 (function(){
