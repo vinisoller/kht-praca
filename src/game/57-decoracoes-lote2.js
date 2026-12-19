@@ -54,7 +54,7 @@ var DK2={},DK2HB={
   });
   SCLD.cascata=1.5;SCLD.poste_duplo=1.4;
   DKN.luz='Iluminação';DKN.agua='Água';DKN.bich='Bichinho e estátua';
-  if(!SUBS_D.some(function(s){return s[0]==='luz'})){var i=SUBS_D.findIndex(function(s){return s[0]==='cam'});SUBS_D.splice(i<0?1:i+1,0,['luz','💡 Iluminação'],['agua','💧 Água'],['bich','🐸 Bichinhos e estátuas'])}
+  if(!SUBS_D.some(function(s){return s[0]==='luz'})){var i=SUBS_D.findIndex(function(s){return s[0]==='cerc'});SUBS_D.splice(i<0?1:i+1,0,['luz','💡 Iluminação'],['agua','💧 Água'],['bich','🐸 Bichinhos e estátuas'])}
 })();
 
 /* ---------- ganchos: luzes que giram com a peça e hitbox dos postes/corrimãos ---------- */
@@ -459,3 +459,23 @@ function dk2Icons(){
 }
 setTimeout(function(){try{dk2Icons()}catch(e){}},1900);
 
+
+/* ---------- ícones das sub-abas da loja: foto 3D de uma peça (sem emoji) ---------- */
+var DKTAB={cerc:['muro_tijolo','Cercas e muros'],luz:['lanterna_pedra','Iluminação'],agua:['fonte_tijolo','Água'],bich:['anao_jardim','Bichos e estátuas']},DKTI={};
+function dkTabIcon(id){
+  if(DKTI[id])return DKTI[id];var b=BPRV[id];if(!b||!b[2]||!window.__dkti_img){window.__dkti_img=1}
+  if(!b||!b[2])return '';
+  var im=new Image();im.onload=function(){try{
+    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
+    var d=x.getImageData(0,0,c.width,c.height).data,x0=c.width,y0=c.height,x1=0,y1=0;
+    for(var y=0;y<c.height;y++)for(var xx=0;xx<c.width;xx++)if(d[(y*c.width+xx)*4+3]>16){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+    var w=x1-x0+1,h=y1-y0+1,s=Math.max(w,h)+4,o=document.createElement('canvas');o.width=o.height=64;var ox=o.getContext('2d');
+    ox.drawImage(c,x0-(s-w)/2,y0-(s-h)/2,s,s,0,0,64,64);DKTI[id]=o.toDataURL('image/png');
+    try{if(!document.getElementById('shop').hidden&&TAB==='mobilia')shopUI()}catch(e){}
+  }catch(e){}};im.src=b[2];
+  return '';
+}
+(function(){
+  SUBS_D.forEach(function(s,i){var T=DKTAB[s[0]];if(!T)return;var a=[s[0]];
+    Object.defineProperty(a,1,{enumerable:true,get:function(){var u=dkTabIcon(T[0]);return (u?'<img class="kc ki" alt="" src="'+u+'">':'')+T[1]}});SUBS_D[i]=a});
+})();
