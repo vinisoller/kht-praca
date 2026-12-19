@@ -433,7 +433,7 @@ function gateTick(){
 requestAnimationFrame(gateTick);
 function ghostify(o){o.traverse(function(m){if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.65;m.castShadow=false}})}
 var pv=null,lastT=null,curRot=0,confirmT=null,lastPtr='mouse';
-function fp(d){var o=DECO[d.id],x=d.id==='lagop'?Math.max(0,Math.min(2,(d.lv||1)-1)):0,w=o.w+x,h=o.h+x;return (d.r||0)%2?{w:h,h:w}:{w:w,h:h}}
+function fp(d){var o=DECO[d.id]||{w:1,h:1},x=d.id==='lagop'?Math.max(0,Math.min(2,(d.lv||1)-1)):0,w=o.w+x,h=o.h+x;return (d.r||0)%2?{w:h,h:w}:{w:w,h:h}}
 function rotatable(){return !!mode&&(mode.type==='deco'||mode.type==='animal'||(mode.type==='move'&&!!mode.plot.id&&mode.plot.id!=='lago'))}
 function rebuildPreview(){
   if(pv){scene.remove(pv);pv=null}

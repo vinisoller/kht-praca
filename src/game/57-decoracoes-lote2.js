@@ -479,3 +479,16 @@ function dkTabIcon(id){
   SUBS_D.forEach(function(s,i){var T=DKTAB[s[0]];if(!T)return;var a=[s[0]];
     Object.defineProperty(a,1,{enumerable:true,get:function(){var u=dkTabIcon(T[0]);return (u?'<img class="kc ki" alt="" src="'+u+'">':'')+T[1]}});SUBS_D[i]=a});
 })();
+
+/* ---------- peças que saíram da loja: caminhos antigos viram piso; o resto é ignorado (não trava o jogo) ---------- */
+function dkFixOld(){
+  if(!S||!S.deco)return;var bad=false;
+  S.deco=S.deco.filter(function(d){
+    if(d&&DECO[d.id])return true;bad=true;
+    if(d&&/^cam_/.test(d.id||'')){var t=d.id==='cam_terra'?'terra':(d.id==='cam_tabuas'?'madeira':d.id.slice(4));if(TILET[t]){S.tiles=S.tiles||{};var k=d.x+','+d.y;if(!S.tiles[k])S.tiles[k]=t}}
+    return false});
+  if(bad)try{rebuildTiles()}catch(e){}
+  return bad;
+}
+(function(){var rb=rebuildDeco;rebuildDeco=function(){try{dkFixOld()}catch(e){}return rb.apply(this,arguments)}})();
+try{if(dkFixOld())rebuildDeco()}catch(e){}
