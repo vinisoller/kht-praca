@@ -90,10 +90,11 @@
   <div id="atip" hidden></div>
 </main>
 <script><!--@inc:js/01-imagens-compartilhadas.js--></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.36.7/build/index.js"}}</script>
 <script type="module">
 /* three.js r170 como módulo, exposto em window.THREE para o jogo (que é um script comum).
    Compatibilidade com o visual da r128: cores sem gerenciamento de cor, saída linear e luzes ×π (as luzes viraram físicas na r155). */
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as T from 'three';
 var X=Object.assign({},T),PI=Math.PI;
 T.ColorManagement.enabled=false;
 X.WebGLRenderer=class extends T.WebGLRenderer{constructor(o){super(o);this.outputColorSpace=T.LinearSRGBColorSpace}};
@@ -103,6 +104,8 @@ X.HemisphereLight=class extends T.HemisphereLight{constructor(a,b,i){super(a,b,(
 X.PointLight=class extends T.PointLight{constructor(c,i,d,y){super(c,(i===undefined?1:i)*PI,d,y===undefined?1:y)}};
 X.SpotLight=class extends T.SpotLight{constructor(c,i,d,a,p,y){super(c,(i===undefined?1:i)*PI,d,a,p,y===undefined?1:y)}};
 window.THREE=X;window.__THREE_OK=1;window.dispatchEvent(new Event('three-ready'));
+/* efeitos de imagem (pmndrs/postprocessing): carrega depois, sem travar o jogo se o CDN falhar */
+import('postprocessing').then(function(m){window.PPX=m}).catch(function(){});
 </script>
 <script><!--@inc:js/02-conta-login-save.js--></script>
 <script type="text/plain" id="gamejs"><!--@game--></script>
