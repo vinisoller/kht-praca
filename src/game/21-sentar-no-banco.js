@@ -388,8 +388,9 @@ function bldDialog(d){
   });
 }
 
-function fenceAt(x,y,self){var d=decoAt(x,y);return !!(d&&(d.id==='cerca'||d.id==='porteira')&&d!==self)}
-function fenceMesh(x,y,r,self){
+function fenceAt(x,y,self){var d=decoAt(x,y);return !!(d&&(isFence(d.id)||isGate(d.id))&&d!==self)}
+function fenceMesh(x,y,r,self,id){
+  id=id||(self&&self.id)||'cerca';if(id!=='cerca')return fenceMeshV(id,x,y,r,self);
   var g=new THREE.Group(),B=THREE.BoxGeometry;
   var n=[[1,0,fenceAt(x+1,y,self)],[-1,0,fenceAt(x-1,y,self)],[0,1,fenceAt(x,y+1,self)],[0,-1,fenceAt(x,y-1,self)]].filter(function(a){return a[2]});
   if(!n.length)n=r%2?[[0,1],[0,-1]]:[[1,0],[-1,0]];
@@ -418,12 +419,12 @@ function gateBuild(g,ax,open){
   return g;
 }
 function gateSet(g,k){var G=g.userData.gate;if(!G)return;G.k=k;var e=k*k*(3-2*k);G.L.forEach(function(a){a[0].rotation.y=(G.ax?-1:1)*a[1]*e*1.45})}
-function gateMesh(x,y,r,self,open){return gateBuild(new THREE.Group(),gateAxis(x,y,r,self),open)}
+function gateMesh(x,y,r,self,open,id){id=id||(self&&self.id)||'porteira';var g=new THREE.Group();if(id!=='porteira')return gateBuildV(id,g,gateAxis(x,y,r,self),open);return gateBuild(g,gateAxis(x,y,r,self),open)}
 /* abre sozinha quando o personagem chega perto e fecha quando ele se afasta */
 var GTK=0;
 function gateTick(){
   var now=performance.now(),dt=Math.min(.1,(now-(GTK||now))/1000);GTK=now;
-  try{DG.forEach(function(g){var G=g.userData&&g.userData.gate,d=g.userData&&g.userData.dd;if(!G||!d||d.id!=='porteira')return;
+  try{DG.forEach(function(g){var G=g.userData&&g.userData.gate,d=g.userData&&g.userData.dd;if(!G||!d||!isGate(d.id)||!G.L.length)return;
     var o=fp(d),near=Math.hypot(S.px-(d.x+o.w/2),S.py-(d.y+o.h/2))<1.9,t=near?1:0;if(G.k===t)return;
     var k=Math.max(0,Math.min(1,G.k+(t>G.k?1:-1)*dt*3.2));gateSet(g,k);
     if((k>.5)!==!!d.open){if(k>.5)d.open=1;else delete d.open}})}catch(e){}
@@ -453,8 +454,8 @@ function drawGhost(){
   ghost.scale.set(s.w*.95,1,s.h*.95);ghost.position.set(tx+s.w/2,.15,ty+s.h/2);
   ghost.material.color.set(canPlace(tx,ty)?0x44dd55:0xdd4444);ghost.visible=true;
   var pid=(mode.type==='deco'||mode.type==='animal')?mode.id:(mode.type==='move'?mode.plot.id:null);
-  if(pid==='cerca'||pid==='porteira'){if(pv)scene.remove(pv);pv=pid==='cerca'?fenceMesh(tx,ty,curRot,mode.type==='move'?mode.plot:null):gateMesh(tx,ty,curRot,mode.type==='move'?mode.plot:null,mode.type==='move'&&mode.plot.open);ghostify(pv);scene.add(pv)}
-  if(pv){pv.visible=true;pv.position.set(tx+s.w/2,0,ty+s.h/2);pv.rotation.y=(pid==='cerca'||pid==='porteira')?0:-curRot*Math.PI/2;if(pid&&pid!=='cerca'&&pid!=='porteira')pv.scale.setScalar(SCL(pid))}
+  if(isFence(pid)||isGate(pid)){if(pv)scene.remove(pv);pv=isFence(pid)?fenceMesh(tx,ty,curRot,mode.type==='move'?mode.plot:null,pid):gateMesh(tx,ty,curRot,mode.type==='move'?mode.plot:null,mode.type==='move'&&mode.plot.open,pid);ghostify(pv);scene.add(pv)}
+  if(pv){pv.visible=true;pv.position.set(tx+s.w/2,0,ty+s.h/2);pv.rotation.y=(isFence(pid)||isGate(pid))?0:-curRot*Math.PI/2;if(pid&&!isFence(pid)&&!isGate(pid))pv.scale.setScalar(SCL(pid))}
 }
 function rotateCur(){if(!rotatable())return;curRot=(curRot+1)%4;drawGhost()}
 function rotateObj(d){if(SV.on)return SV.rotate('d',d);
@@ -474,11 +475,11 @@ var SOLID={porteira:1,lago:1,galpao:1,moinho:1,padaria:1,queijaria:1,composteira
 DECO.peixaria={e:'🐟',n:'Peixaria',cost:10500,w:5,h:4,lvl:15};WS.peixaria=1;WSLIM.peixaria=[14,21,29];WSUPL.peixaria=[22,30];SOLID.peixaria=1;
 DECO.lagop={e:'🎣',n:'Lago de pesca',cost:6500,w:5,h:4,lvl:11};ONE.lagop=1;SOLID.lagop=1;SCLD.lagop=1;SCLD.peixaria=1;
 var TRP=S.plots.some(function(p){return p.tree});
-function solidTile(tx,ty){if(BLOCK[tx+','+ty])return true;if(TRP){var tp=plotAt(tx,ty);if(tp&&tp.tree)return true}var d=decoAt(tx,ty);return !!(d&&SOLID[d.id]&&!(d.id==='porteira'&&d.open))}
+function solidTile(tx,ty){if(BLOCK[tx+','+ty])return true;if(TRP){var tp=plotAt(tx,ty);if(tp&&tp.tree)return true}var d=decoAt(tx,ty);return !!(d&&SOLID[d.id]&&!(isGate(d.id)&&d.open))}
 var COLR=null,BLEAK={"casa":[[0,0,0,0]],"casacampo":[[0.21,0.21,0.06,0.4]],"casagrande":[[0.01,0.01,0.4,0.4]],"galinheiro":[[0.01,0.01,0,0],[0.4,0.4,0,0],[0.4,0.4,0.06,0.06]],"chiqueiro":[[0,0,0,0],[0,0,0.05,0.05],[0,0,0.05,0.05]],"celeiro":[[0,0,0,0],[0.15,0.15,0,0],[0.4,0.4,0.3,0.3]],"moinho":[[0,0,0,0],[0.13,0.13,0,0],[0.27,0.27,0,0]],"padaria":[[0,0,0,0],[0.21,0.17,0,0],[0.21,0.36,0,0]],"queijaria":[[0,0,0,0],[0.28,0.16,0,0],[0.28,0.16,0,0]],"composteira":[[0,0,0,0],[0,0,0,0],[0.02,0.02,0,0]],"galpao":[[0,0,0,0],[0.38,0.21,0,0.02],[0.38,0.21,0,0.16]],"piquenique":[[0,0,0,0]],"fonte":[[0,0,0,0]],"lago":[[0.35,0.35,0.35,0.35]]},EJ=null;
 function colPads(d){var L=BLEAK[d.id],lv=1;try{lv=vLevel(d.id,d)}catch(e){}var q=L?(L[Math.min(lv,L.length)-1]||[0,0,0,0]):[0,0,0,0],m=q.map(function(v){return Math.max(.14,v>0?v+.1:0)}),r=((d.r||0)%4+4)%4;if(r===1)return [m[3],m[2],m[0],m[1]];if(r===2)return [m[1],m[0],m[3],m[2]];if(r===3)return [m[2],m[3],m[1],m[0]];return m}
 function ejTarget(){if(EJ&&!hitAt(EJ.x,EJ.y))return EJ;EJ=null;var cx=Math.floor(S.px),cy=Math.floor(S.py),best=null,bd=1e9;for(var y=Math.max(0,cy-9);y<=Math.min(H-1,cy+9);y++)for(var x=Math.max(0,cx-9);x<=Math.min(W-1,cx+9);x++){if(pBlocked(x,y))continue;var dd=Math.hypot(x+.5-S.px,y+.5-S.py);if(dd<bd){bd=dd;best={x:x+.5,y:y+.5}}}EJ=best;return best}
-function colRects(){if(COLR)return COLR;COLR=[];S.deco.forEach(function(d){if(!SOLID[d.id]||d.id==='cerca'||d.id==='porteira')return;var o=fp(d),sc=SCL(d.id),one=o.w===1&&o.h===1;if(!one){var pw=colPads(d);COLR.push([d.x+o.w/2+(pw[1]-pw[0])/2,d.y+o.h/2+(pw[3]-pw[2])/2,o.w/2+(pw[0]+pw[1])/2,o.h/2+(pw[2]+pw[3])/2]);return}var hr=DHIT[d.id]||.35*sc;COLR.push([d.x+o.w/2,d.y+o.h/2,hr,hr])});TREES.forEach(function(t){if(S.rem.indexOf(t[0]+','+t[1])>-1)return;COLR.push([t[0]+S.tox+.5,t[1]+S.toy+.5,.4*SCLT,.4*SCLT])});return COLR}
+function colRects(){if(COLR)return COLR;COLR=[];S.deco.forEach(function(d){if(!SOLID[d.id]||isFence(d.id)||isGate(d.id))return;var o=fp(d),sc=SCL(d.id),one=o.w===1&&o.h===1;if(!one){var pw=colPads(d);COLR.push([d.x+o.w/2+(pw[1]-pw[0])/2,d.y+o.h/2+(pw[3]-pw[2])/2,o.w/2+(pw[0]+pw[1])/2,o.h/2+(pw[2]+pw[3])/2]);return}var hr=DHIT[d.id]||.35*sc;COLR.push([d.x+o.w/2,d.y+o.h/2,hr,hr])});TREES.forEach(function(t){if(S.rem.indexOf(t[0]+','+t[1])>-1)return;COLR.push([t[0]+S.tox+.5,t[1]+S.toy+.5,.4*SCLT,.4*SCLT])});return COLR}
 function bigSolid(x,y,r){var c=colRects();for(var i=0;i<c.length;i++){var q=c[i];if(Math.abs(x-q[0])<q[2]+r&&Math.abs(y-q[1])<q[3]+r)return true}return false}
 function hitAt(x,y){var r=.2;if(bigSolid(x,y,r))return true;return solidTile(Math.floor(x-r),Math.floor(y-r))||solidTile(Math.floor(x+r),Math.floor(y-r))||solidTile(Math.floor(x-r),Math.floor(y+r))||solidTile(Math.floor(x+r),Math.floor(y+r))}
 function sellDeco(d){if(SV.on)return SV.sellDeco(d);if(d.id==='lago')return;if(WS[d.id]&&(d.jobs||[]).length){say('Colete a produção antes de vender.');return}if(d.id==='galpao'&&((S.stor||[]).length||invTotal())){say('Esvazie o galpão (itens e estoque) antes de vendê-lo.');return}if(BLD[d.id]&&(d.an||[]).length){say('Venda os animais antes de vender a construção.');return}var o=DECO[d.id],rf=Math.floor(o.cost/2);S.deco.splice(S.deco.indexOf(d),1);S.coins+=rf;S.st.spent=Math.max(0,S.st.spent-rf);rebuildDeco();save();hud();say(o.n+' vendida: +'+rf+' Koins.')}

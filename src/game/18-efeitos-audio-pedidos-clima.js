@@ -371,7 +371,7 @@ function harvestAll(){
 }
 var ppath=null,ppathFor=null;
 /* o caminho pode passar pela porteira: ela abre sozinha quando o personagem chega perto */
-function pBlocked(x,y){if(x<0||y<0||x>=W||y>=H)return true;var d=decoAt(x,y);if(d&&d.id==='porteira')return false;return solidTile(x,y)||bigSolid(x+.5,y+.5,.2)}
+function pBlocked(x,y){if(x<0||y<0||x>=W||y>=H)return true;var d=decoAt(x,y);if(d&&isGate(d.id))return false;return solidTile(x,y)||bigSolid(x+.5,y+.5,.2)}
 function bfsFrom(sx,sy){
   var N=W*H,dist=new Int16Array(N).fill(-1),prev=new Int32Array(N).fill(-1),q=[],D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
   sx=Math.max(0,Math.min(W-1,sx));sy=Math.max(0,Math.min(H-1,sy));

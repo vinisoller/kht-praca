@@ -132,7 +132,7 @@ SV.mapDeco=function(d){
   if(d.lv>1||BLD[d.id]||WSLIM[d.id]||d.id==='galpao')e.lv=d.lv||1;
   if(d.t)e.t=SV.T(d.t);if(d.last)e.last=d.last;
   if(WS[d.id]||(d.jobs&&d.jobs.length))e.jobs=(d.jobs||[]).map(function(q){var o={r:q.r,t:SV.T(q.t)};if(q.d)o.d=+q.d;return o});
-  if(d.id==='porteira'&&d.extra&&d.extra.open)e.open=1;
+  if(isGate(d.id)&&d.extra&&d.extra.open)e.open=1;
   if(BLD[d.id])e.an=((d.extra&&d.extra.an)||[]).map(function(a){return anX(a,SV.T)});
   if(d.id==='lagop')e.fi=((d.extra&&d.extra.fi)||[]).map(function(f){return{s:f.s,l:+f.l,w:+f.w,v:+f.v,t:SV.T(f.t)}});
   return e;
