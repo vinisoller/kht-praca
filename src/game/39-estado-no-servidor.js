@@ -63,6 +63,7 @@ function fshWater(fx,fy){
   var F=FSH;F.pend=null;
   if(!SV.on){pzMsg('A pesca precisa da sua conta online.');return}
   if(F.st!=='idle')return;
+  if(performance.now()<(F.cd||0))return;   /* 3 s depois de terminar uma pesca: o toque que fecha a pesca não lança de novo nem gasta isca */
   if(!F.d){fshLoad(function(j){if(j)fshWater(fx,fy)});return}
   if(!F.d.tut){pzMsg(FERR.norod);return}
   if((F.d.bucket||[]).length>=fshCap()){pzMsg(FERR.full);return}
@@ -116,7 +117,7 @@ function fshStep(ts,dt){
   if(F.st==='cast'&&now-F.t0>=900){F.st='wait';F.t1=now}   /* lançamento animado: a boia cai na água perto dos 900 ms */
   else if(F.st==='wait'&&now-F.t1>=F.wait&&F.fish){F.st='bite';F.tb=now;fshBiteMark(1);try{sfx('claim')}catch(e){}fshPres()}
   else if(F.st==='wait'&&!F.nr&&F.fish&&now-F.t1>=F.wait-(F.nd||0)){F.nr=now}
-  else if(F.st==='bite'&&now-F.tb>1150){fshEnd();pzMsg('O peixe escapou… seja mais rápido!')}
+  else if(F.st==='bite'&&now-F.tb>1150){F.cd=now+3000;fshEnd();pzMsg('O peixe escapou… seja mais rápido!')}
   else if(F.st==='reel')fshReel(dt,now);
   if(F.st==='cast'||F.st==='wait'||F.st==='bite'){
     if(now-F.t0>450&&(PZ.moving||(PZ.path&&PZ.path.length)))fshEnd()
@@ -169,7 +170,7 @@ function fshDraw(){
   w.textContent=F.pull.m==='warn'?'⚠ O peixe vai puxar!':(F.pull.m==='pull'?'🛑 SOLTE!':(F.hold?'Segurando…':'Segure para subir a barra'));
 }
 function fshFinish(ok,msg){
-  var F=FSH,perf=F.maxT<.6,f=F.fish;
+  var F=FSH,perf=F.maxT<.6,f=F.fish;F.cd=performance.now()+3000;
   F.st='res';document.getElementById('fsh').hidden=true;document.body.classList.remove('fishing');fshPres();
   if(!ok){
     SV.call('fm_fish_land',{p_ok:false}).then(function(){});

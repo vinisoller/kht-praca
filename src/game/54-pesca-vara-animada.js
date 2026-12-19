@@ -143,17 +143,17 @@ function rodId(){var r=FSH.d&&FSH.d.rod;return RSK[r]?r:'bambu'}
 function waterY(){return PZ.area==='lagoa'?LGWS:0}
 
 /* ---------- jogador local ---------- */
-var ME={};FSH.cat=null;
-window.fshCatchStart=function(sp){FSH.cat={sp:sp,t0:performance.now()};fshPres()};
-function meActive(){return PZ.on&&FSH.g&&(FSH.st!=='idle'||FSH.cat)}
+var ME={};FSH.pega=null;   /* peixe saindo da água (não confundir com FSH.cat, o catálogo de missões) */
+window.fshCatchStart=function(sp){FSH.pega={sp:sp,t0:performance.now()};fshPres()};
+function meActive(){return PZ.on&&FSH.g&&(FSH.st!=='idle'||FSH.pega)}
 /* chamado no fim do vxFrame: troca a pose normal pela de pesca */
 window.fshPoseLocal=function(R,ts){
   if(!R)return;
   var F=FSH,now=performance.now();
-  if(F.cat&&(now-F.cat.t0>1900||PZ.moving)){F.cat=null;fshPres()}
+  if(F.pega&&(now-F.pega.t0>1900||PZ.moving)){F.pega=null;fshPres()}
   if(!meActive()){if(ME.R)rodOff(ME);fishHide(ME);return}
   var ph='hold',t=0,T=null,tt=VX.t;
-  if(F.cat){ph='catch';t=(now-F.cat.t0)/1000}
+  if(F.pega){ph='catch';t=(now-F.pega.t0)/1000}
   else if(F.st==='cast'){ph='cast';t=Math.min(1,(now-F.t0)/FISHMS)}
   else if(F.st==='wait'){ph=F.nr?'nibble':'hold'}
   else if(F.st==='bite'){ph='bite'}
@@ -179,7 +179,7 @@ window.fshRodPost=function(ts){
     if(ME.ph==='catch'){
       var t=ME.t,sw=Math.sin(t*6)*.25*(1-sm(t/1.4)*.5),lift=sm(t/.5),fz=Math.cos(yaw),fx=Math.sin(yaw);
       b=new V(tp.x+fx*.1+Math.cos(yaw)*sw*.5,mix(waterY()+.25,tp.y-.62,lift),tp.z+fz*.1-Math.sin(yaw)*sw*.5);
-      fishShow(ME,F.cat.sp,new V(b.x,b.y-.02,b.z),yaw,t);
+      fishShow(ME,F.pega.sp,new V(b.x,b.y-.02,b.z),yaw,t);
       F.bob.visible=false;F.rip.visible=false;F.line.visible=true;F.line.material.color.setHex(ME.rod.K.line);
       fshSetLine(F.line,tp.x,tp.y,tp.z,b.x,b.y,b.z,0);
     }else{

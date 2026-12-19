@@ -15,7 +15,7 @@ function fshReelInit(){
   F.bs=Math.max(.16,Math.min(.55,.26*(1+bar)*(1.12-.35*df)));F.pos=.3;F.vel=0;F.fp=.6;F.ft=.6;F.tn=0;F.p=.25;F.T=0;F.maxT=0;
   F.pull={m:'idle',t:now+1800+Math.random()*1600};
   F.pe=fshPers(f);F.D=fshDur(df);
-  var r=.75/F.D,L=.08+.04*df;F.L=L;F.g=(r+.35*L)/.65;   /* taxa de subida/descida calibrada pela duração-alvo */
+  var r=.75/F.D,L=.08+.04*df;F.L=L;F.gr=(r+.35*L)/.65;   /* taxa de subida/descida calibrada pela duração-alvo */
   F.fb={m:'move',t:fshNextSp(F.pe,df,now)};
   F.t0r=now;F.hold=0;
   var el=document.getElementById('fsh');el.hidden=false;document.body.classList.add('fishing');
@@ -49,7 +49,7 @@ function fshReel(dt,now){
   if(dash)k=8;else if(tired)k*=.35;
   F.fp+=(F.ft-F.fp)*(1-Math.exp(-dt*k));
   var ov=Math.abs(F.fp-F.pos)<F.bs/2+.02;F.ov=ov;
-  var g=F.g||.17,L=F.L||.12;
+  var g=F.gr||.17,L=F.L||.12;
   if(tired){g*=1.35;L*=.5}else if(dash)L*=1.3;
   F.p+=(ov?g:-L)*dt;F.p=Math.min(1,F.p);
   /* puxões do peixe e tensão da linha */
