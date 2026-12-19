@@ -28,11 +28,13 @@ function lampDraw(cx,t,lamps,night,proj,sc){
   var gl=lampGlow();cx.globalCompositeOperation='lighter';
   for(var i=0;i<lamps.length;i++){
     var L=lamps[i],k=night*lampFl(t,L.ph),p0=proj(L.x,0,L.z),p1=proj(L.x+.7071,0,L.z-.7071),p2=proj(L.x+.7071,0,L.z+.7071);
-    var unit=Math.abs(p1[0]-p0[0])||1,ratio=Math.abs(p2[1]-p0[1])/unit,R=1.7*unit;
+    var unit=Math.abs(p1[0]-p0[0])||1,ratio=Math.abs(p2[1]-p0[1])/unit,R=1.35*unit,pw=L.pool==null?1:L.pool;
     /* poça de luz no chão (elipse em perspectiva isométrica) */
-    cx.save();cx.translate(p0[0],p0[1]);cx.scale(1,ratio);cx.globalAlpha=Math.min(1,.5*k);cx.drawImage(gl,-R,-R,R*2,R*2);cx.restore();
+    if(pw>0){cx.save();cx.translate(p0[0],p0[1]);cx.scale(1,ratio);cx.globalAlpha=Math.min(1,.26*k*pw);cx.drawImage(gl,-R,-R,R*2,R*2);cx.restore()}
     /* halo e ponto de chama na lanterna */
-    var p=proj(L.x,L.y,L.z),h=.62*unit*(.9+.2*k);
+    var p=proj(L.x,L.y,L.z);
+    if(L.fire){var hf=.3*unit*(.9+.2*k);cx.globalAlpha=Math.min(1,.28*k);cx.drawImage(gl,p[0]-hf,p[1]-hf,hf*2,hf*2);continue}
+    var h=.62*unit*(.9+.2*k);
     cx.globalAlpha=Math.min(1,.8*k);cx.drawImage(gl,p[0]-h,p[1]-h,h*2,h*2);
     var d=.13*unit*(.9+.15*k);cx.globalAlpha=Math.min(1,.9*k);cx.drawImage(gl,p[0]-d,p[1]-d,d*2,d*2);
   }

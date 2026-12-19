@@ -382,7 +382,7 @@ function qText(q){
 }
 var SETT='m';
 var SETINFO='';
-var SETV=[['Clima e ambiente',[['dn','🌙 Dia e noite','O mapa escurece e clareia ao longo do tempo. Um relógio no canto superior direito mostra a hora do jogo.'],['rain','🌧️ Chuva','Chuva ocasional (só visual).'],['leaf','🍂 Folhas ao vento','Folhas atravessando a tela durante o dia.'],['fly','✨ Vaga-lumes','Pontinhos de luz piscando à noite.','dn'],['lamp','🏮 Lampião','A chama pisca e o lampião ilumina o chão à noite.','dn'],['life','🌿 Capim e flores','Tufos de capim que balançam, florzinhas, pedrinhas e cogumelos no chão.']]],
+var SETV=[['Clima e ambiente',[['dn','🌙 Dia e noite','O mapa escurece e clareia ao longo do tempo. Um relógio no canto superior direito mostra a hora do jogo.'],['rain','🌧️ Chuva','Chuva ocasional (só visual).'],['leaf','🍂 Folhas ao vento','Folhas atravessando a tela durante o dia.'],['lamp','🏮 Lampião','A chama pisca e o lampião ilumina o chão à noite.','dn'],['life','🌿 Capim e flores','Tufos de capim que balançam, florzinhas, pedrinhas e cogumelos no chão.']]],
  ['Animações',[['wat','💧 Água animada','Poço, fonte e bebedouro em movimento e brilhos no lago.'],['bfx','🏠 Construções animadas','Fumaça das chaminés, cata-ventos girando, penas, palha ao vento, moscas, bolhas e brilhos nas construções. Desligado, a fumaça fica parada.'],['wind','🌬️ Vento nas plantas','Flores, árvores e espantalhos decorativos balançam (mais forte na chuva).'],['fx','🎉 Efeitos de recompensa','Números subindo, estrelas, Koins voando e confete.']]]];
 function openSettings(tab){
   SETT=(tab==='c')?'c':'m';

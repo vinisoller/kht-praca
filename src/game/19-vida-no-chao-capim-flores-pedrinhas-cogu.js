@@ -186,7 +186,6 @@ function lifeStep(ts,dt){
   GL.shown=true;GL.cx.clearRect(0,0,cv.width,cv.height);
   var r=renderer.domElement.getBoundingClientRect(),cr=cv.getBoundingClientRect(),sc=Math.max(1,ch/700),t=ts/1000;
   var proj=function(x,y,z){_v.set(x,y,z).project(cam);return[r.left-cr.left+(_v.x+1)/2*r.width,r.top-cr.top+(1-_v.y)/2*r.height]};
-  flyDraw(GL.cx,t,night,camF.x,camF.z,proj,sc);
   leafDraw(GL.cx,t,day,cv.width,cv.height,sc,proj);
   lampDraw(GL.cx,t,LAMPL,ln,proj,sc);
   if(typeof winDraw==='function')winDraw(GL.cx,t,wn,proj);
